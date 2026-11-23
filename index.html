@@ -95,7 +95,7 @@
   .plan-card p { margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
 
   /* Views */
-  #planView, #crmView, #adminView, #tasksView, #helpView, #dashboardView { max-width: 1200px; margin: 0 auto; padding: 24px 24px 80px; }
+  #planView, #crmView, #adminView, #tasksView, #helpView, #dashboardView, #contactsView { max-width: 1200px; margin: 0 auto; padding: 24px 24px 80px; }
   .plan-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
   .btn-back { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); font-weight: 600; cursor: pointer; background: none; border: none; font-size: 15px; padding: 8px 0; }
   .btn-back:hover { color: var(--primary); }
@@ -408,6 +408,11 @@
         <h3>Дашборд</h3>
         <p>Графики и статистика по журналу: ABC, дистрибьюторы, регионы, статусы.</p>
       </button>
+      <button class="plan-card" data-plan="contacts" id="cardContacts">
+        <div class="plan-logo-container"><div style="background: linear-gradient(135deg,#0ea5e9,#0284c7); color:white; padding:12px 24px; border-radius:12px; font-size:20px; font-weight:800;">👥</div></div>
+        <h3>Сотрудники</h3>
+        <p>База контактов: имена, должности, email всех участников системы.</p>
+      </button>
       <button class="plan-card" data-plan="tasks" id="cardTasks" style="display:none;">
         <div class="plan-logo-container"><div style="background: linear-gradient(135deg,#f59e0b,#d97706); color:white; padding:12px 24px; border-radius:12px; font-size:20px; font-weight:800;">✅</div></div>
         <h3>Задачи</h3>
@@ -514,7 +519,7 @@
 
     <div id="deadlineBanner" class="deadline-banner hidden"></div>
 
-    <!-- ФОРМА ДОБАВЛЕНИЯ ЗАПИСИ (отдельное окно для редактирования) -->
+    <!-- Кнопка добавления записи (вызывает модальное окно) -->
     <div style="margin-bottom: 16px;">
       <button class="btn btn-primary" onclick="openCrmModal()" style="width:100%;">➕ Добавить новую запись</button>
     </div>
@@ -599,6 +604,65 @@
       <button class="btn btn-outline" onclick="clearSelection()">✕ Снять выделение</button>
     </div>
   </div>
+  
+  <!-- НОВЫЙ ЭКРАН: СОТРУДНИКИ -->
+  <div id="contactsView" class="hidden">
+    <header class="app-header">
+      <div class="brand-logos">
+        <svg class="sds-logo" viewBox="0 0 220 70">
+          <defs><linearGradient id="sdsGradCont" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0070C0"/><stop offset="100%" stop-color="#004A99"/></linearGradient></defs>
+          <text x="110" y="52" text-anchor="middle" font-family="'Arial Black', Impact, sans-serif" font-size="52" font-weight="900" font-style="italic" fill="url(#sdsGradCont)" letter-spacing="-1">SDS</text>
+        </svg>
+        <svg class="lc-logo" viewBox="0 0 200 70">
+          <defs><linearGradient id="lcGradCont" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs>
+          <text x="40" y="52" text-anchor="middle" font-family="'Arial Black', Impact, sans-serif" font-size="52" font-weight="900" font-style="italic" fill="url(#lcGradCont)" letter-spacing="-2">LC</text>
+          <text x="145" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#1e293b">LITVINOV</text>
+          <text x="145" y="56" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#64748b">CONSULTING</text>
+        </svg>
+      </div>
+      <div class="header-user">
+        <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
+        <span class="email" id="headerEmailCont" title=""></span>
+        <span class="role-badge" id="headerRoleCont"></span>
+        <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
+      </div>
+    </header>
+    <div class="plan-nav">
+      <button class="btn-back" onclick="backToSelection()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Назад к выбору</button>
+      <button class="btn btn-outline" onclick="loadContacts(true)">🔄 Обновить</button>
+    </div>
+    <div class="dashboard-header">
+      <div class="dashboard-title">
+        <h2>👥 База сотрудников</h2>
+        <p>Контактные данные участников системы</p>
+      </div>
+      <span class="status-badge loading" id="contactsStatus">⏳ Загрузка...</span>
+    </div>
+    
+    <div class="section-card">
+      <div class="crm-filters" style="margin-bottom: 20px;">
+        <input type="text" class="search-box" id="contactsSearch" placeholder="🔍 Поиск по имени или email..." oninput="renderContactsTable()">
+      </div>
+      
+      <div class="table-container">
+        <table style="min-width:100%;">
+          <thead>
+            <tr>
+              <th>Имя и Фамилия</th>
+              <th>Email (Логин)</th>
+              <th>Роль в системе</th>
+            </tr>
+          </thead>
+          <tbody id="contactsTableBody"></tbody>
+        </table>
+      </div>
+      <div id="contactsEmpty" class="crm-empty" style="display:none;">
+        <div class="big-icon">👥</div>
+        <div class="title">Ничего не найдено</div>
+      </div>
+    </div>
+  </div>
+
   <div id="dashboardView" class="hidden">
     <header class="app-header">
       <div class="brand-logos">
@@ -939,7 +1003,7 @@
   </div>
 </div>
 
-<!-- Остальные модальные окна (без изменений) -->
+<!-- Остальные модальные окна -->
 <div id="clientHistoryModal" class="modal-overlay hidden">
   <div class="modal-card" style="max-width: 900px;">
     <div class="modal-header"><h3 id="clientHistoryTitle">История клиента</h3><button class="btn btn-outline btn-sm" onclick="closeClientHistory()">✕</button></div>
@@ -1456,7 +1520,7 @@ function formatRub(val) { return Math.round(val).toLocaleString('ru-RU') + ' ₽
 function roleLabel(role) { return { admin: 'Администратор', kam_etm: 'KAM ЭТМ', kam_rs: 'KAM РС', rp: 'РП' }[role] || role; }
 
 function showScreen(id) {
-  document.querySelectorAll('#authScreen, #selectionScreen, #planView, #crmView, #adminView, #tasksView, #helpView, #dashboardView').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('#authScreen, #selectionScreen, #planView, #crmView, #adminView, #tasksView, #helpView, #dashboardView, #contactsView').forEach(el => el.classList.add('hidden'));
   const target = document.getElementById(id);
   if (target) target.classList.remove('hidden');
   const app = document.getElementById('app');
@@ -1464,7 +1528,7 @@ function showScreen(id) {
 }
 function showSelection() {
   document.getElementById('selectionScreen').classList.remove('hidden');
-  ['planView','crmView','adminView','tasksView','helpView','dashboardView'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  ['planView','crmView','adminView','tasksView','helpView','dashboardView','contactsView'].forEach(id => document.getElementById(id).classList.add('hidden'));
   showSelectionCards();
   if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
 }
@@ -1476,9 +1540,9 @@ function getDisplayName() {
 }
 function showSelectionCards() {
   const displayName = getDisplayName();
-  const emailEls = document.querySelectorAll('#headerEmail, #headerEmail2, #headerEmail3, #headerEmail4, #headerEmail5, #headerEmailHelp, #headerEmailDash');
+  const emailEls = document.querySelectorAll('#headerEmail, #headerEmail2, #headerEmail3, #headerEmail4, #headerEmail5, #headerEmailHelp, #headerEmailDash, #headerEmailCont');
   emailEls.forEach(el => { el.textContent = displayName; el.title = state.email || ''; });
-  const roleEls = document.querySelectorAll('#headerRole, #headerRole2, #headerRole3, #headerRole4, #headerRole5, #headerRoleHelp, #headerRoleDash');
+  const roleEls = document.querySelectorAll('#headerRole, #headerRole2, #headerRole3, #headerRole4, #headerRole5, #headerRoleHelp, #headerRoleDash, #headerRoleCont');
   roleEls.forEach(el => el.textContent = roleLabel(state.role));
   
   const isAdmin = state.role === 'admin';
@@ -1830,6 +1894,7 @@ document.querySelectorAll('.plan-card').forEach(card => {
   card.addEventListener('click', () => {
     const plan = card.dataset.plan;
     if (plan === 'admin') { showScreen('adminView'); loadAdminUsers(); return; }
+    if (plan === 'contacts') { showScreen('contactsView'); showSelectionCards(); loadContacts(true); return; }
     if (plan === 'crm') {
       showScreen('crmView'); showSelectionCards();
       loadAssignees().then(() => loadCrmData(true));
@@ -1988,11 +2053,6 @@ function openCrmModal() {
   document.getElementById('submitBtn').classList.remove('btn-success');
   document.getElementById('submitBtn').classList.add('btn-primary');
   document.getElementById('crmModal').classList.remove('hidden');
-  document.body.style.overflow = 'hidden';
-}
-function openCrmModalForEdit(id) {
-  editingId = null;
-  editRowById(id);
   document.body.style.overflow = 'hidden';
 }
 function closeCrmModal() {
@@ -2814,6 +2874,76 @@ async function confirmResetPassword() {
     const r = await apiPost({ action: 'admin.resetPassword', token: state.token, email: resetPasswordTarget, newPassword: pwd });
     if (!r.ok) throw new Error(r.error || 'Ошибка'); closeResetPassword(); alert('Пароль изменён');
   } catch (e) { alert('Ошибка: ' + e.message); }
+}
+
+/* ================= КОНТАКТЫ СОТРУДНИКОВ ================= */
+async function loadContacts(forceReload = false) {
+  const status = document.getElementById('contactsStatus');
+  status.className = 'status-badge loading';
+  status.textContent = '⏳ Загрузка...';
+  
+  if (!isOnline()) {
+    status.className = 'status-badge offline';
+    status.textContent = '📴 Офлайн';
+    if (taskAssigneeOptions.length > 0) renderContactsTable();
+    return;
+  }
+  
+  try {
+    await loadAssignees(forceReload);
+    status.className = 'status-badge online';
+    status.textContent = '✅ Сотрудников: ' + taskAssigneeOptions.length;
+    renderContactsTable();
+  } catch (e) {
+    status.className = 'status-badge offline';
+    status.textContent = '❌ Ошибка';
+  }
+}
+
+function renderContactsTable() {
+  const tbody = document.getElementById('contactsTableBody');
+  const empty = document.getElementById('contactsEmpty');
+  const q = (document.getElementById('contactsSearch').value || '').toLowerCase().trim();
+  
+  const filtered = taskAssigneeOptions.filter(u => {
+    if (!q) return true;
+    const fullName = `${u.lastName || ''} ${u.firstName || ''}`.toLowerCase();
+    const email = (u.email || '').toLowerCase();
+    return fullName.includes(q) || email.includes(q);
+  });
+  
+  filtered.sort((a, b) => {
+    const nameA = `${a.lastName || ''} ${a.firstName || ''}`.trim();
+    const nameB = `${b.lastName || ''} ${b.firstName || ''}`.trim();
+    return nameA.localeCompare(nameB, 'ru');
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  
+  empty.style.display = 'none';
+  
+  tbody.innerHTML = filtered.map(u => {
+    const fullName = `${u.lastName || ''} ${u.firstName || ''}`.trim() || '—';
+    const role = roleLabel(u.role);
+    
+    let roleBadge = '';
+    if (u.role === 'admin') roleBadge = `<span style="background:#e0e7ff;color:#4338ca;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;">${role}</span>`;
+    else if (u.role === 'kam_etm') roleBadge = `<span style="background:#e0f2fe;color:#0369a1;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;">${role}</span>`;
+    else if (u.role === 'kam_rs') roleBadge = `<span style="background:#fee2e2;color:#b91c1c;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;">${role}</span>`;
+    else roleBadge = `<span style="background:#f1f5f9;color:#475569;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;">${role}</span>`;
+
+    return `
+      <tr>
+        <td style="text-align:left;font-weight:600;">${escapeHtml(fullName)}</td>
+        <td style="text-align:left;"><a href="mailto:${escapeHtml(u.email)}" style="color:var(--primary);text-decoration:none;">${escapeHtml(u.email)}</a></td>
+        <td style="text-align:left;">${roleBadge}</td>
+      </tr>
+    `;
+  }).join('');
 }
 
 /* ================= ЭКСПОРТ / ИМПОРТ ================= */
