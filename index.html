@@ -3635,6 +3635,80 @@ if ('serviceWorker' in navigator) {
       .catch(err => console.log('Ошибка Service Worker:', err)); 
   });
 }
+
+/* Голосовой ввод — кнопки создаются для указанных полей при загрузке страницы. */
+(function initVoiceInput(){
+  const voiceFieldIds = [
+    'crmActions','crmPlan','crmComment',
+    'taskText','taskResult','massTaskText',
+    'addHistoryAction','addHistoryComment','taskDiscussionInput'
+  ];
+  const voiceCss = `
+    .voice-input-row{display:flex;align-items:stretch;gap:6px;width:100%}
+    .voice-input-row>input,.voice-input-row>textarea{flex:1;min-width:0}
+    .voice-input-btn{flex:0 0 42px;width:42px;min-height:38px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#2563eb;cursor:pointer;font-size:19px;line-height:1}
+    .voice-input-btn:hover{background:#eff6ff;border-color:#60a5fa}
+    .voice-input-btn.is-listening{background:#fee2e2;color:#b91c1c;border-color:#ef4444;animation:voicePulse 1s infinite}
+    .voice-input-btn:disabled{opacity:.55;cursor:not-allowed}
+    @keyframes voicePulse{50%{box-shadow:0 0 0 4px rgba(239,68,68,.18)}}
+    body.dark-theme .voice-input-btn{background:#1e293b;color:#93c5fd;border-color:#475569}
+    body.dark-theme .voice-input-btn.is-listening{background:#7f1d1d;color:#fecaca;border-color:#ef4444}
+  `;
+  function setup(){
+    if(!document.getElementById('voiceInputStyles')){
+      const style=document.createElement('style');style.id='voiceInputStyles';style.textContent=voiceCss;document.head.appendChild(style);
+    }
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    voiceFieldIds.forEach(id=>{
+      const field=document.getElementById(id);
+      if(!field||field.dataset.voiceReady==='1') return;
+      field.dataset.voiceReady='1';
+      const row=document.createElement('div');row.className='voice-input-row';
+      field.parentNode.insertBefore(row,field);row.appendChild(field);
+      const btn=document.createElement('button');
+      btn.type='button';btn.className='voice-input-btn';btn.title='Голосовой ввод';btn.setAttribute('aria-label','Начать голосовой ввод');btn.textContent='🎤';
+      row.appendChild(btn);
+      if(!SR){btn.title='Голосовой ввод не поддерживается этим браузером';}
+      let recognition=null, listening=false;
+      btn.addEventListener('click',()=>{
+        const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+        if(!Speech){
+          alert('Голосовой ввод не поддерживается этим браузером. Откройте приложение в актуальном Chrome или Edge.');
+          return;
+        }
+        if(listening){try{recognition.stop();}catch(e){}return;}
+        try{
+          recognition=new Speech();recognition.lang='ru-RU';recognition.interimResults=false;recognition.continuous=false;recognition.maxAlternatives=1;
+          recognition.onstart=()=>{listening=true;btn.classList.add('is-listening');btn.textContent='⏹️';btn.title='Остановить голосовой ввод';};
+          recognition.onresult=(event)=>{
+            const transcript=Array.from(event.results).map(r=>r[0].transcript).join(' ').trim();
+            if(!transcript)return;
+            const start=Number.isInteger(field.selectionStart)?field.selectionStart:field.value.length;
+            const end=Number.isInteger(field.selectionEnd)?field.selectionEnd:field.value.length;
+            const before=field.value.slice(0,start),after=field.value.slice(end);
+            const spacer=before&& !/\s$/.test(before)?' ':'';
+            field.value=before+spacer+transcript+after;
+            const pos=(before+spacer+transcript).length;
+            try{field.setSelectionRange(pos,pos);}catch(e){}
+            field.dispatchEvent(new Event('input',{bubbles:true}));
+            field.dispatchEvent(new Event('change',{bubbles:true}));
+          };
+          recognition.onerror=(event)=>{
+            if(event.error==='not-allowed'||event.error==='service-not-allowed') alert('Разрешите доступ к микрофону для сайта в настройках браузера.');
+            else if(event.error==='network') alert('Для распознавания речи требуется подключение к интернету.');
+          };
+          recognition.onend=()=>{listening=false;btn.classList.remove('is-listening');btn.textContent='🎤';btn.title='Голосовой ввод';};
+          recognition.start();
+        }catch(err){
+          listening=false;btn.classList.remove('is-listening');btn.textContent='🎤';
+          alert('Не удалось запустить микрофон. Проверьте разрешение браузера и откройте приложение по HTTPS.');
+        }
+      });
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
+})();
+
 </script>
 </body>
 </html>
