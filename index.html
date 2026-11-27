@@ -1412,6 +1412,7 @@ let state = {
 };
 
 let editingId = null;
+let duplicateSourceId = '';
 const selectedIds = new Set();
 let pendingImport = null;
 let crmCache = [];
@@ -2237,6 +2238,7 @@ async function submitCRM() {
 
   const record = {
     id: recordId, region, city, office, client, inn, phone, clientStatus,
+    ...(duplicateSourceId ? { duplicateSourceId } : {}),
     actions: document.getElementById('crmActions').value.trim() || '—',
     amount: parseFloat(document.getElementById('crmAmount').value) || 0,
     distributor, plan: document.getElementById('crmPlan').value.trim() || '—',
@@ -2270,6 +2272,7 @@ async function submitCRM() {
   finally { document.getElementById('submitBtn').disabled = false; }
 }
 function clearForm() {
+  duplicateSourceId = '';
   ['crmRegion','crmCity','crmOffice','crmClient','crmInn','crmPhone','crmClientStatus','crmActions','crmAmount','crmPlan','crmDeadline','crmComment'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('crmDistributor').value = 'ЭТМ';
   document.getElementById('crmInnGroup').classList.remove('has-error'); document.getElementById('crmInn').classList.remove('input-error');
@@ -2552,7 +2555,7 @@ function validateClientPair(inn, distributor, excludeId) {
 function canCreateOppositeDistributor(record) {
   if (!record || !String(record.inn || '').trim()) return false;
   const current = canonicalDistributor(record.distributor);
-  if (!current) return false;
+  if (!['ЭТМ','РС'].includes(current)) return false;
   const others = crmCache.filter(r => String(r.inn || '').trim() === String(record.inn).trim());
   return others.length === 1 && String(others[0].id) === String(record.id);
 }
@@ -2607,6 +2610,7 @@ function duplicateRecordById(id) {
   const pair=validateClientPair(record.inn,targetDist,null);
   if (!pair.ok) return alert(pair.error);
   openCrmModal();
+  duplicateSourceId = String(record.id);
   document.getElementById('crmModalTitle').textContent='Дублирование записи';
   document.getElementById('crmRegion').value=record.region||'';
   document.getElementById('crmCity').value=record.city||'';
