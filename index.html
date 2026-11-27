@@ -326,219 +326,6 @@
     .header-user .role-badge { font-size: 10px; padding: 2px 8px; }
     .header-user .btn-logout { font-size: 11px; padding: 5px 9px; }
   }
-
-  /* ===== Темная тема SDS CRM ===== */
-  html[data-theme="dark"] {
-    color-scheme: dark;
-    --bg-body: #0b1220;
-    --text-main: #e5edf7;
-    --text-muted: #a3b2c7;
-    --border: #334155;
-    --primary: #38a3f1;
-    --primary-hover: #1685d5;
-    --success: #34d399;
-    --success-bg: #12372f;
-    --error: #fb7185;
-    --error-bg: #3b1d28;
-    --warning: #fbbf24;
-    --warning-bg: #3a2b12;
-    --shadow-sm: 0 1px 3px rgba(0,0,0,.28);
-    --shadow-md: 0 4px 10px rgba(0,0,0,.3);
-    --shadow-lg: 0 10px 28px rgba(0,0,0,.4);
-  }
-  html[data-theme="dark"] body {
-    background: var(--bg-body) !important;
-    color: var(--text-main) !important;
-  }
-  html[data-theme="dark"] #authScreen {
-    background: radial-gradient(ellipse at top, #15243a 0%, #0b1220 72%) !important;
-  }
-  html[data-theme="dark"] .app-header,
-  html[data-theme="dark"] .auth-card,
-  html[data-theme="dark"] .plan-card,
-  html[data-theme="dark"] .kpi-card,
-  html[data-theme="dark"] .progress-bars-wrapper,
-  html[data-theme="dark"] .section-card,
-  html[data-theme="dark"] .crm-filters,
-  html[data-theme="dark"] .crm-toolbar-bottom,
-  html[data-theme="dark"] .modal-card,
-  html[data-theme="dark"] .contact-card,
-  html[data-theme="dark"] .task-card,
-  html[data-theme="dark"] .dashboard-card {
-    background-color: #111c2d !important;
-    color: var(--text-main) !important;
-    border-color: var(--border) !important;
-  }
-  html[data-theme="dark"] .app-header { border-bottom-color: var(--border) !important; }
-  html[data-theme="dark"] .auth-tabs,
-  html[data-theme="dark"] .half-tabs {
-    background: #1e2b3e !important;
-  }
-  html[data-theme="dark"] .auth-tab.active,
-  html[data-theme="dark"] .half-tab.active {
-    background: #26364b !important;
-    color: var(--text-main) !important;
-  }
-  html[data-theme="dark"] .form-group input,
-  html[data-theme="dark"] .form-group select,
-  html[data-theme="dark"] .form-group textarea,
-  html[data-theme="dark"] .crm-filters input,
-  html[data-theme="dark"] .crm-filters select,
-  html[data-theme="dark"] input,
-  html[data-theme="dark"] select,
-  html[data-theme="dark"] textarea {
-    background-color: #0b1422 !important;
-    color: var(--text-main) !important;
-    border-color: #40516a !important;
-    color-scheme: dark;
-  }
-  html[data-theme="dark"] input::placeholder,
-  html[data-theme="dark"] textarea::placeholder {
-    color: #8293aa !important;
-    opacity: 1;
-  }
-  html[data-theme="dark"] table,
-  html[data-theme="dark"] tbody,
-  html[data-theme="dark"] td {
-    color: var(--text-main);
-  }
-  html[data-theme="dark"] thead th,
-  html[data-theme="dark"] tfoot td {
-    background: #1a293d !important;
-    color: #c4d1e2 !important;
-    border-color: var(--border) !important;
-  }
-  html[data-theme="dark"] th,
-  html[data-theme="dark"] td {
-    border-bottom-color: var(--border) !important;
-  }
-  html[data-theme="dark"] tbody tr:hover {
-    background: #1a293d !important;
-  }
-  html[data-theme="dark"] .table-container,
-  html[data-theme="dark"] .chart-wrapper {
-    background: #111c2d !important;
-    border-color: var(--border) !important;
-  }
-  html[data-theme="dark"] .note-box,
-  html[data-theme="dark"] .chart-wrapper,
-  html[data-theme="dark"] .auth-howto-toggle,
-  html[data-theme="dark"] .auth-howto-content {
-    background-color: #172438 !important;
-    color: var(--text-main) !important;
-    border-color: var(--border) !important;
-  }
-  html[data-theme="dark"] .btn-outline {
-    color: #c6d3e3 !important;
-    border-color: #465872 !important;
-  }
-  html[data-theme="dark"] .btn-outline:hover:not(:disabled) {
-    background: #26364b !important;
-    color: #fff !important;
-  }
-  html[data-theme="dark"] .btn-chart,
-  html[data-theme="dark"] .btn-hist {
-    background: #1a293d !important;
-    color: #8ecbff !important;
-    border-color: #40516a !important;
-  }
-  html[data-theme="dark"] .btn-danger {
-    background: #3b1d28 !important;
-    color: #ff9aaa !important;
-    border-color: #704050 !important;
-  }
-  html[data-theme="dark"] .btn-success {
-    background: #12372f !important;
-    color: #6ee7b7 !important;
-    border-color: #24604f !important;
-  }
-  html[data-theme="dark"] .selection-bar {
-    background: #172438 !important;
-    color: #eef5ff !important;
-    border: 1px solid var(--border);
-  }
-  html[data-theme="dark"] .crm-table-row.overdue,
-  html[data-theme="dark"] .crm-table-row.overdue td {
-    background: #3b1d28 !important;
-    color: #ffd0d8 !important;
-  }
-  html[data-theme="dark"] .crm-table-row.selected {
-    background: #193452 !important;
-  }
-  html[data-theme="dark"] .role-badge {
-    background: #173754 !important;
-    color: #9bd5ff !important;
-  }
-  html[data-theme="dark"] .goal-badge {
-    background: #12372f !important;
-    color: #9aefd0 !important;
-    border-color: #24604f !important;
-  }
-  html[data-theme="dark"] .auth-message.error { background: var(--error-bg) !important; color: #ff9aaa !important; }
-  html[data-theme="dark"] .auth-message.success { background: var(--success-bg) !important; color: #6ee7b7 !important; }
-  html[data-theme="dark"] .auth-message.warning { background: var(--warning-bg) !important; color: #fcd875 !important; }
-  html[data-theme="dark"] .auth-howto-content .warn {
-    background: var(--warning-bg) !important;
-    color: #fcd875 !important;
-  }
-  html[data-theme="dark"] .modal-overlay { background: rgba(2, 6, 15, .78) !important; }
-  html[data-theme="dark"] .dropdown,
-  html[data-theme="dark"] .dropdown-menu,
-  html[data-theme="dark"] .picker-dropdown,
-  html[data-theme="dark"] .autocomplete-list {
-    background: #111c2d !important;
-    color: var(--text-main) !important;
-    border-color: var(--border) !important;
-  }
-  html[data-theme="dark"] .dropdown-item:hover,
-  html[data-theme="dark"] .picker-option:hover,
-  html[data-theme="dark"] .autocomplete-item:hover {
-    background: #26364b !important;
-  }
-  html[data-theme="dark"] .mobile-card,
-  html[data-theme="dark"] .task-comment-card,
-  html[data-theme="dark"] .task-comment-reply {
-    background: #172438 !important;
-    color: var(--text-main) !important;
-    border-color: var(--border) !important;
-  }
-  html[data-theme="dark"] a { color: #7dc4ff; }
-  html[data-theme="dark"] .lc-logo text { fill: #dbe6f4; }
-  .theme-toggle {
-    min-width: 42px;
-    padding: 7px 10px !important;
-    line-height: 1.2;
-    white-space: nowrap;
-  }
-  .theme-toggle-auth {
-    margin-top: 8px;
-  }
-  @media (max-width: 600px) {
-    .theme-toggle { font-size: 12px !important; padding: 6px 8px !important; }
-  }
-
-
-  /* Дополнительные поверхности тёмной темы: обсуждения, история и селекты */
-  html[data-theme="dark"] .modal-overlay { background: rgba(2, 6, 23, .78) !important; }
-  html[data-theme="dark"] .modal-card,
-  html[data-theme="dark"] .modal-header,
-  html[data-theme="dark"] .modal-body,
-  html[data-theme="dark"] .modal-footer {
-    background-color: #111c2d !important;
-    color: var(--text-main) !important;
-    border-color: var(--border) !important;
-  }
-  html[data-theme="dark"] #taskDiscussionMessages > div,
-  html[data-theme="dark"] #taskDiscussionMessages > div > div,
-  html[data-theme="dark"] #taskDiscussionModal .modal-body > div[style*="background"] {
-    background-color: #172438 !important;
-    color: var(--text-main) !important;
-    border-color: var(--border) !important;
-  }
-  html[data-theme="dark"] select option {
-    background: #0b1422;
-    color: var(--text-main);
-  }
 </style>
 </head>
 <body>
@@ -561,8 +348,7 @@
     </div>
     <div id="authForm"></div>
     <div class="auth-footer">
-      <button class="auth-link-btn" onclick="openChangePassword()">Сменить пароль</button><br>
-      <button type="button" class="btn btn-outline theme-toggle theme-toggle-auth" onclick="toggleAppTheme()" aria-label="Переключить тему">🌙 Тёмная тема</button>
+      <button class="auth-link-btn" onclick="openChangePassword()">Сменить пароль</button>
     </div>
     <div id="authMsg" class="auth-message"></div>
     <div class="auth-howto">
@@ -612,7 +398,6 @@
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
         <span class="email" id="headerEmail" title=""></span>
         <span class="role-badge" id="headerRole"></span>
-        <button type="button" class="btn btn-outline theme-toggle" onclick="toggleAppTheme()" aria-label="Переключить тему" title="Переключить тему">🌙</button>
         <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
       </div>
     </header>
@@ -687,7 +472,6 @@
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
         <span class="email" id="headerEmail2" title=""></span>
         <span class="role-badge" id="headerRole2"></span>
-        <button type="button" class="btn btn-outline theme-toggle" onclick="toggleAppTheme()" aria-label="Переключить тему" title="Переключить тему">🌙</button>
         <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
       </div>
     </header>
@@ -720,7 +504,6 @@
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
         <span class="email" id="headerEmail3" title=""></span>
         <span class="role-badge" id="headerRole3"></span>
-        <button type="button" class="btn btn-outline theme-toggle" onclick="toggleAppTheme()" aria-label="Переключить тему" title="Переключить тему">🌙</button>
         <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
       </div>
     </header>
@@ -808,7 +591,7 @@
             <thead><tr>
               <th id="checkColHeader" style="width:40px;"><input type="checkbox" class="crm-checkbox" id="selectAllCheckbox" onclick="toggleSelectAll(this)"></th>
               <th>Регион</th><th>Город</th><th>Офис продаж</th><th>Контрагент</th>
-              <th style="background:#e0f2fe;color:#0369a1;">ABC</th>
+              <th style="background:#e0f2fe;color:#0369a1;">ABC</th><th>Статус клиента</th>
               <th>Действия</th><th>Потенциал, руб/год</th><th>Проработка</th>
               <th>План</th><th>Комментарий</th><th>Дедлайн</th><th>Наблюдатели</th><th>Файлы</th>
               <th id="taskColHeader" style="display:none;">Задача</th>
@@ -870,7 +653,6 @@
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
         <span class="email" id="headerEmailCont" title=""></span>
         <span class="role-badge" id="headerRoleCont"></span>
-        <button type="button" class="btn btn-outline theme-toggle" onclick="toggleAppTheme()" aria-label="Переключить тему" title="Переключить тему">🌙</button>
         <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
       </div>
     </header>
@@ -929,7 +711,6 @@
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
         <span class="email" id="headerEmailDash" title=""></span>
         <span class="role-badge" id="headerRoleDash"></span>
-        <button type="button" class="btn btn-outline theme-toggle" onclick="toggleAppTheme()" aria-label="Переключить тему" title="Переключить тему">🌙</button>
         <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
       </div>
     </header>
@@ -1006,7 +787,6 @@
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
         <span class="email" id="headerEmail5" title=""></span>
         <span class="role-badge" id="headerRole5"></span>
-        <button type="button" class="btn btn-outline theme-toggle" onclick="toggleAppTheme()" aria-label="Переключить тему" title="Переключить тему">🌙</button>
         <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
       </div>
     </header>
@@ -1072,7 +852,6 @@
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
         <span class="email" id="headerEmailHelp" title=""></span>
         <span class="role-badge" id="headerRoleHelp"></span>
-        <button type="button" class="btn btn-outline theme-toggle" onclick="toggleAppTheme()" aria-label="Переключить тему" title="Переключить тему">🌙</button>
         <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
       </div>
     </header>
@@ -1145,7 +924,6 @@
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
         <span class="email" id="headerEmail4" title=""></span>
         <span class="role-badge" id="headerRole4"></span>
-        <button type="button" class="btn btn-outline theme-toggle" onclick="toggleAppTheme()" aria-label="Переключить тему" title="Переключить тему">🌙</button>
         <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
       </div>
     </header>
@@ -1224,17 +1002,16 @@
           </div>
         </div>
         <div class="form-row-2">
-          <div class="form-group"><label>Телефон</label><input type="tel" id="crmPhone" placeholder="+7 900 000-00-00"></div>
-          <div class="form-group">
-            <label for="crmClientStatus">Статус клиента</label>
-            <select id="crmClientStatus" required aria-required="true">
-              <option value="">— Выберите статус —</option>
-              <option value="Новый">Новый</option>
-              <option value="В работе">В работе</option>
-              <option value="Переговоры">Переговоры</option>
-              <option value="Клиент">Клиент</option>
-              <option value="Отказ">Отказ</option>
-              <option value="Неактивен">Неактивен</option>
+          <div class="form-group"><label>Телефон</label><input type="tel" id="crmPhone" placeholder="+7 (___) ___-__-__"></div>
+          <div class="form-group"><label>Статус клиента *</label>
+            <select id="crmClientStatus" required>
+              <option value="">Выберите статус…</option>
+              <option value="Новый">🆕 Новый</option>
+              <option value="В работе">🔄 В работе</option>
+              <option value="Переговоры">🤝 Переговоры</option>
+              <option value="Клиент">✅ Клиент</option>
+              <option value="Отказ">❌ Отказ</option>
+              <option value="Неактивен">💤 Неактивен</option>
             </select>
           </div>
         </div>
@@ -1289,7 +1066,7 @@
 <!-- ДОБАВИТЬ ЭТАП В ИСТОРИЮ -->
 <div id="addHistoryModal" class="modal-overlay hidden">
   <div class="modal-card" style="max-width: 480px;">
-    <div class="modal-header"><h3 id="historyEditorTitle">📜 Добавить этап в историю</h3><button class="btn btn-outline btn-sm" onclick="closeAddHistory()">✕</button></div>
+    <div class="modal-header"><h3>📜 Добавить этап в историю</h3><button class="btn btn-outline btn-sm" onclick="closeAddHistory()">✕</button></div>
     <div class="modal-body">
       <p style="margin:0 0 12px; color:var(--text-muted); font-size:14px;">Клиент: <b id="addHistoryClient"></b></p>
       <div class="form-group"><label>Дата этапа</label><input type="date" id="addHistoryDate"></div>
@@ -1605,6 +1382,8 @@ let autoRefreshTimer = null;
 let resetPasswordTarget = null;
 let currentHistoryRecordId = null;
 let currentHistoryStageId = null;
+let clientHistoryCache = [];
+let taskDiscussionTaskId = null;
 let taskModalMode = 'create';
 let currentTaskId = null;
 let taskAssigneeOptions = [];
@@ -2390,6 +2169,8 @@ async function submitCRM() {
   const office = document.getElementById('crmOffice').value.trim();
   const distributor = document.getElementById('crmDistributor').value;
   const region = document.getElementById('crmRegion').value.trim();
+  const phone = document.getElementById('crmPhone').value.trim();
+  const clientStatus = document.getElementById('crmClientStatus').value;
 
   if (!client) { alert('Введите название контрагента'); return; }
   if (!inn) { alert('Введите ИНН'); return; }
@@ -2397,7 +2178,6 @@ async function submitCRM() {
   if (!city) { alert('Введите город'); return; }
   if (!office) { alert('Введите офис продаж'); return; }
   if (!region) { alert('Введите регион'); document.getElementById('crmRegion').focus(); return; }
-  const clientStatus = document.getElementById('crmClientStatus').value.trim();
   if (!clientStatus) { alert('Выберите статус клиента из списка'); document.getElementById('crmClientStatus').focus(); return; }
 
   if (editingId) {
@@ -2415,9 +2195,7 @@ async function submitCRM() {
   }
 
   const record = {
-    id: recordId, region, city, office, client, inn,
-    phone: document.getElementById('crmPhone').value.trim(),
-    clientStatus: clientStatus,
+    id: recordId, region, city, office, client, inn, phone, clientStatus,
     actions: document.getElementById('crmActions').value.trim() || '—',
     amount: parseFloat(document.getElementById('crmAmount').value) || 0,
     distributor, plan: document.getElementById('crmPlan').value.trim() || '—',
@@ -2447,12 +2225,13 @@ async function submitCRM() {
       editingId = null; closeCrmModal(); clearSelection(); return;
     }
     editingId = null; closeCrmModal(); await loadCrmData(true); clearSelection();
-  } catch (e) { alert('Ошибка: ' + taskDiscussionErrorMessage(e.message)); }
+  } catch (e) { alert('Ошибка: ' + e.message); }
   finally { document.getElementById('submitBtn').disabled = false; }
 }
 function clearForm() {
-  ['crmRegion','crmCity','crmOffice','crmClient','crmInn','crmPhone','crmClientStatus','crmActions','crmAmount','crmPlan','crmDeadline','crmComment'].forEach(id => document.getElementById(id).value = '');
+  ['crmRegion','crmCity','crmOffice','crmClient','crmInn','crmPhone','crmActions','crmAmount','crmPlan','crmDeadline','crmComment'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('crmDistributor').value = 'ЭТМ';
+  document.getElementById('crmClientStatus').value = '';
   document.getElementById('crmInnGroup').classList.remove('has-error'); document.getElementById('crmInn').classList.remove('input-error');
   currentPhotos = []; renderPhotoPreview();
   if (pickerWidgets.crmObservers) pickerWidgets.crmObservers.setSelected([]);
@@ -2475,18 +2254,7 @@ function editRowById(id) {
   document.getElementById('crmModalTitle').textContent = 'Редактирование записи';
   document.getElementById('crmRegion').value = record.region || ''; document.getElementById('crmCity').value = record.city || '';
   document.getElementById('crmOffice').value = record.office || ''; document.getElementById('crmClient').value = record.client;
-  document.getElementById('crmInn').value = record.inn || '';
-  document.getElementById('crmPhone').value = record.phone || '';
-  const clientStatusSelect = document.getElementById('crmClientStatus');
-  const savedClientStatus = String(record.clientStatus || '').trim();
-  if (savedClientStatus && !Array.from(clientStatusSelect.options).some(o => o.value === savedClientStatus)) {
-    const legacyOption = document.createElement('option');
-    legacyOption.value = savedClientStatus;
-    legacyOption.textContent = savedClientStatus + ' (сохранённое значение)';
-    clientStatusSelect.appendChild(legacyOption);
-  }
-  clientStatusSelect.value = savedClientStatus;
-  document.getElementById('crmActions').value = record.actions === '—' ? '' : record.actions;
+  document.getElementById('crmInn').value = record.inn || ''; document.getElementById('crmPhone').value = record.phone || ''; document.getElementById('crmClientStatus').value = record.clientStatus || ''; document.getElementById('crmActions').value = record.actions === '—' ? '' : record.actions;
   document.getElementById('crmAmount').value = record.amount || ''; document.getElementById('crmDistributor').value = record.distributor;
   document.getElementById('crmPlan').value = record.plan === '—' ? '' : record.plan; document.getElementById('crmDeadline').value = record.deadline === '—' ? '' : record.deadline;
   document.getElementById('crmComment').value = record.comment || ''; validateInnOnInput(document.getElementById('crmInn'));
@@ -2512,8 +2280,7 @@ function cancelEdit() {
 }
 /* ================= ИСТОРИЯ КЛИЕНТА ================= */
 function showClientHistory(recordId) {
-  const rec = crmCache.find(r => String(r.id) === String(recordId));
-  if (!rec) return;
+  const rec = crmCache.find(r => String(r.id) === String(recordId)); if (!rec) return;
   currentHistoryRecordId = String(recordId);
   document.getElementById('clientHistoryTitle').textContent = `История: ${rec.client}`;
   document.getElementById('clientHistoryBody').innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">⏳ Загрузка...</td></tr>';
@@ -2521,96 +2288,85 @@ function showClientHistory(recordId) {
   apiPost({ action: 'history.list', token: state.token, recordId }).then(r => {
     const body = document.getElementById('clientHistoryBody');
     if (!r.ok) { body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--error);">Ошибка: ${escapeHtml(r.error)}</td></tr>`; return; }
-    if (!r.history || r.history.length === 0) { body.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">Этапов пока нет.</td></tr>'; return; }
-    body.innerHTML = r.history.map(h => {
-      let dateDisplay = h.date || '—';
-      if (dateDisplay.includes('GMT') || dateDisplay.includes('00:00:00')) {
-        const d = new Date(dateDisplay);
-        if (!isNaN(d.getTime())) dateDisplay = d.toLocaleDateString('ru-RU');
-      }
-      const editButton = h.canEdit
-        ? `<button class="btn btn-outline btn-sm" onclick="editHistoryStage('${escapeHtml(h.id)}')">✏️ Изменить</button>`
-        : '—';
-      return `<tr><td>${escapeHtml(dateDisplay)}</td><td style="text-align:left;">${escapeHtml(h.action || '—')}</td><td style="text-align:left;">${escapeHtml(h.comment || '—')}</td><td style="font-size:11px;">${escapeHtml(getUserDisplayName(h.author) || '—')}</td><td>${editButton}</td></tr>`;
+    clientHistoryCache = Array.isArray(r.history) ? r.history : [];
+    if (!clientHistoryCache.length) { body.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">Этапов пока нет.</td></tr>'; return; }
+    const canEdit = state.role === 'admin' || String(rec.author || '').toLowerCase() === String(state.email || '').toLowerCase();
+    body.innerHTML = clientHistoryCache.map(h => {
+      const editButton = canEdit && h.stageId
+        ? `<button class="btn btn-outline btn-sm" onclick="openEditHistoryStage('${escapeHtml(h.stageId)}')">✏️ Изменить</button>`
+        : '<span style="color:var(--text-muted);">—</span>';
+      return `<tr>
+        <td>${escapeHtml(h.date || '—')}</td>
+        <td style="text-align:left;">${escapeHtml(h.action || '—')}</td>
+        <td style="text-align:left;">${escapeHtml(h.comment || '—')}</td>
+        <td style="font-size:11px;">${escapeHtml(getUserDisplayName(h.author) || '—')}</td>
+        <td>${editButton}</td>
+      </tr>`;
     }).join('');
   }).catch(e => {
-    document.getElementById('clientHistoryBody').innerHTML = `<tr><td colspan="5" style="color:var(--error);">Ошибка: ${escapeHtml(e.message)}</td></tr>`;
+    document.getElementById('clientHistoryBody').innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--error);">Ошибка: ${escapeHtml(e.message)}</td></tr>`;
   });
 }
-function closeClientHistory() { document.getElementById('clientHistoryModal').classList.add('hidden'); }
+function closeClientHistory() {
+  document.getElementById('clientHistoryModal').classList.add('hidden');
+  currentHistoryRecordId = null;
+}
+function openEditHistoryStage(stageId) {
+  const h = clientHistoryCache.find(item => String(item.stageId) === String(stageId));
+  if (!h) { alert('Этап истории не найден. Обновите окно истории.'); return; }
+  currentHistoryStageId = String(stageId);
+  currentHistoryRecordId = String(currentHistoryRecordId || '');
+  const rec = crmCache.find(r => String(r.id) === currentHistoryRecordId);
+  if (rec) document.getElementById('addHistoryClient').textContent = `${rec.client} (ИНН ${rec.inn || '—'})`;
+  const dateParts = String(h.date || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  document.getElementById('addHistoryDate').value = dateParts ? `${dateParts[3]}-${dateParts[2]}-${dateParts[1]}` : '';
+  document.getElementById('addHistoryAction').value = h.action || '';
+  document.getElementById('addHistoryComment').value = h.comment || '';
+  document.getElementById('addHistoryMsg').className = 'auth-message';
+  document.getElementById('addHistoryMsg').textContent = '';
+  document.querySelector('#addHistoryModal .modal-header h3').textContent = '✏️ Редактировать этап истории';
+  document.getElementById('addHistorySaveBtn').textContent = '💾 Сохранить изменения';
+  document.getElementById('addHistoryModal').classList.remove('hidden');
+}
 function openAddHistory() {
   if (!editingId) { alert('Сначала откройте запись на редактирование'); return; }
   const rec = crmCache.find(r => String(r.id) === String(editingId)); if (!rec) return;
   currentHistoryRecordId = String(rec.id);
   currentHistoryStageId = null;
-  document.getElementById('historyEditorTitle').textContent = '📜 Добавить этап в историю';
+  document.querySelector('#addHistoryModal .modal-header h3').textContent = '📜 Добавить этап в историю';
   document.getElementById('addHistorySaveBtn').textContent = '💾 Добавить';
   document.getElementById('addHistoryClient').textContent = `${rec.client} (ИНН ${rec.inn || '—'})`;
   document.getElementById('addHistoryDate').value = new Date().toISOString().slice(0, 10);
-  document.getElementById('addHistoryAction').value = '';
-  document.getElementById('addHistoryComment').value = '';
-  document.getElementById('addHistoryMsg').className = 'auth-message';
-  document.getElementById('addHistoryMsg').textContent = '';
+  document.getElementById('addHistoryAction').value = ''; document.getElementById('addHistoryComment').value = '';
+  document.getElementById('addHistoryMsg').className = 'auth-message'; document.getElementById('addHistoryMsg').textContent = '';
   document.getElementById('addHistoryModal').classList.remove('hidden');
-}
-function dateToInputValue(value) {
-  const s = String(value || '').trim();
-  const m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-  const d = new Date(s);
-  return isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
-}
-async function editHistoryStage(stageId) {
-  try {
-    const r = await apiPost({ action: 'history.list', token: state.token, recordId: currentHistoryRecordId });
-    if (!r.ok) throw new Error(r.error || 'Не удалось загрузить историю');
-    const stage = (r.history || []).find(item => String(item.id) === String(stageId));
-    if (!stage) throw new Error('Этап не найден');
-    currentHistoryStageId = String(stage.id);
-    const rec = crmCache.find(x => String(x.id) === String(currentHistoryRecordId));
-    document.getElementById('addHistoryClient').textContent = rec ? `${rec.client} (ИНН ${rec.inn || '—'})` : '';
-    document.getElementById('historyEditorTitle').textContent = '✏️ Редактировать этап';
-    document.getElementById('addHistorySaveBtn').textContent = '💾 Сохранить изменения';
-    document.getElementById('addHistoryDate').value = dateToInputValue(stage.date);
-    document.getElementById('addHistoryAction').value = stage.action || '';
-    document.getElementById('addHistoryComment').value = stage.comment || '';
-    document.getElementById('addHistoryMsg').className = 'auth-message';
-    document.getElementById('addHistoryMsg').textContent = '';
-    document.getElementById('addHistoryModal').classList.remove('hidden');
-  } catch (e) { alert(e.message); }
 }
 function closeAddHistory() {
   document.getElementById('addHistoryModal').classList.add('hidden');
   currentHistoryStageId = null;
-  document.getElementById('historyEditorTitle').textContent = '📜 Добавить этап в историю';
-  document.getElementById('addHistorySaveBtn').textContent = '💾 Добавить';
+  const historyStillOpen = !document.getElementById('clientHistoryModal').classList.contains('hidden');
+  if (!editingId && !historyStillOpen) currentHistoryRecordId = null;
 }
 async function submitAddHistory() {
   const date = document.getElementById('addHistoryDate').value;
   const actionText = document.getElementById('addHistoryAction').value.trim();
   const comment = document.getElementById('addHistoryComment').value.trim();
   if (!actionText) { const m = document.getElementById('addHistoryMsg'); m.className = 'auth-message error'; m.textContent = 'Введите действие'; return; }
-  const btn = document.getElementById('addHistorySaveBtn');
-  btn.disabled = true;
-  const editingStageId = currentHistoryStageId;
+  const btn = document.getElementById('addHistorySaveBtn'); btn.disabled = true;
   try {
-    const payload = editingStageId
-      ? { action: 'history.update', token: state.token, stageId: editingStageId, date, stageAction: actionText, comment }
+    const editingStage = Boolean(currentHistoryStageId);
+    const payload = editingStage
+      ? { action: 'history.update', token: state.token, stageId: currentHistoryStageId, date, stageAction: actionText, comment }
       : { action: 'history.add', token: state.token, recordId: currentHistoryRecordId, date, stageAction: actionText, comment };
     const r = await apiPost(payload);
-    if (!r.ok) throw new Error(r.error || 'Ошибка сохранения');
-    const recordId = currentHistoryRecordId;
-    if (!editingStageId && r.actions) {
-      const idx = crmCache.findIndex(x => String(x.id) === String(recordId));
-      if (idx >= 0) crmCache[idx].actions = r.actions;
-    }
+    if (!r.ok) throw new Error(r.error || 'Ошибка');
+    const savedRecordId = currentHistoryRecordId;
     closeAddHistory();
-    showClientHistory(recordId);
-    renderCrmTable();
+    await loadCrmData(true);
+    if (document.getElementById('clientHistoryModal') && !document.getElementById('clientHistoryModal').classList.contains('hidden')) showClientHistory(savedRecordId);
+    alert(editingStage ? '✅ Этап истории обновлён' : '✅ Этап добавлен в историю');
   } catch (e) {
-    const m = document.getElementById('addHistoryMsg');
-    m.className = 'auth-message error';
-    m.textContent = e.message;
+    const m = document.getElementById('addHistoryMsg'); m.className = 'auth-message error'; m.textContent = e.message;
   } finally { btn.disabled = false; }
 }
 
@@ -2761,6 +2517,20 @@ function populateAuthorFilter() {
     opts.map(o => `<option value="${escapeHtml(o.email)}"${o.email === curVal ? ' selected' : ''}>${escapeHtml(o.name)}</option>`).join('');
 }
 
+function clientStatusBadge(status) {
+  const labels = {
+    'Новый': ['🆕 Новый', '#eff6ff', '#1d4ed8'],
+    'В работе': ['🔄 В работе', '#fff7ed', '#c2410c'],
+    'Переговоры': ['🤝 Переговоры', '#f5f3ff', '#6d28d9'],
+    'Клиент': ['✅ Клиент', '#ecfdf5', '#047857'],
+    'Отказ': ['❌ Отказ', '#fef2f2', '#b91c1c'],
+    'Неактивен': ['💤 Неактивен', '#f1f5f9', '#475569']
+  };
+  const value = String(status || '').trim();
+  const [label, bg, color] = labels[value] || ['⚪ Не указан', '#f1f5f9', '#64748b'];
+  return `<span style="display:inline-block;padding:4px 9px;border-radius:999px;background:${bg};color:${color};font-size:12px;font-weight:700;white-space:nowrap;">${label}</span>`;
+}
+
 function renderCrmTable() {
   populateAuthorFilter();
   const data = crmCache; const tbody = document.getElementById('crmTableBody'); const empty = document.getElementById('crmEmpty');
@@ -2799,7 +2569,7 @@ function renderCrmTable() {
   }
   empty.style.display = 'none'; const filtered = getFilteredAndSortedData();
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  const colCount = (isAdmin ? 1 : 0) + 13 + (isKam ? 1 : 0) + 1 + (isAdmin ? 1 : 0) + 1;
+  const colCount = (isAdmin ? 1 : 0) + 14 + (isKam ? 1 : 0) + 1 + (isAdmin ? 1 : 0) + 1;
 
   if (filtered.length === 0) { 
     tbody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;padding:30px;color:var(--text-muted);">По фильтру ничего нет</td></tr>`;
@@ -2833,6 +2603,7 @@ function renderCrmTable() {
         <td style="text-align:left;">${escapeHtml(r.office || '—')}</td>
         <td style="text-align:left;">${escapeHtml(r.client)}<div style="font-size:11px;color:var(--text-muted);font-weight:400;">ИНН: ${escapeHtml(r.inn || '—')}</div><button class="btn-hist" onclick="event.stopPropagation(); showClientHistory('${sid}')">📜 История</button></td>
         <td><span style="font-weight:700;color:${abcColor};">${r.abc || '—'}</span></td>
+        <td>${clientStatusBadge(r.clientStatus)}</td>
         <td style="text-align:left;font-weight:400;white-space:normal;min-width:150px;">${escapeHtml(r.actions)}</td>
         <td class="num">${formattedAmount}</td>
         <td><span style="background:${r.distributor === 'ЭТМ' ? '#e0f2fe' : '#fee2e2'};color:${r.distributor === 'ЭТМ' ? '#0369a1' : '#b91c1c'};padding:4px 8px;border-radius:4px;font-size:12px;font-weight:600;">${r.distributor}</span></td>
@@ -2866,7 +2637,7 @@ function renderCrmTable() {
           <div class="mobile-card-header">
             <div>
               <div class="mobile-card-title">${escapeHtml(r.client)}</div>
-              <div class="mobile-card-inn">ИНН: ${escapeHtml(r.inn || '—')}</div>
+              <div class="mobile-card-inn">ИНН: ${escapeHtml(r.inn || '—')}</div>\n              <div style="margin-top:6px;">${clientStatusBadge(r.clientStatus)}</div>
             </div>
             <div class="mobile-card-status ${isOverdue ? 'overdue' : 'normal'}">
               ${isOverdue ? '⚠️ Просрочено' : '✅ В норме'}
@@ -3049,6 +2820,62 @@ async function loadAssignees(forceReload = false) {
   return taskAssigneeOptions;
 }
 
+async function openTaskDiscussion(taskId) {
+  const task = tasksCache.find(t => String(t.id) === String(taskId));
+  if (!task) { alert('Задача не найдена. Обновите список задач.'); return; }
+  taskDiscussionTaskId = String(taskId);
+  document.getElementById('taskDiscussionTask').textContent = task.text || 'Задача';
+  document.getElementById('taskDiscussionText').value = '';
+  document.getElementById('taskDiscussionMsg').textContent = '';
+  document.getElementById('taskDiscussionModal').classList.remove('hidden');
+  await loadTaskDiscussionMessages();
+}
+function closeTaskDiscussion() {
+  document.getElementById('taskDiscussionModal').classList.add('hidden');
+  taskDiscussionTaskId = null;
+}
+async function loadTaskDiscussionMessages() {
+  const box = document.getElementById('taskDiscussionMessages');
+  box.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:12px;">⏳ Загрузка сообщений…</div>';
+  try {
+    const r = await apiPost({ action: 'task.comments.list', token: state.token, taskId: taskDiscussionTaskId });
+    if (!r.ok) throw new Error(r.error || 'Не удалось загрузить обсуждение');
+    const comments = Array.isArray(r.comments) ? r.comments : [];
+    if (!comments.length) { box.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:16px;">Пока нет сообщений. Начните обсуждение.</div>'; return; }
+    box.innerHTML = comments.map(c => {
+      const dt = c.createdAt ? new Date(c.createdAt).toLocaleString('ru-RU') : '';
+      return `<div style="padding:10px 0;border-bottom:1px solid var(--border-color);">
+        <div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--text-muted);">
+          <b style="color:var(--text-main);">${escapeHtml(getUserDisplayName(c.author) || c.author || 'Пользователь')}</b><span>${escapeHtml(dt)}</span>
+        </div>
+        <div style="margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere;">${escapeHtml(c.text || '')}</div>
+      </div>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  } catch (e) {
+    box.innerHTML = `<div style="color:var(--error);padding:12px;">${escapeHtml(e.message)}</div>`;
+  }
+}
+async function sendTaskDiscussionMessage() {
+  const text = document.getElementById('taskDiscussionText').value.trim();
+  const msg = document.getElementById('taskDiscussionMsg');
+  if (!text) { msg.className = 'auth-message error'; msg.textContent = 'Введите сообщение'; return; }
+  const btn = document.getElementById('taskDiscussionSendBtn');
+  btn.disabled = true;
+  try {
+    const r = await apiPost({ action: 'task.comments.add', token: state.token, taskId: taskDiscussionTaskId, text });
+    if (!r.ok) throw new Error(r.error || 'Не удалось отправить сообщение');
+    document.getElementById('taskDiscussionText').value = '';
+    msg.className = r.notificationSent === false ? 'auth-message error' : 'auth-message';
+    msg.textContent = r.notificationSent === false
+      ? 'Сообщение добавлено, но уведомление не отправлено.'
+      : 'Сообщение добавлено. Постановщик и наблюдатели уведомлены по email.';
+    await loadTaskDiscussionMessages();
+  } catch (e) {
+    msg.className = 'auth-message error'; msg.textContent = e.message;
+  } finally { btn.disabled = false; }
+}
+
 function renderTasksTable() {
   const tbody = document.getElementById('tasksTableBody'); const empty = document.getElementById('tasksEmpty');
   if (tasksCache.length === 0) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
@@ -3103,13 +2930,12 @@ function renderTasksTable() {
       historyHTML = '<div class="history-block">' + (updatedBy ? '<b>' + escapeHtml(displayName) + '</b>' : '') + (updatedBy && dt ? '<br>' : '') + (dt ? '<span>' + dt + '</span>' : '') + '</div>';
     } else if (t.author) { historyHTML = '<div class="history-block"><span>создал(а)</span><br><b>' + escapeHtml(getUserDisplayName(t.author)) + '</b></div>'; }
     const resultHTML = t.result ? '<div style="font-size:13px;white-space:normal;min-width:120px;">' + escapeHtml(t.result) + '</div>' : '<span style="color:var(--text-muted);font-size:12px;">—</span>';
-    let actionsHTML = '';
+    let actionsHTML = '<button class="btn btn-outline btn-sm" style="margin-bottom:4px;" onclick="openTaskDiscussion(\'' + t.id + '\')">💬 Обсуждение</button><br>';
     if (isPending && isAdmin) actionsHTML += '<button class="btn btn-primary btn-sm" style="margin-bottom:4px;" onclick="confirmTask(\'' + t.id + '\')">✅ Подтвердить</button><br>';
     if (!isDone && (isAdmin || assigneesArr.includes(state.email.toLowerCase()))) actionsHTML += '<button class="btn btn-outline btn-sm" style="margin-bottom:4px;" onclick="openResultModal(\'' + t.id + '\')">📝 Результат</button><br>';
     if (canComplete) actionsHTML += '<button class="btn btn-success btn-sm" style="margin-bottom:4px;" onclick="completeTask(\'' + t.id + '\')">✅ Выполнено</button><br>';
     if (canEdit) actionsHTML += '<button class="btn btn-outline btn-sm" style="margin-bottom:4px;" onclick="openTaskModal(null, null, \'' + t.id + '\')">✏️ Ред.</button><br>';
     if (isAdmin) actionsHTML += '<button class="btn btn-outline btn-sm" onclick="openReassignTaskModal(\'' + t.id + '\')">🔄 Автор</button>';
-    actionsHTML += '<button class="btn btn-outline btn-sm" style="margin-bottom:4px;" onclick="openTaskDiscussion(\'' + t.id + '\')">💬 Обсуждение</button><br>';
     if (!actionsHTML) actionsHTML = '<span style="color:var(--text-muted);font-size:12px;">—</span>';
     return '<tr class="task-row ' + (isOverdue ? 'overdue' : '') + ' ' + (isDone ? 'done' : '') + '" style="' + (isPending ? 'background:#fffdf5;' : '') + '">' +
       '<td style="text-align:left;font-weight:400;white-space:normal;min-width:200px;">' + escapeHtml(t.text) + (t.recordId ? '<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Запись: ' + escapeHtml(t.recordId) + '</div>' : '') + '</td>' +
@@ -3415,11 +3241,11 @@ function exportCRMJson() {
   a.href = url; a.download = 'crm_backup_' + new Date().toISOString().slice(0,10) + '.json'; a.click(); URL.revokeObjectURL(url);
 }
 function buildExcelHtml(data) {
-  const headers = ['Регион', 'Город', 'Офис продаж', 'Контрагент', 'ИНН', 'ABC', 'Действия', 'Потенциал, руб/год', 'Дистрибьютор', 'План', 'Комментарий', 'Дедлайн', 'Наблюдатели', 'Кол-во файлов', 'Ссылки', 'Телефон', 'Статус клиента'];
+  const headers = ['Регион', 'Город', 'Офис продаж', 'Контрагент', 'ИНН', 'ABC', 'Действия', 'Потенциал, руб/год', 'Дистрибьютор', 'План', 'Комментарий', 'Дедлайн', 'Наблюдатели', 'Кол-во файлов', 'Ссылки'];
   let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>th{background:#0070C0;color:white;padding:8px;}td{padding:6px;border:1px solid #ddd;}</style></head><body><table border="1"><tr>' + headers.map(h => '<th>' + h + '</th>').join('') + '</tr>';
   data.forEach(r => {
     const links = (r.photos || []).map(p => p.full).join(', ');
-    html += '<tr><td>' + escapeHtml(r.region || '') + '</td><td>' + escapeHtml(r.city || '') + '</td><td>' + escapeHtml(r.office || '') + '</td><td>' + escapeHtml(r.client) + '</td><td>' + escapeHtml(r.inn || '') + '</td><td>' + escapeHtml(r.abc || '') + '</td><td>' + escapeHtml(r.actions) + '</td><td>' + (r.amount || 0) + '</td><td>' + escapeHtml(r.distributor) + '</td><td>' + escapeHtml(r.plan) + '</td><td>' + escapeHtml(r.comment || '') + '</td><td>' + (r.deadline === '—' || !r.deadline ? '' : r.deadline) + '</td><td>' + escapeHtml(r.observers || '') + '</td><td>' + (r.photos || []).length + '</td><td>' + escapeHtml(links) + '</td><td>' + escapeHtml(r.phone || '') + '</td><td>' + escapeHtml(r.clientStatus || '') + '</td></tr>';
+    html += '<tr><td>' + escapeHtml(r.region || '') + '</td><td>' + escapeHtml(r.city || '') + '</td><td>' + escapeHtml(r.office || '') + '</td><td>' + escapeHtml(r.client) + '</td><td>' + escapeHtml(r.inn || '') + '</td><td>' + escapeHtml(r.abc || '') + '</td><td>' + escapeHtml(r.actions) + '</td><td>' + (r.amount || 0) + '</td><td>' + escapeHtml(r.distributor) + '</td><td>' + escapeHtml(r.plan) + '</td><td>' + escapeHtml(r.comment || '') + '</td><td>' + (r.deadline === '—' || !r.deadline ? '' : r.deadline) + '</td><td>' + escapeHtml(r.observers || '') + '</td><td>' + (r.photos || []).length + '</td><td>' + escapeHtml(links) + '</td></tr>';
   });
   html += '</table></body></html>'; return html;
 }
@@ -3444,8 +3270,7 @@ const HEADER_MAP = {
   'контрагент': 'client', 'клиент': 'client', 'компания': 'client', 'наименование': 'client', 'инн': 'inn', 'inn': 'inn', 'abc': 'abc',
   'действия': 'actions', 'выполненные действия': 'actions', 'сумма': 'amount', 'потенциал': 'amount', 'потенциал, руб/год': 'amount', 'продажи': 'amount',
   'дистрибьютор': 'distributor', 'проработка': 'distributor', 'канал': 'distributor', 'план': 'plan', 'план мероприятий': 'plan', 'мероприятия': 'plan',
-  'комментарий': 'comment', 'примечание': 'comment', 'дедлайн': 'deadline', 'срок': 'deadline', 'дата': 'deadline', 'наблюдатели': 'observers',
-  'телефон': 'phone', 'phone': 'phone', 'clientstatus': 'clientStatus', 'client status': 'clientStatus', 'статус клиента': 'clientStatus'
+  'комментарий': 'comment', 'примечание': 'comment', 'дедлайн': 'deadline', 'срок': 'deadline', 'дата': 'deadline', 'наблюдатели': 'observers'
 };
 function normalizeHeader(h) { return String(h || '').trim().toLowerCase().replace(/\s+/g, ' '); }
 function mapHeaders(headerRow) { const map = {}; headerRow.forEach((h, idx) => { const key = HEADER_MAP[normalizeHeader(h)]; if (key && map[key] === undefined) map[key] = idx; }); return map; }
@@ -3465,11 +3290,7 @@ function rowsToRecords(rows) {
       amount: map.amount !== undefined ? (parseFloat(String(row[map.amount] || '0').replace(/\s/g,'').replace(',','.')) || 0) : 0,
       distributor, plan: map.plan !== undefined ? (String(row[map.plan] || '').trim() || '—') : '—',
       comment: map.comment !== undefined ? String(row[map.comment] || '').trim() : '',
-      deadline: map.deadline !== undefined ? normalizeDate(row[map.deadline]) : '—',
-      observers: map.observers !== undefined ? String(row[map.observers] || '').trim() : '',
-      phone: map.phone !== undefined ? String(row[map.phone] || '').trim() : '',
-      clientStatus: map.clientStatus !== undefined ? String(row[map.clientStatus] || '').trim() : '',
-      photos: []
+      deadline: map.deadline !== undefined ? normalizeDate(row[map.deadline]) : '—', observers: map.observers !== undefined ? String(row[map.observers] || '').trim() : '', photos: []
     });
   }
   return records;
@@ -3691,130 +3512,21 @@ if ('serviceWorker' in navigator) {
       .catch(err => console.log('Ошибка Service Worker:', err)); 
   });
 }
-
-/* ================= ОБСУЖДЕНИЯ ЗАДАЧ ================= */
-let discussionTaskId = null;
-let discussionParentId = '';
-
-async function openTaskDiscussion(taskId) {
-  const task = tasksCache.find(t => String(t.id) === String(taskId));
-  if (!task) { alert('Задача не найдена'); return; }
-  discussionTaskId = String(taskId);
-  discussionParentId = '';
-  document.getElementById('taskDiscussionTitle').textContent = task.text || 'Задача';
-  document.getElementById('taskDiscussionInput').value = '';
-  document.getElementById('taskReplyHint').textContent = '';
-  document.getElementById('taskDiscussionMsg').className = 'auth-message';
-  document.getElementById('taskDiscussionMessages').innerHTML =
-    '<div style="text-align:center;padding:20px;color:var(--text-muted);">⏳ Загрузка...</div>';
-  document.getElementById('taskDiscussionModal').classList.remove('hidden');
-  await loadTaskDiscussion();
-}
-function closeTaskDiscussion() {
-  document.getElementById('taskDiscussionModal').classList.add('hidden');
-  discussionTaskId = null;
-  discussionParentId = '';
-}
-function taskDiscussionErrorMessage(error) {
-  const message = String(error || '');
-  if (/неизвестное действие|unknown action/i.test(message)) {
-    return 'Серверный Apps Script не распознаёт действие task.comments.list. Добавьте серверные обработчики task.comments.list, task.comments.add и task.comments.update, затем разверните новую версию веб-приложения.';
-  }
-  return message || 'Не удалось выполнить действие';
-}
-
-async function loadTaskDiscussion() {
-  if (!discussionTaskId) return;
-  try {
-    const r = await apiPost({ action: 'task.comments.list', token: state.token, taskId: discussionTaskId });
-    if (!r.ok) throw new Error(r.error || 'Не удалось загрузить обсуждение');
-    renderTaskDiscussion(r.comments || []);
-  } catch (e) {
-    document.getElementById('taskDiscussionMessages').innerHTML =
-      `<div style="color:var(--error);">${escapeHtml(taskDiscussionErrorMessage(e.message))}</div>`;
-  }
-}
-function renderTaskDiscussion(comments) {
-  const container = document.getElementById('taskDiscussionMessages');
-  if (!comments.length) {
-    container.innerHTML = '<div style="padding:16px;background:#f8fafc;border-radius:8px;color:var(--text-muted);">Пока нет сообщений. Начните обсуждение.</div>';
-    return;
-  }
-  const roots = comments.filter(c => !c.parentId);
-  const replies = {};
-  comments.filter(c => c.parentId).forEach(c => (replies[c.parentId] ||= []).push(c));
-  const currentEmail = String(state.email || '').toLowerCase();
-  function messageHtml(c, isReply) {
-    const canEdit = String(c.author || '').toLowerCase() === currentEmail || state.role === 'admin';
-    const created = c.createdAt ? new Date(c.createdAt).toLocaleString('ru-RU') : '';
-    return `<div style="padding:12px;background:${isReply ? '#f8fafc' : '#eff6ff'};border:1px solid var(--border);border-radius:10px;margin-left:${isReply ? '24px' : '0'};">
-      <div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--text-muted);margin-bottom:6px;">
-        <b style="color:var(--text-main);">${escapeHtml(getUserDisplayName(c.author))}</b><span>${escapeHtml(created)}</span>
-      </div>
-      <div style="white-space:pre-wrap;">${escapeHtml(c.text)}</div>
-      <div style="display:flex;gap:6px;margin-top:8px;">
-        ${!isReply ? `<button class="btn btn-outline btn-sm" onclick="startTaskReply('${escapeHtml(c.id)}')">↩ Ответить</button>` : ''}
-        ${canEdit ? `<button class="btn btn-outline btn-sm" onclick="editTaskComment('${escapeHtml(c.id)}')">✏️ Изменить</button>` : ''}
-      </div></div>`;
-  }
-  container.innerHTML = roots.map(root =>
-    messageHtml(root, false) + (replies[root.id] || []).map(reply => messageHtml(reply, true)).join('')
-  ).join('');
-}
-function startTaskReply(parentId) {
-  discussionParentId = String(parentId);
-  document.getElementById('taskReplyHint').textContent = 'Ответ в выбранной ветке. Очистите это состояние кнопкой «Новое сообщение» либо отправьте ответ.';
-  document.getElementById('taskDiscussionInput').focus();
-}
-async function sendTaskDiscussionMessage() {
-  if (!discussionTaskId) return;
-  const input = document.getElementById('taskDiscussionInput');
-  const msg = document.getElementById('taskDiscussionMsg');
-  const text = input.value.trim();
-  if (!text) { msg.className = 'auth-message error'; msg.textContent = 'Введите сообщение'; return; }
-  const btn = document.getElementById('taskDiscussionSendBtn');
-  btn.disabled = true;
-  try {
-    const r = await apiPost({
-      action: 'task.comments.add', token: state.token, taskId: discussionTaskId,
-      parentId: discussionParentId, text
-    });
-    if (!r.ok) throw new Error(r.error || 'Не удалось отправить сообщение');
-    input.value = '';
-    discussionParentId = '';
-    document.getElementById('taskReplyHint').textContent = '';
-    msg.className = 'auth-message';
-    await loadTaskDiscussion();
-  } catch (e) { msg.className = 'auth-message error'; msg.textContent = taskDiscussionErrorMessage(e.message); }
-  finally { btn.disabled = false; }
-}
-async function editTaskComment(commentId) {
-  const nextText = prompt('Измените текст комментария:');
-  if (nextText === null) return;
-  if (!nextText.trim()) { alert('Текст комментария не может быть пустым'); return; }
-  try {
-    const r = await apiPost({ action: 'task.comments.update', token: state.token, commentId, text: nextText.trim() });
-    if (!r.ok) throw new Error(r.error || 'Не удалось изменить комментарий');
-    await loadTaskDiscussion();
-  } catch (e) { alert('Ошибка: ' + e.message); }
-}
-
 </script>
-<!-- ВЕТКИ ОБСУЖДЕНИЯ ЗАДАЧ -->
+
+<!-- ОБСУЖДЕНИЕ ЗАДАЧИ -->
 <div id="taskDiscussionModal" class="modal-overlay hidden">
-  <div class="modal-card" style="max-width:760px;">
+  <div class="modal-card" style="max-width:720px;">
     <div class="modal-header">
       <h3>💬 Обсуждение задачи</h3>
       <button class="btn btn-outline btn-sm" onclick="closeTaskDiscussion()">✕</button>
     </div>
     <div class="modal-body">
-      <div id="taskDiscussionTitle" style="font-weight:700;margin-bottom:14px;"></div>
-      <div id="taskDiscussionMessages" style="display:flex;flex-direction:column;gap:10px;max-height:48vh;overflow:auto;"></div>
-      <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:14px;">
-        <div id="taskReplyHint" style="font-size:12px;color:var(--text-muted);margin-bottom:6px;"></div>
-        <textarea id="taskDiscussionInput" placeholder="Напишите сообщение или ответ..." style="width:100%;min-height:90px;padding:12px;border:1px solid var(--border);border-radius:8px;font:inherit;"></textarea>
-        <div id="taskDiscussionMsg" class="auth-message"></div>
-      </div>
+      <div id="taskDiscussionTask" style="font-weight:600;margin-bottom:12px;"></div>
+      <div id="taskDiscussionMessages" style="max-height:360px;overflow:auto;border:1px solid var(--border-color);border-radius:10px;padding:12px;margin-bottom:14px;"></div>
+      <label for="taskDiscussionText" style="display:block;font-weight:600;margin-bottom:6px;">Новое сообщение</label>
+      <textarea id="taskDiscussionText" rows="4" placeholder="Напишите сообщение…" style="width:100%;"></textarea>
+      <div id="taskDiscussionMsg" class="auth-message"></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeTaskDiscussion()">Закрыть</button>
@@ -3822,29 +3534,6 @@ async function editTaskComment(commentId) {
     </div>
   </div>
 </div>
-<script>
-(function () {
-  const KEY = 'sds-crm-theme';
-  function setTheme(theme) {
-    const dark = theme === 'dark';
-    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-    try { localStorage.setItem(KEY, dark ? 'dark' : 'light'); } catch (e) {}
-    document.querySelectorAll('.theme-toggle').forEach(function (button) {
-      button.textContent = dark ? '☀️' : '🌙';
-      button.title = dark ? 'Переключить на светлую тему' : 'Переключить на тёмную тему';
-      button.setAttribute('aria-label', button.title);
-    });
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#0b1220' : '#0070C0');
-  }
-  window.toggleAppTheme = function () {
-    const current = document.documentElement.getAttribute('data-theme');
-    setTheme(current === 'dark' ? 'light' : 'dark');
-  };
-  let saved = 'light';
-  try { saved = localStorage.getItem(KEY) || 'light'; } catch (e) {}
-  setTheme(saved);
-})();
-</script>
+
 </body>
 </html>
