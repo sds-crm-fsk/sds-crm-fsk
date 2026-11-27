@@ -337,6 +337,21 @@
   .phone-help{display:block;color:var(--text-muted);font-size:11px;margin-top:5px}
   .client-status-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
   .duplicate-record-btn{margin-top:5px}
+
+body.dark-theme{color-scheme:dark;--bg-body:#0f172a;--text-main:#e2e8f0;--text-muted:#94a3b8;--border:#334155;--success-bg:#064e3b;--error-bg:#450a0a;--warning-bg:#451a03;--shadow-sm:0 1px 3px rgba(0,0,0,.35);--shadow-md:0 4px 8px rgba(0,0,0,.3);--shadow-lg:0 10px 25px rgba(0,0,0,.45)}
+body.dark-theme .app-header,body.dark-theme .section-card,body.dark-theme .modal-card,body.dark-theme .table-container,body.dark-theme .crm-filters,body.dark-theme .dashboard-header,body.dark-theme .crm-help,body.dark-theme .tasks-toolbar,body.dark-theme .plan-card,body.dark-theme .stat-card,body.dark-theme .dashboard-card{background:#182235!important;color:var(--text-main)!important;border-color:var(--border)!important}
+body.dark-theme .modal-header,body.dark-theme .modal-footer,body.dark-theme .table-container th,body.dark-theme .admin-table th{background:#1e293b!important;color:#e2e8f0!important;border-color:var(--border)!important}
+body.dark-theme table,body.dark-theme tbody,body.dark-theme tr,body.dark-theme td{color:var(--text-main);border-color:var(--border)!important}
+body.dark-theme tbody tr{background:#182235}body.dark-theme tbody tr:hover{background:#243248}
+body.dark-theme input,body.dark-theme textarea,body.dark-theme select,body.dark-theme .search-box,body.dark-theme .observers-widget{color:#e2e8f0!important;background:#111c2d!important;border-color:#475569!important}
+body.dark-theme input::placeholder,body.dark-theme textarea::placeholder{color:#94a3b8!important}
+body.dark-theme .btn-outline{color:#cbd5e1;border-color:#475569}body.dark-theme .btn-outline:hover:not(:disabled){background:#263449;color:#fff}
+body.dark-theme .header-user .email,body.dark-theme .role-badge,body.dark-theme .dashboard-title,body.dark-theme .section-title,body.dark-theme label,body.dark-theme .form-group label{color:var(--text-main)}
+body.dark-theme .history-block,body.dark-theme .text-muted{color:var(--text-muted)!important}
+body.dark-theme .modal-overlay{background:rgba(2,6,23,.78)}
+body.dark-theme tr[style*="background:#fffdf5"]{background:#302914!important}
+body.dark-theme .plan-card p,body.dark-theme .selection-subtitle{color:#aab8ca}
+.theme-toggle-btn{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -409,7 +424,7 @@
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
         <span class="email" id="headerEmail" title=""></span>
         <span class="role-badge" id="headerRole"></span>
-        <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
+        <button type="button" class="btn btn-outline theme-toggle-btn" onclick="toggleTheme()" title="Переключить тему">🌙 Тёмная тема</button><button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
       </div>
     </header>
     <h1 class="selection-title">Выберите раздел</h1>
@@ -483,7 +498,7 @@
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
         <span class="email" id="headerEmail2" title=""></span>
         <span class="role-badge" id="headerRole2"></span>
-        <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
+        <button type="button" class="btn btn-outline theme-toggle-btn" onclick="toggleTheme()" title="Переключить тему">🌙 Тёмная тема</button><button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
       </div>
     </header>
     <div class="plan-nav">
@@ -515,7 +530,7 @@
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
         <span class="email" id="headerEmail3" title=""></span>
         <span class="role-badge" id="headerRole3"></span>
-        <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
+        <button type="button" class="btn btn-outline theme-toggle-btn" onclick="toggleTheme()" title="Переключить тему">🌙 Тёмная тема</button><button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
       </div>
     </header>
     <div class="plan-nav">
@@ -664,7 +679,7 @@
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
         <span class="email" id="headerEmailCont" title=""></span>
         <span class="role-badge" id="headerRoleCont"></span>
-        <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
+        <button type="button" class="btn btn-outline theme-toggle-btn" onclick="toggleTheme()" title="Переключить тему">🌙 Тёмная тема</button><button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
       </div>
     </header>
     <div class="plan-nav">
@@ -722,7 +737,7 @@
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
         <span class="email" id="headerEmailDash" title=""></span>
         <span class="role-badge" id="headerRoleDash"></span>
-        <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
+        <button type="button" class="btn btn-outline theme-toggle-btn" onclick="toggleTheme()" title="Переключить тему">🌙 Тёмная тема</button><button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
       </div>
     </header>
     <div class="plan-nav">
@@ -798,7 +813,7 @@
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
         <span class="email" id="headerEmail5" title=""></span>
         <span class="role-badge" id="headerRole5"></span>
-        <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
+        <button type="button" class="btn btn-outline theme-toggle-btn" onclick="toggleTheme()" title="Переключить тему">🌙 Тёмная тема</button><button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
       </div>
     </header>
     <div class="plan-nav">
@@ -863,7 +878,7 @@
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
         <span class="email" id="headerEmailHelp" title=""></span>
         <span class="role-badge" id="headerRoleHelp"></span>
-        <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
+        <button type="button" class="btn btn-outline theme-toggle-btn" onclick="toggleTheme()" title="Переключить тему">🌙 Тёмная тема</button><button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
       </div>
     </header>
     <div class="plan-nav">
@@ -935,7 +950,7 @@
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
         <span class="email" id="headerEmail4" title=""></span>
         <span class="role-badge" id="headerRole4"></span>
-        <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
+        <button type="button" class="btn btn-outline theme-toggle-btn" onclick="toggleTheme()" title="Переключить тему">🌙 Тёмная тема</button><button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
       </div>
     </header>
     <div class="plan-nav">
@@ -1075,7 +1090,7 @@
     <div class="modal-header"><h3 id="clientHistoryTitle">История клиента</h3><button class="btn btn-outline btn-sm" onclick="closeClientHistory()">✕</button></div>
     <div class="modal-body">
       <div class="table-container"><table>
-        <thead><tr><th>Дата этапа</th><th>Действие</th><th>Комментарий</th><th>Кто добавил</th></tr></thead>
+        <thead><tr><th>Дата этапа</th><th>Действие</th><th>Комментарий</th><th>Кто добавил</th><th>Действия</th></tr></thead>
         <tbody id="clientHistoryBody"></tbody>
       </table></div>
     </div>
@@ -1086,7 +1101,7 @@
 <!-- ДОБАВИТЬ ЭТАП В ИСТОРИЮ -->
 <div id="addHistoryModal" class="modal-overlay hidden">
   <div class="modal-card" style="max-width: 480px;">
-    <div class="modal-header"><h3>📜 Добавить этап в историю</h3><button class="btn btn-outline btn-sm" onclick="closeAddHistory()">✕</button></div>
+    <div class="modal-header"><h3 id="historyEditorTitle">📜 Добавить этап в историю</h3><button class="btn btn-outline btn-sm" onclick="closeAddHistory()">✕</button></div>
     <div class="modal-body">
       <p style="margin:0 0 12px; color:var(--text-muted); font-size:14px;">Клиент: <b id="addHistoryClient"></b></p>
       <div class="form-group"><label>Дата этапа</label><input type="date" id="addHistoryDate"></div>
@@ -1100,6 +1115,14 @@
     </div>
   </div>
 </div>
+
+<!-- ОБСУЖДЕНИЕ ЗАДАЧИ -->
+<div id="taskDiscussionModal" class="modal-overlay hidden"><div class="modal-card" style="max-width:760px;">
+<div class="modal-header"><h3 id="taskDiscussionTitle">💬 Обсуждение задачи</h3><button class="btn btn-outline btn-sm" onclick="closeTaskDiscussion()">✕</button></div>
+<div class="modal-body"><div id="taskDiscussionMessages" style="max-height:48vh;overflow:auto;margin-bottom:16px;"></div>
+<div class="form-group"><label for="taskDiscussionInput">Новое сообщение</label><textarea id="taskDiscussionInput" rows="3" placeholder="Напишите сообщение..."></textarea></div><div id="taskDiscussionMsg" class="auth-message"></div></div>
+<div class="modal-footer"><button class="btn btn-outline" onclick="closeTaskDiscussion()">Закрыть</button><button class="btn btn-primary" id="taskDiscussionSendBtn" onclick="sendTaskDiscussionMessage()">📨 Отправить</button></div>
+</div></div>
 
 <!-- ЗАДАЧА -->
 <div id="taskModal" class="modal-overlay hidden">
@@ -1401,6 +1424,9 @@ let currentHalf = 1;
 let autoRefreshTimer = null;
 let resetPasswordTarget = null;
 let currentHistoryRecordId = null;
+let currentHistoryStageId = null;
+let currentClientHistoryRows = [];
+let currentDiscussionTaskId = null;
 let taskModalMode = 'create';
 let currentTaskId = null;
 let taskAssigneeOptions = [];
@@ -2294,45 +2320,64 @@ function cancelEdit() {
 }
 /* ================= ИСТОРИЯ КЛИЕНТА ================= */
 function showClientHistory(recordId) {
-  const rec = crmCache.find(r => String(r.id) === String(recordId)); if (!rec) return;
-  document.getElementById('clientHistoryTitle').textContent = `История: ${rec.client}`;
-  document.getElementById('clientHistoryBody').innerHTML = '<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--text-muted);">⏳ Загрузка...</td></tr>';
+  const rec=crmCache.find(r=>String(r.id)===String(recordId)); if(!rec)return;
+  currentHistoryRecordId=String(recordId);
+  document.getElementById('clientHistoryTitle').textContent=`История: ${rec.client}`;
+  document.getElementById('clientHistoryBody').innerHTML='<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">⏳ Загрузка...</td></tr>';
   document.getElementById('clientHistoryModal').classList.remove('hidden');
-  apiPost({ action: 'history.list', token: state.token, recordId }).then(r => {
-    if (!r.ok) { document.getElementById('clientHistoryBody').innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--error);">Ошибка: ${escapeHtml(r.error)}</td></tr>`; return; }
-    if (!r.history || r.history.length === 0) { document.getElementById('clientHistoryBody').innerHTML = '<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--text-muted);">Этапов пока нет.</td></tr>'; return; }
-    document.getElementById('clientHistoryBody').innerHTML = r.history.map(h => {
-      let dateDisplay = h.date || '—';
-      if (dateDisplay.includes('GMT') || dateDisplay.includes('00:00:00')) { const d = new Date(dateDisplay); if (!isNaN(d.getTime())) dateDisplay = d.toLocaleDateString('ru-RU'); }
-      return `<tr><td>${escapeHtml(dateDisplay)}</td><td style="text-align:left;">${escapeHtml(h.action || '—')}</td><td style="text-align:left;">${escapeHtml(h.comment || '—')}</td><td style="font-size:11px;">${escapeHtml(getUserDisplayName(h.author) || '—')}</td></tr>`;
+  apiPost({action:'history.list',token:state.token,recordId}).then(r=>{
+    if(!r.ok){document.getElementById('clientHistoryBody').innerHTML=`<tr><td colspan="5" style="text-align:center;color:var(--error);">Ошибка: ${escapeHtml(r.error)}</td></tr>`;return;}
+    currentClientHistoryRows=r.history||[];
+    if(!currentClientHistoryRows.length){document.getElementById('clientHistoryBody').innerHTML='<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">Этапов пока нет.</td></tr>';return;}
+    const me=String(state.email||'').toLowerCase(), owner=String(rec.author||'').toLowerCase();
+    document.getElementById('clientHistoryBody').innerHTML=currentClientHistoryRows.map(h=>{
+      let ds=h.date||'—';
+      if(ds.includes('GMT')||ds.includes('00:00:00')){const d=new Date(ds);if(!isNaN(d.getTime()))ds=d.toLocaleDateString('ru-RU');}
+      const allowed=state.role==='admin'||owner===me||String(h.author||'').toLowerCase()===me;
+      const edit=allowed?`<button class="btn btn-outline btn-sm" onclick="editHistoryStage('${escapeHtml(h.stageId)}')">✏️ Изменить</button>`:'—';
+      return `<tr><td>${escapeHtml(ds)}</td><td style="text-align:left;">${escapeHtml(h.action||'—')}</td><td style="text-align:left;">${escapeHtml(h.comment||'—')}</td><td style="font-size:11px;">${escapeHtml(getUserDisplayName(h.author)||'—')}</td><td>${edit}</td></tr>`;
     }).join('');
-  });
+  }).catch(e=>{document.getElementById('clientHistoryBody').innerHTML=`<tr><td colspan="5" style="color:var(--error);">Ошибка: ${escapeHtml(e.message||e)}</td></tr>`;});
 }
-function closeClientHistory() { document.getElementById('clientHistoryModal').classList.add('hidden'); }
+function closeClientHistory(){document.getElementById('clientHistoryModal').classList.add('hidden');}
+function editHistoryStage(stageId){
+  const s=currentClientHistoryRows.find(x=>String(x.stageId)===String(stageId));if(!s)return alert('Этап не найден.');
+  currentHistoryStageId=String(s.stageId);
+  document.getElementById('addHistoryClient').textContent=document.getElementById('clientHistoryTitle').textContent.replace(/^История:\s*/,'');
+  let dateVal=String(s.date||''); if(/^\d{2}\.\d{2}\.\d{4}$/.test(dateVal)){const [d,m,y]=dateVal.split('.');dateVal=`${y}-${m}-${d}`;} else if(dateVal.includes('T')) dateVal=dateVal.slice(0,10);
+  document.getElementById('addHistoryDate').value=dateVal;
+  document.getElementById('addHistoryAction').value=s.action||'';document.getElementById('addHistoryComment').value=s.comment||'';
+  document.getElementById('historyEditorTitle').textContent='✏️ Редактировать этап истории';
+  document.getElementById('addHistorySaveBtn').textContent='💾 Сохранить';
+  document.getElementById('addHistoryMsg').className='auth-message';document.getElementById('addHistoryMsg').textContent='';
+  document.getElementById('addHistoryModal').classList.remove('hidden');
+}
 function openAddHistory() {
   if (!editingId) { alert('Сначала откройте запись на редактирование'); return; }
   const rec = crmCache.find(r => String(r.id) === String(editingId)); if (!rec) return;
-  currentHistoryRecordId = String(rec.id);
+  currentHistoryRecordId = String(rec.id); currentHistoryStageId=null;
+  document.getElementById('historyEditorTitle').textContent='📜 Добавить этап в историю';
+  document.getElementById('addHistorySaveBtn').textContent='💾 Добавить';
   document.getElementById('addHistoryClient').textContent = `${rec.client} (ИНН ${rec.inn || '—'})`;
   document.getElementById('addHistoryDate').value = new Date().toISOString().slice(0, 10);
   document.getElementById('addHistoryAction').value = ''; document.getElementById('addHistoryComment').value = '';
   document.getElementById('addHistoryMsg').className = 'auth-message'; document.getElementById('addHistoryMsg').textContent = '';
   document.getElementById('addHistoryModal').classList.remove('hidden');
 }
-function closeAddHistory() { document.getElementById('addHistoryModal').classList.add('hidden'); currentHistoryRecordId = null; }
-async function submitAddHistory() {
-  const date = document.getElementById('addHistoryDate').value;
-  const actionText = document.getElementById('addHistoryAction').value.trim();
-  const comment = document.getElementById('addHistoryComment').value.trim();
-  if (!actionText) { const m = document.getElementById('addHistoryMsg'); m.className = 'auth-message error'; m.textContent = 'Введите действие'; return; }
-  const btn = document.getElementById('addHistorySaveBtn'); btn.disabled = true;
-  try {
-    const r = await apiPost({ action: 'history.add', token: state.token, recordId: currentHistoryRecordId, date, stageAction: actionText, comment });
-    if (!r.ok) throw new Error(r.error || 'Ошибка');
-    closeAddHistory(); const idx = crmCache.findIndex(x => String(x.id) === String(currentHistoryRecordId));
-    if (idx >= 0) crmCache[idx].actions = r.actions; renderCrmTable(); alert('✅ Этап добавлен в историю');
-  } catch (e) { const m = document.getElementById('addHistoryMsg'); m.className = 'auth-message error'; m.textContent = e.message; }
-  finally { btn.disabled = false; }
+function closeAddHistory() { document.getElementById('addHistoryModal').classList.add('hidden'); currentHistoryStageId = null; }
+async function submitAddHistory(){
+ const date=document.getElementById('addHistoryDate').value, actionText=document.getElementById('addHistoryAction').value.trim(), comment=document.getElementById('addHistoryComment').value.trim();
+ if(!actionText){const m=document.getElementById('addHistoryMsg');m.className='auth-message error';m.textContent='Введите действие';return;}
+ const btn=document.getElementById('addHistorySaveBtn');btn.disabled=true;const stageId=currentHistoryStageId;
+ try{
+  const payload=stageId?{action:'history.update',token:state.token,stageId,date,stageAction:actionText,comment}:{action:'history.add',token:state.token,recordId:currentHistoryRecordId,date,stageAction:actionText,comment};
+  const r=await apiPost(payload);if(!r.ok)throw new Error(r.error||'Ошибка');
+  const recId=currentHistoryRecordId;closeAddHistory();
+  if(r.actions){const i=crmCache.findIndex(x=>String(x.id)===String(recId));if(i>=0)crmCache[i].actions=r.actions;renderCrmTable();}
+  if(stageId&&!document.getElementById('clientHistoryModal').classList.contains('hidden'))showClientHistory(recId);
+  alert(stageId?'✅ Этап истории обновлён':'✅ Этап добавлен в историю');
+ }catch(e){const m=document.getElementById('addHistoryMsg');m.className='auth-message error';m.textContent=e.message;}
+ finally{btn.disabled=false;}
 }
 
 /* ================= ПЕРЕНАЗНАЧЕНИЕ АВТОРА ЗАПИСИ ================= */
@@ -2933,7 +2978,9 @@ function renderTasksTable() {
     if (!isDone && (isAdmin || assigneesArr.includes(state.email.toLowerCase()))) actionsHTML += '<button class="btn btn-outline btn-sm" style="margin-bottom:4px;" onclick="openResultModal(\'' + t.id + '\')">📝 Результат</button><br>';
     if (canComplete) actionsHTML += '<button class="btn btn-success btn-sm" style="margin-bottom:4px;" onclick="completeTask(\'' + t.id + '\')">✅ Выполнено</button><br>';
     if (canEdit) actionsHTML += '<button class="btn btn-outline btn-sm" style="margin-bottom:4px;" onclick="openTaskModal(null, null, \'' + t.id + '\')">✏️ Ред.</button><br>';
-    if (isAdmin) actionsHTML += '<button class="btn btn-outline btn-sm" onclick="openReassignTaskModal(\'' + t.id + '\')">🔄 Автор</button>';
+    if (isAdmin) actionsHTML += '<button class="btn btn-outline btn-sm" style="margin-bottom:4px;" onclick="openReassignTaskModal(\'' + t.id + '\')">🔄 Автор</button><br>';
+    if (canOpenTaskDiscussion(t)) actionsHTML += '<button class="btn btn-outline btn-sm" style="margin-bottom:4px;" onclick="openTaskDiscussion(\'' + t.id + '\')">💬 Обсуждение</button><br>';
+    if (['admin','kam_etm','kam_rs','rp'].includes(state.role)) actionsHTML += '<button class="btn btn-outline btn-sm" onclick="duplicateTaskById(\'' + t.id + '\')">📋 Дублировать</button>';
     if (!actionsHTML) actionsHTML = '<span style="color:var(--text-muted);font-size:12px;">—</span>';
     return '<tr class="task-row ' + (isOverdue ? 'overdue' : '') + ' ' + (isDone ? 'done' : '') + '" style="' + (isPending ? 'background:#fffdf5;' : '') + '">' +
       '<td style="text-align:left;font-weight:400;white-space:normal;min-width:200px;">' + escapeHtml(t.text) + (t.recordId ? '<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Запись: ' + escapeHtml(t.recordId) + '</div>' : '') + '</td>' +
@@ -2946,6 +2993,75 @@ function renderTasksTable() {
       '<td style="text-align:right;">' + actionsHTML + '</td>' +
     '</tr>';
   }).join('');
+}
+
+function canOpenTaskDiscussion(t){
+ if(!t||!state.email)return false;const me=String(state.email).toLowerCase();
+ if(state.role==='admin')return true;
+ if(String(t.author||'').toLowerCase()===me)return true;
+ if(String(t.assignee||'').split(',').some(x=>x.trim().toLowerCase()===me))return true;
+ if(String(t.observers||'').split(',').some(x=>x.trim().toLowerCase()===me))return true;
+ if(state.role==='kam_etm'&&canonicalDistributor(t.distributor)==='ЭТМ')return true;
+ if(state.role==='kam_rs'&&canonicalDistributor(t.distributor)==='РС')return true;
+ return false;
+}
+async function duplicateTaskById(taskId){
+ const t=tasksCache.find(x=>String(x.id)===String(taskId));if(!t)return alert('Задача не найдена.');
+ if(!['admin','kam_etm','kam_rs','rp'].includes(state.role))return alert('Нет прав на создание задачи.');
+ await openTaskModal(t.recordId||'',null);
+ taskModalMode='create';currentTaskId=null;
+ document.getElementById('taskModalTitle').textContent='📋 Дублирование задачи';
+ document.getElementById('taskText').value=t.text||'';document.getElementById('taskResult').value='';
+ document.getElementById('taskDeadline').value=t.deadline&&t.deadline!=='—'?t.deadline:'';
+ if(t.recordId)document.getElementById('taskText').dataset.recordId=t.recordId;else delete document.getElementById('taskText').dataset.recordId;
+ if(pickerWidgets.assignees)pickerWidgets.assignees.setSelected(String(t.assignee||'').split(',').map(x=>x.trim()).filter(Boolean));
+ if(pickerWidgets.observers)pickerWidgets.observers.setSelected(String(t.observers||'').split(',').map(x=>x.trim()).filter(Boolean));
+ if(!t.recordId&&(state.role==='admin'||state.role==='rp')){const d=document.getElementById('taskDistributor');if(d)d.value=t.distributor||d.value;}
+ document.getElementById('taskDeleteBtn').style.display='none';
+}
+async function openTaskDiscussion(taskId){
+ const t=tasksCache.find(x=>String(x.id)===String(taskId));if(!t)return alert('Задача не найдена.');
+ currentDiscussionTaskId=String(t.id);
+ document.getElementById('taskDiscussionTitle').textContent='💬 Обсуждение: '+(t.text||'Задача');
+ document.getElementById('taskDiscussionInput').value='';
+ document.getElementById('taskDiscussionMsg').className='auth-message';document.getElementById('taskDiscussionMsg').textContent='';
+ document.getElementById('taskDiscussionMessages').innerHTML='<div style="padding:16px;color:var(--text-muted);">⏳ Загружаем обсуждение…</div>';
+ document.getElementById('taskDiscussionModal').classList.remove('hidden');await loadTaskDiscussionMessages();
+}
+function closeTaskDiscussion(){document.getElementById('taskDiscussionModal').classList.add('hidden');currentDiscussionTaskId=null;}
+async function loadTaskDiscussionMessages(){
+ const box=document.getElementById('taskDiscussionMessages');if(!currentDiscussionTaskId)return;
+ try{
+  const r=await apiPost({action:'task.comments.list',token:state.token,taskId:currentDiscussionTaskId});if(!r.ok)throw new Error(r.error||'Не удалось загрузить обсуждение');
+  const comments=r.comments||[];if(!comments.length){box.innerHTML='<div style="padding:18px;text-align:center;color:var(--text-muted);">Сообщений пока нет. Начните обсуждение.</div>';return;}
+  const groups={};comments.forEach(c=>{const k=String(c.parentId||'');(groups[k]||(groups[k]=[])).push(c);});
+  const me=String(state.email||'').toLowerCase();
+  function draw(parent,depth){return(groups[String(parent||'')]||[]).map(c=>{
+    const canEdit=String(c.author||'').toLowerCase()===me||state.role==='admin';
+    const buttons=(canEdit?`<button class="btn btn-outline btn-sm" onclick="editTaskComment('${escapeHtml(c.id)}')">✏️</button>`:'')+
+      `<button class="btn btn-outline btn-sm" onclick="replyTaskComment('${escapeHtml(c.id)}')">↩️ Ответить</button>`;
+    const msg=escapeHtml(c.text||'').replace(/\n/g,'<br>');
+    return `<div style="margin:8px 0 8px ${Math.min(depth,4)*16}px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-body);">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;"><div><b>${escapeHtml(getUserDisplayName(c.author)||c.author||'Пользователь')}</b> <small style="color:var(--text-muted)">${formatDiscussionDate(c.createdAt)}</small></div><div style="display:flex;gap:4px">${buttons}</div></div>
+    <div style="margin-top:7px;overflow-wrap:anywhere">${msg}</div></div>${draw(c.id,depth+1)}`;
+  }).join('');}
+  box.innerHTML=draw('',0);
+ }catch(e){box.innerHTML=`<div class="auth-message error">${escapeHtml(e.message||e)}</div>`;}
+}
+function formatDiscussionDate(v){const d=new Date(v);return v&&!isNaN(d.getTime())?d.toLocaleString('ru-RU'):'';}
+function showTaskDiscussionMessage(type,text){const e=document.getElementById('taskDiscussionMsg');e.className='auth-message '+type;e.textContent=text;}
+async function sendTaskDiscussionMessage(parentId){
+ const input=document.getElementById('taskDiscussionInput'),text=input.value.trim();if(!text)return showTaskDiscussionMessage('error','Введите текст сообщения.');
+ const btn=document.getElementById('taskDiscussionSendBtn');btn.disabled=true;
+ try{const r=await apiPost({action:'task.comments.add',token:state.token,taskId:currentDiscussionTaskId,parentId:parentId||'',text});if(!r.ok)throw new Error(r.error||'Не удалось отправить сообщение');
+ input.value='';showTaskDiscussionMessage('success',r.notificationSent?'Сообщение сохранено; email-уведомление отправлено.':'Сообщение сохранено; уведомление email не подтверждено.');
+ await loadTaskDiscussionMessages();
+ }catch(e){showTaskDiscussionMessage('error',e.message);}finally{btn.disabled=false;}
+}
+function replyTaskComment(id){const text=prompt('Введите ответ:');if(text&&text.trim()){document.getElementById('taskDiscussionInput').value=text.trim();sendTaskDiscussionMessage(id);}}
+async function editTaskComment(id){const text=prompt('Введите исправленный текст комментария:');if(text===null||!text.trim())return;
+ try{const r=await apiPost({action:'task.comments.update',token:state.token,commentId:id,text:text.trim()});if(!r.ok)throw new Error(r.error||'Не удалось изменить комментарий');await loadTaskDiscussionMessages();}
+ catch(e){showTaskDiscussionMessage('error',e.message);}
 }
 
 async function confirmTask(taskId) {
@@ -3501,6 +3617,11 @@ function showTaskSuccessModal(resultText, notifiedUsers) {
   document.getElementById('taskSuccessModal').classList.remove('hidden');
 }
 function closeTaskSuccessModal() { document.getElementById('taskSuccessModal').classList.add('hidden'); }
+
+/* Тёмная тема с сохранением выбора в этом браузере */
+function applyTheme(mode){const dark=mode==='dark';document.body.classList.toggle('dark-theme',dark);document.querySelectorAll('.theme-toggle-btn').forEach(b=>{b.textContent=dark?'☀️ Светлая тема':'🌙 Тёмная тема';b.setAttribute('aria-pressed',String(dark));});}
+function toggleTheme(){const next=document.body.classList.contains('dark-theme')?'light':'dark';try{localStorage.setItem('sds_theme',next);}catch(e){}applyTheme(next);}
+try{applyTheme(localStorage.getItem('sds_theme')||'light');}catch(e){applyTheme('light');}
 
 /* ================= SERVICE WORKER ================= */
 if ('serviceWorker' in navigator) {
