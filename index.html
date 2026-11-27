@@ -18,9 +18,10 @@
     --shadow-lg: 0 10px 25px -3px rgba(0,0,0,0.05);
     --radius: 16px; --radius-sm: 8px;
     --etm-color: #0055a5; --rs-color: #E31837;
+    --max-color: #7c3aed;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: var(--bg-body); color: var(--text-main); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: var(--bg-body); color: var(--text-main); line-height: 1.5; -webkit-font-smoothing: antialiased; transition: background-color 0.3s, color 0.3s; }
   .hidden { display: none !important; }
   .btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 20px; border-radius: var(--radius-sm); font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.2s ease; border: none; font-family: inherit; gap: 6px; }
   .btn-primary { background-color: var(--primary); color: white; box-shadow: 0 4px 12px rgba(0,112,192,0.2); }
@@ -35,6 +36,8 @@
   .btn-success:hover:not(:disabled) { background: #d1fae5; }
   .btn-chart { background: #f8fafc; border: 1px solid var(--border); color: var(--primary); width: 100%; padding: 14px; font-size: 14px; border-radius: var(--radius-sm); font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
   .btn-chart:hover { background: #f1f5f9; border-color: #cbd5e1; }
+  .btn-voice { padding: 4px 10px; font-size: 12px; background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 6px; cursor: pointer; }
+  .btn-voice:hover { background: var(--primary); color: white; border-color: var(--primary); }
   .app-header { background: white; border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; position: sticky; top: 0; z-index: 100; }
   .sds-logo { height: 48px; width: auto; max-width: 140px; flex-shrink: 1; }
   .lc-logo { height: 44px; width: auto; max-width: 126px; margin-left: 12px; flex-shrink: 1; }
@@ -43,6 +46,8 @@
   .header-user .email { color: var(--text-main); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
   .header-user .role-badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; background: #e0f2fe; color: var(--primary); white-space: nowrap; }
   .header-user .btn-logout { font-size: 12px; padding: 6px 12px; white-space: nowrap; }
+  .theme-toggle { padding: 6px 10px; font-size: 16px; background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+  .theme-toggle:hover { background: var(--primary); color: white; border-color: var(--primary); }
 
   /* Auth */
   #authScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 100%); }
@@ -55,7 +60,7 @@
   .auth-tab.active { background: white; color: var(--text-main); box-shadow: var(--shadow-sm); }
   .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
   .form-group label { font-size: 13px; font-weight: 600; }
-  .form-group input, .form-group select, .form-group textarea { padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; font-size: 14px; outline: none; transition: border-color 0.2s; background: white; }
+  .form-group input, .form-group select, .form-group textarea { padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; font-size: 14px; outline: none; transition: border-color 0.2s; background: white; color: var(--text-main); }
   .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
   .form-group input.input-error { border-color: var(--error); background: var(--error-bg); }
   .form-group .error-hint { font-size: 12px; color: var(--error); display: none; margin-top: -2px; }
@@ -63,6 +68,7 @@
   .form-group.full-width { grid-column: 1 / -1; }
   .form-group textarea { resize: vertical; min-height: 60px; }
   .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-label-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .auth-message { margin-top: 14px; padding: 12px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; display: none; line-height: 1.5; }
   .auth-message.error { display: block; background: var(--error-bg); color: var(--error); }
   .auth-message.success { display: block; background: var(--success-bg); color: var(--success); }
@@ -76,9 +82,8 @@
   .auth-howto-content { margin-top: 10px; padding: 16px 18px; background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; line-height: 1.6; }
   .auth-howto-content h4 { margin: 14px 0 6px; font-size: 13px; text-transform: uppercase; }
   .auth-howto-content h4:first-child { margin-top: 0; }
-  .auth-howto-content ol { margin: 0; padding-left: 20px; }
+  .auth-howto-content ol, .auth-howto-content ul { margin: 0 0 8px; padding-left: 20px; }
   .auth-howto-content li { margin-bottom: 6px; }
-  .auth-howto-content ul { margin: 0 0 8px; padding-left: 20px; }
   .auth-howto-content .warn { background: var(--warning-bg); color: #92400e; padding: 10px 12px; border-radius: 6px; font-size: 12px; margin-top: 10px; border-left: 3px solid var(--warning); }
 
   /* Selection */
@@ -122,7 +127,7 @@
   .note-box { margin-top: 16px; padding: 16px; background: #f8fafc; border-left: 4px solid var(--primary); border-radius: 4px; font-size: 14px; color: var(--text-muted); }
   .table-container { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
   table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 100%; table-layout: auto; }
-  .table-scroll-inner table { min-width: 1200px; }
+  .table-scroll-inner table { min-width: 1300px; }
   th, td { padding: 12px 16px; text-align: right; border-bottom: 1px solid var(--border); }
   th:first-child, td:first-child { text-align: left; font-weight: 600; }
   thead th { background: #f8fafc; color: var(--text-muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -137,15 +142,17 @@
 
   /* CRM */
   .crm-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; padding: 14px; background: white; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
-  .crm-filters input, .crm-filters select { padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; font-size: 13px; outline: none; background: white; }
+  .crm-filters input, .crm-filters select { padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; font-size: 13px; outline: none; background: white; color: var(--text-main); }
   .crm-filters .search-box { flex: 1; min-width: 200px; }
   .crm-table-row.overdue { background-color: #fef2f2 !important; }
   .crm-table-row.overdue td { color: #991b1b; }
   .crm-table-row.selected { background-color: #eff6ff !important; }
   .crm-checkbox { width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary); }
   .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 6px; }
-  .btn-hist { padding: 2px 6px; font-size: 10px; border-radius: 4px; margin-top: 4px; background: #f1f5f9; border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; }
+  .btn-hist { padding: 2px 6px; font-size: 10px; border-radius: 4px; margin-top: 4px; background: #f1f5f9; border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; text-decoration: none; display: inline-block; }
   .btn-hist:hover { background: #e2e8f0; color: var(--primary); }
+  .btn-hist.max { color: var(--max-color); border-color: var(--max-color); }
+  .btn-hist.max:hover { background: var(--max-color); color: white; }
   .crm-empty { text-align: center; padding: 40px 20px; color: var(--text-muted); }
   .crm-empty .big-icon { font-size: 48px; margin-bottom: 12px; }
   .crm-empty .title { font-size: 18px; font-weight: 700; color: var(--text-main); margin-bottom: 6px; }
@@ -296,14 +303,85 @@
   .mobile-card-status { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
   .mobile-card-status.overdue { background: var(--error-bg); color: var(--error); }
   .mobile-card-status.normal { background: var(--success-bg); color: var(--success); }
-  .mobile-card-body { display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed var(--border); padding-top: 12px; }
+  .mobile-card-body { display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed var(--border); padding-top: 12px; gap: 8px; }
   .mobile-card-body .amount-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
   .mobile-card-body .amount-value { font-size: 16px; font-weight: 800; color: var(--text-main); margin-top: 2px; }
 
-  @media (max-width: 1199px) { .table-scroll-inner table { min-width: 1200px; } }
+  /* ================= ТЁМНАЯ ТЕМА ================= */
+  body.dark-mode {
+    --bg-body: #0f172a;
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --primary: #38bdf8;
+    --primary-hover: #0ea5e9;
+    --success-bg: #064e3b;
+    --error-bg: #7f1d1d;
+    --warning-bg: #78350f;
+    background-color: var(--bg-body);
+    color: var(--text-main);
+  }
+  body.dark-mode .app-header,
+  body.dark-mode .plan-card,
+  body.dark-mode .section-card,
+  body.dark-mode .crm-form,
+  body.dark-mode .modal-card,
+  body.dark-mode .kpi-card,
+  body.dark-mode .dash-card,
+  body.dark-mode .mobile-card,
+  body.dark-mode .table-container,
+  body.dark-mode .crm-toolbar-bottom,
+  body.dark-mode .crm-filters,
+  body.dark-mode .auth-card,
+  body.dark-mode .deadline-banner,
+  body.dark-mode .import-info,
+  body.dark-mode .sync-panel,
+  body.dark-mode .tasks-toolbar,
+  body.dark-mode .table-scroll-outer {
+    background-color: #1e293b !important;
+    color: var(--text-main);
+  }
+  body.dark-mode .crm-totals,
+  body.dark-mode .crm-filters input,
+  body.dark-mode .crm-filters select,
+  body.dark-mode .form-group input,
+  body.dark-mode .form-group select,
+  body.dark-mode .form-group textarea,
+  body.dark-mode .photo-upload-area,
+  body.dark-mode .tasks-toolbar input,
+  body.dark-mode .tasks-toolbar select {
+    background-color: #0f172a !important;
+    color: var(--text-main);
+    border-color: var(--border);
+  }
+  body.dark-mode thead th { background-color: #0f172a !important; color: var(--text-muted); }
+  body.dark-mode tbody tr:hover { background-color: #334155 !important; }
+  body.dark-mode .crm-table-row.overdue { background-color: #451a1a !important; }
+  body.dark-mode .crm-table-row.overdue td { color: #fca5a5; }
+  body.dark-mode .crm-table-row.selected { background-color: #1e3a5f !important; }
+  body.dark-mode .observers-dropdown { background-color: #1e293b; color: var(--text-main); }
+  body.dark-mode .observer-option:hover { background-color: #334155; }
+  body.dark-mode .sync-panel .queue-item { border-color: var(--border); }
+  body.dark-mode .auth-howto-toggle,
+  body.dark-mode .crm-help-toggle { background-color: #0f172a; border-color: var(--border); }
+  body.dark-mode .btn-outline { border-color: var(--border); color: var(--text-main); }
+  body.dark-mode .btn-outline:hover:not(:disabled) { background-color: #334155; }
+  body.dark-mode .preview-summary .chip.empty,
+  body.dark-mode .preview-status.empty { background-color: #334155; }
+  body.dark-mode .note-box,
+  body.dark-mode .crm-totals { background-color: #0f172a; color: var(--text-main); }
+  body.dark-mode .chart-wrapper { background-color: #0f172a; }
+  body.dark-mode .kpi-value { color: var(--text-main); }
+  body.dark-mode .history-block b { color: var(--text-main); }
+  body.dark-mode .auth-tabs,
+  body.dark-mode .half-tabs { background-color: #334155; }
+  body.dark-mode .auth-tab.active,
+  body.dark-mode .half-tab.active { background-color: #1e293b; color: var(--text-main); }
+
+  @media (max-width: 1199px) { .table-scroll-inner table { min-width: 1300px; } }
   @media (max-width: 900px) { .sds-logo { height: 40px; max-width: 116px; } .lc-logo { height: 36px; max-width: 104px; } .dash-grid { grid-template-columns: 1fr; } }
   @media (max-width: 767px) {
-    .table-scroll-inner table { min-width: 1100px; } 
+    .table-scroll-inner table { min-width: 1200px; }
     th, td { white-space: nowrap; padding: 10px 12px; }
     .table-scroll-outer { display: none !important; }
     .mobile-card-container { display: flex !important; }
@@ -379,7 +457,6 @@
 <!-- ==================== APP ==================== -->
 <div id="app" class="hidden">
 
-  <!-- ========== SELECTION SCREEN ========== -->
   <div id="selectionScreen">
     <header class="app-header">
       <div class="brand-logos">
@@ -396,6 +473,7 @@
       </div>
       <div class="header-user">
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему" id="themeToggleBtn">🌙</button>
         <span class="email" id="headerEmail" title=""></span>
         <span class="role-badge" id="headerRole"></span>
         <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
@@ -453,7 +531,6 @@
     </div>
   </div>
 
-  <!-- ========== PLAN VIEW (ЭТМ / РС) ========== -->
   <div id="planView" class="hidden">
     <header class="app-header">
       <div class="brand-logos">
@@ -470,6 +547,7 @@
       </div>
       <div class="header-user">
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">🌙</button>
         <span class="email" id="headerEmail2" title=""></span>
         <span class="role-badge" id="headerRole2"></span>
         <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
@@ -485,7 +563,6 @@
     <div id="planContent"></div>
   </div>
 
-  <!-- ========== CRM VIEW ========== -->
   <div id="crmView" class="hidden">
     <header class="app-header">
       <div class="brand-logos">
@@ -502,6 +579,7 @@
       </div>
       <div class="header-user">
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">🌙</button>
         <span class="email" id="headerEmail3" title=""></span>
         <span class="role-badge" id="headerRole3"></span>
         <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
@@ -531,9 +609,9 @@
           <li><b>РП</b> — видит только свои записи, редактирует только свои, ставит задачи только себе.</li>
         </ul>
         <h4>Валидация ИНН</h4>
-        <p>ИНН проверяется автоматически: <b>10 цифр</b> для юрлиц, <b>12</b> для ИП/физлиц, плюс контрольная сумма по алгоритму ФНС. Если ИНН неверный — запись не сохранится.</p>
-        <h4>История клиента</h4>
-        <p>Откройте запись на редактирование → «📜 Добавить этап в историю».</p>
+        <p>ИНН проверяется автоматически: <b>10 цифр</b> для юрлиц, <b>12</b> для ИП/физлиц, плюс контрольная сумма по алгоритму ФНС.</p>
+        <h4>MAX и звонок</h4>
+        <p>Если у клиента заполнен телефон, в строке появляются кнопки 💬 MAX (написать в MAX) и 📞 (позвонить).</p>
       </div>
     </div>
 
@@ -556,6 +634,13 @@
         <option value="">Все дистрибьюторы</option>
         <option value="ЭТМ">ЭТМ</option>
         <option value="РС">Русский Свет (РС)</option>
+      </select>
+      <select id="crmFilterClientStatus" onchange="renderCrmTable()">
+        <option value="">Все статусы клиента</option>
+        <option value="Новый">🆕 Новый</option>
+        <option value="Активный">✅ Активный</option>
+        <option value="Спящий">😴 Спящий</option>
+        <option value="Потерян">❌ Потерян</option>
       </select>
       <select id="crmFilterAuthor" onchange="renderCrmTable()" style="display:none;">
         <option value="">Все РП</option>
@@ -583,7 +668,6 @@
         <button class="btn btn-outline" onclick="scrollTableHorizontal(1)" title="Вправо">›</button>
       </div>
 
-      <!-- ДЕСКТОПНАЯ ТАБЛИЦА -->
       <div class="table-scroll-outer">
         <div class="table-scroll-top" id="tableScrollTop"><div></div></div>
         <div class="table-scroll-inner" id="tableScrollInner">
@@ -592,6 +676,7 @@
               <th id="checkColHeader" style="width:40px;"><input type="checkbox" class="crm-checkbox" id="selectAllCheckbox" onclick="toggleSelectAll(this)"></th>
               <th>Регион</th><th>Город</th><th>Офис продаж</th><th>Контрагент</th>
               <th style="background:#e0f2fe;color:#0369a1;">ABC</th>
+              <th>Статус</th>
               <th>Действия</th><th>Потенциал, руб/год</th><th>Проработка</th>
               <th>План</th><th>Комментарий</th><th>Дедлайн</th><th>Наблюдатели</th><th>Файлы</th>
               <th id="taskColHeader" style="display:none;">Задача</th>
@@ -604,7 +689,6 @@
         </div>
       </div>
 
-      <!-- МОБИЛЬНЫЕ КАРТОЧКИ -->
       <div id="mobileCardContainer" class="mobile-card-container"></div>
 
       <div id="crmEmpty" class="crm-empty" style="display:none;">
@@ -634,7 +718,6 @@
     </div>
   </div>
 
-  <!-- ========== CONTACTS VIEW ========== -->
   <div id="contactsView" class="hidden">
     <header class="app-header">
       <div class="brand-logos">
@@ -651,6 +734,7 @@
       </div>
       <div class="header-user">
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">🌙</button>
         <span class="email" id="headerEmailCont" title=""></span>
         <span class="role-badge" id="headerRoleCont"></span>
         <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
@@ -661,38 +745,25 @@
       <button class="btn btn-outline" onclick="loadContacts(true)">🔄 Обновить</button>
     </div>
     <div class="dashboard-header">
-      <div class="dashboard-title">
-        <h2>👥 База сотрудников</h2>
-        <p>Контактные данные участников системы</p>
-      </div>
+      <div class="dashboard-title"><h2>👥 База сотрудников</h2><p>Контактные данные участников системы</p></div>
       <span class="status-badge loading" id="contactsStatus">⏳ Загрузка...</span>
     </div>
-
     <div class="section-card">
       <div class="crm-filters" style="margin-bottom: 20px;">
         <input type="text" class="search-box" id="contactsSearch" placeholder="🔍 Поиск по имени или email..." oninput="renderContactsTable()">
       </div>
-
       <div class="table-container">
         <table style="min-width:100%;">
-          <thead>
-            <tr>
-              <th>Имя и Фамилия</th>
-              <th>Email (Логин)</th>
-              <th>Роль в системе</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Имя и Фамилия</th><th>Email (Логин)</th><th>Роль в системе</th></tr></thead>
           <tbody id="contactsTableBody"></tbody>
         </table>
       </div>
       <div id="contactsEmpty" class="crm-empty" style="display:none;">
-        <div class="big-icon">👥</div>
-        <div class="title">Ничего не найдено</div>
+        <div class="big-icon">👥</div><div class="title">Ничего не найдено</div>
       </div>
     </div>
   </div>
 
-  <!-- ========== DASHBOARD VIEW ========== -->
   <div id="dashboardView" class="hidden">
     <header class="app-header">
       <div class="brand-logos">
@@ -709,6 +780,7 @@
       </div>
       <div class="header-user">
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">🌙</button>
         <span class="email" id="headerEmailDash" title=""></span>
         <span class="role-badge" id="headerRoleDash"></span>
         <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
@@ -719,10 +791,7 @@
       <button class="btn btn-outline" onclick="loadDashboard()">🔄 Обновить</button>
     </div>
     <div class="dashboard-header">
-      <div class="dashboard-title">
-        <h2>📊 Дашборд журнала</h2>
-        <p>Наглядная статистика по клиентам и записям</p>
-      </div>
+      <div class="dashboard-title"><h2>📊 Дашборд журнала</h2><p>Наглядная статистика по клиентам и записям</p></div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <select id="dashPeriod" onchange="loadDashboard()" style="padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size:14px;">
           <option value="all">За всё время</option>
@@ -735,22 +804,10 @@
     </div>
     <div id="dashboardContent">
       <div class="dash-grid">
-        <div class="dash-card">
-          <h3>🎯 Воронка продаж (ABC)</h3>
-          <div id="dashAbcChart"></div>
-        </div>
-        <div class="dash-card">
-          <h3>🏢 По дистрибьюторам</h3>
-          <div id="dashDistChart"></div>
-        </div>
-        <div class="dash-card">
-          <h3>🌍 По регионам</h3>
-          <div id="dashRegionChart"></div>
-        </div>
-        <div class="dash-card">
-          <h3>📋 По статусам записей</h3>
-          <div id="dashStatusChart"></div>
-        </div>
+        <div class="dash-card"><h3>🎯 Воронка продаж (ABC)</h3><div id="dashAbcChart"></div></div>
+        <div class="dash-card"><h3>🏢 По дистрибьюторам</h3><div id="dashDistChart"></div></div>
+        <div class="dash-card"><h3>🌍 По регионам</h3><div id="dashRegionChart"></div></div>
+        <div class="dash-card"><h3>📋 По статусам записей</h3><div id="dashStatusChart"></div></div>
       </div>
       <div class="section-card">
         <h3 class="section-title">🏆 Топ-10 клиентов по потенциалу</h3>
@@ -761,14 +818,10 @@
           </table>
         </div>
       </div>
-      <div class="section-card">
-        <h3 class="section-title">📈 Сводка</h3>
-        <div class="crm-totals" id="dashboardTotals"></div>
-      </div>
+      <div class="section-card"><h3 class="section-title">📈 Сводка</h3><div class="crm-totals" id="dashboardTotals"></div></div>
     </div>
   </div>
 
-  <!-- ========== TASKS VIEW ========== -->
   <div id="tasksView" class="hidden">
     <header class="app-header">
       <div class="brand-logos">
@@ -785,6 +838,7 @@
       </div>
       <div class="header-user">
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">🌙</button>
         <span class="email" id="headerEmail5" title=""></span>
         <span class="role-badge" id="headerRole5"></span>
         <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
@@ -826,14 +880,10 @@
           <tbody id="tasksTableBody"></tbody>
         </table>
       </div>
-      <div id="tasksEmpty" class="crm-empty" style="display:none;">
-        <div class="big-icon">✅</div>
-        <div class="title">Задач нет</div>
-      </div>
+      <div id="tasksEmpty" class="crm-empty" style="display:none;"><div class="big-icon">✅</div><div class="title">Задач нет</div></div>
     </div>
   </div>
 
-  <!-- ========== HELP VIEW ========== -->
   <div id="helpView" class="hidden">
     <header class="app-header">
       <div class="brand-logos">
@@ -850,6 +900,7 @@
       </div>
       <div class="header-user">
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">🌙</button>
         <span class="email" id="headerEmailHelp" title=""></span>
         <span class="role-badge" id="headerRoleHelp"></span>
         <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
@@ -868,7 +919,7 @@
         <li><b>Компьютер:</b> откройте сайт в Chrome/Edge → иконка установки в адресной строке.</li>
         <li><b>Android:</b> Chrome → ⋮ → «Установить приложение».</li>
         <li><b>iPhone:</b> Safari → «Поделиться» → «На экран "Домой"».</li>
-        <li><b>Регистрация:</b> вкладка «Регистрация» → Имя, Фамилия, email, пароль, код из письма. Затем ждите подтверждения администратора.</li>
+        <li><b>Тема:</b> кнопка 🌙 в шапке переключает светлую/тёмную тему.</li>
       </ul>
     </div>
     <div class="section-card">
@@ -886,26 +937,27 @@
     <div class="section-card">
       <h3 class="section-title">3. CRM-журнал</h3>
       <ul class="actions-list">
-        <li><b>ИНН:</b> обязательно. Валидация формата + контрольная сумма. 10 цифр — юрлицо, 12 — ИП.</li>
-        <li><b>Дубли:</b> по ИНН + Дистрибьютор запрещены. Для нового этапа — «📜 История».</li>
-        <li><b>Дедлайны:</b> кликните на «⚠️ Просрочено» или «📅 На этой неделе» в баннере — таблица отфильтруется.</li>
-        <li><b>Дашборд:</b> карточка «📊 Дашборд» на главном экране — ABC, дистрибьюторы, регионы, статусы.</li>
+        <li><b>ИНН:</b> обязательно. Валидация формата + контрольная сумма.</li>
+        <li><b>Телефон:</b> маска +7 (___) ___-__-__, кнопки MAX и звонка.</li>
+        <li><b>Статус клиента:</b> Новый / Активный / Спящий / Потерян.</li>
+        <li><b>Дубли:</b> по ИНН + Дистрибьютор запрещены.</li>
+        <li><b>Дублирование:</b> кнопка «📋 Дублировать» в модалке (создать копию).</li>
+        <li><b>Голосовой ввод:</b> кнопка 🎤 у полей (работает в Chrome/Edge на Android).</li>
+        <li><b>Дедлайны:</b> клик по «⚠️ Просрочено» — фильтр.</li>
       </ul>
     </div>
     <div class="section-card">
       <h3 class="section-title">4. Задачи</h3>
       <ul class="actions-list">
-        <li><b>KAM:</b> ставит задачи РП своего дистрибьютора (статус «на согласовании»).</li>
-        <li><b>РП:</b> ставит задачи только самому себе.</li>
-        <li><b>Админ:</b> любому пользователю, сразу открытая.</li>
-        <li><b>Подтверждение:</b> задачи от KAM и РП подтверждает администратор.</li>
-        <li><b>Результат:</b> исполнитель может вписать текст результата через кнопку «📝 Результат».</li>
-        <li><b>Переназначение автора:</b> только админ может сменить автора задачи через кнопку «🔄 Автор».</li>
+        <li><b>KAM:</b> ставит задачи РП своего дистрибьютора.</li>
+        <li><b>РП:</b> ставит задачи только себе.</li>
+        <li><b>Админ:</b> любому пользователю.</li>
+        <li><b>Результат:</b> кнопка «📝 Результат».</li>
+        <li><b>Переназначение:</b> админ может сменить автора.</li>
       </ul>
     </div>
   </div>
 
-  <!-- ========== ADMIN VIEW ========== -->
   <div id="adminView" class="hidden">
     <header class="app-header">
       <div class="brand-logos">
@@ -922,6 +974,7 @@
       </div>
       <div class="header-user">
         <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">🌙</button>
         <span class="email" id="headerEmail4" title=""></span>
         <span class="role-badge" id="headerRole4"></span>
         <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
@@ -937,28 +990,19 @@
     <div class="section-card">
       <div class="table-container">
         <table class="admin-table">
-          <thead><tr>
-            <th>Имя и фамилия</th><th>Email</th><th>Роль</th><th>Статус</th><th>Дата рег.</th><th style="text-align:right;">Действия</th>
-          </tr></thead>
+          <thead><tr><th>Имя и фамилия</th><th>Email</th><th>Роль</th><th>Статус</th><th>Дата рег.</th><th style="text-align:right;">Действия</th></tr></thead>
           <tbody id="adminTableBody"></tbody>
         </table>
       </div>
-      <div id="adminEmpty" class="crm-empty" style="display:none;">
-        <div class="big-icon">👥</div>
-        <div class="title">Пользователей нет</div>
-      </div>
+      <div id="adminEmpty" class="crm-empty" style="display:none;"><div class="big-icon">👥</div><div class="title">Пользователей нет</div></div>
     </div>
   </div>
 </div>
-<!-- ==================== MODALS ==================== -->
 
-<!-- CRM MODAL: добавление/редактирование записи -->
+<!-- ==================== MODALS ==================== -->
 <div id="crmModal" class="modal-overlay hidden">
   <div class="modal-card" style="max-width: 900px;">
-    <div class="modal-header">
-      <h3 id="crmModalTitle">Новая запись</h3>
-      <button class="btn btn-outline btn-sm" onclick="closeCrmModal()">✕</button>
-    </div>
+    <div class="modal-header"><h3 id="crmModalTitle">Новая запись</h3><button class="btn btn-outline btn-sm" onclick="closeCrmModal()">✕</button></div>
     <div class="modal-body">
       <div class="crm-form" id="crmForm" style="margin-bottom: 0; padding: 0; border: none; box-shadow: none;">
         <div class="form-group full-width" id="editBanner" style="display:none;">
@@ -992,6 +1036,17 @@
           <div class="form-group"><label>Контрагент *</label><input type="text" id="crmClient" placeholder="ООО 'Пример'"></div>
         </div>
         <div class="form-row-2">
+          <div class="form-group"><label>Телефон клиента</label><input type="tel" id="crmPhone" placeholder="+7 (___) ___-__-__" oninput="applyPhoneMask(this)"></div>
+          <div class="form-group"><label>Статус клиента</label>
+            <select id="crmClientStatus">
+              <option value="Новый">🆕 Новый</option>
+              <option value="Активный">✅ Активный</option>
+              <option value="Спящий">😴 Спящий</option>
+              <option value="Потерян">❌ Потерян</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
           <div class="form-group has-error" id="crmInnGroup">
             <label>ИНН *</label>
             <input type="text" id="crmInn" placeholder="10 или 12 цифр" oninput="validateInnOnInput(this)">
@@ -1005,9 +1060,18 @@
           <div class="form-group"><label>Потенциал, руб/год</label><input type="number" id="crmAmount" placeholder="1000000"></div>
           <div class="form-group"><label>Дедлайн мероприятия</label><input type="date" id="crmDeadline"></div>
         </div>
-        <div class="form-group full-width"><label>Выполненные действия</label><input type="text" id="crmActions" placeholder="Проведена встреча, отправлено КП..."></div>
-        <div class="form-group full-width"><label>План мероприятий</label><input type="text" id="crmPlan" placeholder="Подписать договор, провести презентацию..."></div>
-        <div class="form-group full-width"><label>Комментарий</label><textarea id="crmComment" placeholder="Дополнительная информация..."></textarea></div>
+        <div class="form-group full-width">
+          <label class="form-label-row"><span>Выполненные действия</span><button type="button" class="btn-voice" onclick="startVoiceInput('crmActions')">🎤 Голос</button></label>
+          <input type="text" id="crmActions" placeholder="Проведена встреча, отправлено КП...">
+        </div>
+        <div class="form-group full-width">
+          <label class="form-label-row"><span>План мероприятий</span><button type="button" class="btn-voice" onclick="startVoiceInput('crmPlan')">🎤 Голос</button></label>
+          <input type="text" id="crmPlan" placeholder="Подписать договор, провести презентацию...">
+        </div>
+        <div class="form-group full-width">
+          <label class="form-label-row"><span>Комментарий</span><button type="button" class="btn-voice" onclick="startVoiceInput('crmComment')">🎤 Голос</button></label>
+          <textarea id="crmComment" placeholder="Дополнительная информация..."></textarea>
+        </div>
         <div class="form-group full-width">
           <label>Наблюдатели записи</label>
           <div class="observers-widget" id="crmObserversWidget">
@@ -1030,12 +1094,12 @@
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeCrmModal()">Отмена</button>
+      <button class="btn btn-outline hidden" id="duplicateCrmBtn" onclick="duplicateCRM()">📋 Дублировать</button>
       <button class="btn btn-primary" id="submitBtn" onclick="submitCRM()">➕ Добавить запись</button>
     </div>
   </div>
 </div>
 
-<!-- ИСТОРИЯ КЛИЕНТА -->
 <div id="clientHistoryModal" class="modal-overlay hidden">
   <div class="modal-card" style="max-width: 900px;">
     <div class="modal-header"><h3 id="clientHistoryTitle">История клиента</h3><button class="btn btn-outline btn-sm" onclick="closeClientHistory()">✕</button></div>
@@ -1049,7 +1113,6 @@
   </div>
 </div>
 
-<!-- ДОБАВИТЬ ЭТАП В ИСТОРИЮ -->
 <div id="addHistoryModal" class="modal-overlay hidden">
   <div class="modal-card" style="max-width: 480px;">
     <div class="modal-header"><h3>📜 Добавить этап в историю</h3><button class="btn btn-outline btn-sm" onclick="closeAddHistory()">✕</button></div>
@@ -1067,7 +1130,6 @@
   </div>
 </div>
 
-<!-- ЗАДАЧА -->
 <div id="taskModal" class="modal-overlay hidden">
   <div class="modal-card" style="max-width:520px;">
     <div class="modal-header"><h3 id="taskModalTitle">Новая задача</h3><button class="btn btn-outline btn-sm" onclick="closeTaskModal()">✕</button></div>
@@ -1092,20 +1154,26 @@
         <label>Дистрибьютор *</label>
         <select id="taskDistributor"><option value="ЭТМ">ЭТМ</option><option value="РС">Русский Свет (РС)</option></select>
       </div>
-      <div class="form-group"><label>Текст задачи *</label><textarea id="taskText" placeholder="Что нужно сделать..."></textarea></div>
-      <div class="form-group"><label>Результат выполнения</label><textarea id="taskResult" placeholder="Что сделано, какие результаты..."></textarea></div>
+      <div class="form-group">
+        <label class="form-label-row"><span>Текст задачи *</span><button type="button" class="btn-voice" onclick="startVoiceInput('taskText')">🎤 Голос</button></label>
+        <textarea id="taskText" placeholder="Что нужно сделать..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label-row"><span>Результат выполнения</span><button type="button" class="btn-voice" onclick="startVoiceInput('taskResult')">🎤 Голос</button></label>
+        <textarea id="taskResult" placeholder="Что сделано, какие результаты..."></textarea>
+      </div>
       <div class="form-group"><label>Дедлайн</label><input type="date" id="taskDeadline"></div>
       <div id="taskMsg" class="auth-message"></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeTaskModal()">Отмена</button>
+      <button class="btn btn-outline hidden" id="duplicateTaskBtn" onclick="duplicateTask()">📋 Дублировать</button>
       <button class="btn btn-danger" id="taskDeleteBtn" onclick="deleteCurrentTask()" style="display:none;">🗑 Удалить</button>
       <button class="btn btn-primary" id="taskSaveBtn" onclick="submitTask()">Сохранить</button>
     </div>
   </div>
 </div>
 
-<!-- МАССОВАЯ ЗАДАЧА -->
 <div id="massTaskModal" class="modal-overlay hidden">
   <div class="modal-card" style="max-width:520px;">
     <div class="modal-header"><h3>Массовое назначение задач</h3><button class="btn btn-outline btn-sm" onclick="closeMassTaskModal()">✕</button></div>
@@ -1130,14 +1198,11 @@
   </div>
 </div>
 
-<!-- ПЕРЕНАЗНАЧЕНИЕ АВТОРА ЗАДАЧИ -->
 <div id="reassignTaskModal" class="modal-overlay hidden">
   <div class="modal-card" style="max-width: 500px;">
     <div class="modal-header"><h3>🔄 Переназначить автора задачи</h3><button class="btn btn-outline btn-sm" onclick="closeReassignTaskModal()">✕</button></div>
     <div class="modal-body">
-      <p style="margin:0 0 12px; color:var(--text-muted); font-size:14px;">
-        Задача: <b id="reassignTaskText"></b><br>Текущий автор: <b id="reassignTaskCurrentAuthor"></b>
-      </p>
+      <p style="margin:0 0 12px; color:var(--text-muted); font-size:14px;">Задача: <b id="reassignTaskText"></b><br>Текущий автор: <b id="reassignTaskCurrentAuthor"></b></p>
       <div class="form-group">
         <label>Новый автор *</label>
         <div class="observers-widget" id="reassignTaskAuthorWidget">
@@ -1155,28 +1220,24 @@
   </div>
 </div>
 
-<!-- РЕЗУЛЬТАТ ЗАДАЧИ -->
 <div id="resultModal" class="modal-overlay hidden">
   <div class="modal-card" style="max-width: 500px;">
     <div class="modal-header"><h3>📝 Внести результат по задаче</h3><button class="btn btn-outline btn-sm" onclick="closeResultModal()">✕</button></div>
     <div class="modal-body">
-      <div style="background:#f8fafc;padding:12px;border-radius:8px;margin-bottom:16px;font-size:13px;">
-        <b>Задача:</b> <span id="resultTaskText"></span>
-      </div>
+      <div style="background:#f8fafc;padding:12px;border-radius:8px;margin-bottom:16px;font-size:13px;"><b>Задача:</b> <span id="resultTaskText"></span></div>
       <div class="form-group">
-        <label>Результат выполнения *</label>
-        <textarea id="resultInput" placeholder="Опишите, что было сделано, какие итоги..." style="min-height:120px;"></textarea>
+        <label class="form-label-row"><span>Результат выполнения *</span><button type="button" class="btn-voice" onclick="startVoiceInput('resultInput')">🎤 Голос</button></label>
+        <textarea id="resultInput" placeholder="Опишите, что было сделано..." style="min-height:120px;"></textarea>
       </div>
       <div id="resultMsg" class="auth-message"></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeResultModal()">Отмена</button>
-      <button class="btn btn-primary" onclick="saveResult()">💾 Сохранить результат</button>
+      <button class="btn btn-primary" onclick="saveResult()">💾 Сохранить</button>
     </div>
   </div>
 </div>
 
-<!-- СМЕНА ПАРОЛЯ -->
 <div id="changePasswordModal" class="modal-overlay hidden">
   <div class="modal-card" style="max-width: 420px;">
     <div class="modal-header"><h3>Сменить пароль</h3><button class="btn btn-outline btn-sm" onclick="closeChangePassword()">✕</button></div>
@@ -1194,7 +1255,6 @@
   </div>
 </div>
 
-<!-- ЗАБЫЛИ ПАРОЛЬ -->
 <div id="forgotPasswordModal" class="modal-overlay hidden">
   <div class="modal-card" style="max-width: 420px;">
     <div class="modal-header"><h3>Восстановление пароля</h3><button class="btn btn-outline btn-sm" onclick="closeForgotPassword()">✕</button></div>
@@ -1215,7 +1275,6 @@
   </div>
 </div>
 
-<!-- СБРОС ПАРОЛЯ ПОЛЬЗОВАТЕЛЯ (админ) -->
 <div id="resetPasswordModal" class="modal-overlay hidden">
   <div class="modal-card" style="max-width: 420px;">
     <div class="modal-header"><h3>Сменить пароль пользователя</h3><button class="btn btn-outline btn-sm" onclick="closeResetPassword()">✕</button></div>
@@ -1230,13 +1289,12 @@
   </div>
 </div>
 
-<!-- ОЧИСТКА ЖУРНАЛА -->
 <div id="clearConfirmModal" class="modal-overlay hidden">
   <div class="modal-card" style="max-width: 480px;">
     <div class="modal-header"><h3>⚠️ Очистить весь журнал</h3><button class="btn btn-outline btn-sm" onclick="closeClearConfirm()">✕</button></div>
     <div class="modal-body">
-      <p style="margin:0 0 12px;">Это действие <b>удалит все записи</b> без возможности восстановления. Файлы в Google Drive также будут перемещены в корзину.</p>
-      <p style="margin:0 0 12px;">Введите слово <b>УДАЛИТЬ</b> для подтверждения:</p>
+      <p style="margin:0 0 12px;">Удалит все записи без возможности восстановления.</p>
+      <p style="margin:0 0 12px;">Введите <b>УДАЛИТЬ</b>:</p>
       <div class="form-group"><input type="text" id="clearConfirmInput" oninput="document.getElementById('clearConfirmBtn').disabled = this.value !== 'УДАЛИТЬ';" placeholder="УДАЛИТЬ"></div>
       <div id="clearConfirmMsg" class="auth-message"></div>
     </div>
@@ -1247,7 +1305,6 @@
   </div>
 </div>
 
-<!-- ИМПОРТ -->
 <div id="importPreviewModal" class="modal-overlay hidden">
   <div class="modal-card" style="max-width: 1100px;">
     <div class="modal-header"><h3>📥 Предпросмотр импорта</h3><button class="btn btn-outline btn-sm" onclick="closeImportPreview()">✕</button></div>
@@ -1255,10 +1312,7 @@
       <div class="preview-summary" id="importPreviewSummary"></div>
       <div class="table-container" style="max-height:400px;">
         <table class="preview-table">
-          <thead><tr>
-            <th>#</th><th>Статус</th><th>Регион</th><th>Город</th><th>Офис</th><th>Контрагент</th>
-            <th>Действия</th><th>Потенциал</th><th>Дистр.</th><th>План</th><th>Дедлайн</th>
-          </tr></thead>
+          <thead><tr><th>#</th><th>Статус</th><th>Регион</th><th>Город</th><th>Офис</th><th>Контрагент</th><th>Действия</th><th>Потенциал</th><th>Дистр.</th><th>План</th><th>Дедлайн</th></tr></thead>
           <tbody id="importPreviewBody"></tbody>
         </table>
       </div>
@@ -1270,7 +1324,6 @@
   </div>
 </div>
 
-<!-- ЗАДАЧА ВЫПОЛНЕНА -->
 <div id="taskSuccessModal" class="modal-overlay hidden">
   <div class="modal-card" style="max-width: 500px;">
     <div class="modal-header" style="background: #ecfdf5; border-bottom-color: #a7f3d0;">
@@ -1278,13 +1331,13 @@
       <button class="btn btn-outline btn-sm" onclick="closeTaskSuccessModal()">✕</button>
     </div>
     <div class="modal-body">
-      <p style="margin:0 0 16px; font-size:15px;">Статус задачи изменён на <b>«Выполнена»</b>.</p>
+      <p style="margin:0 0 16px; font-size:15px;">Статус изменён на <b>«Выполнена»</b>.</p>
       <div id="taskSuccessResultBlock" style="background:#f0fdf4; padding:12px; border-radius:8px; border:1px solid #bbf7d0; margin-bottom:16px; display:none;">
-        <div style="font-size:12px; color:#065f46; font-weight:700; text-transform:uppercase; margin-bottom:4px;">Отправленный результат:</div>
+        <div style="font-size:12px; color:#065f46; font-weight:700; text-transform:uppercase; margin-bottom:4px;">Результат:</div>
         <div id="taskSuccessResultText" style="font-size:14px; white-space:pre-wrap;"></div>
       </div>
       <div id="taskSuccessEmailBlock" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; display:none;">
-        <div style="font-size:12px; color:var(--text-muted); font-weight:700; text-transform:uppercase; margin-bottom:8px;">📧 Уведомление отправлено:</div>
+        <div style="font-size:12px; color:var(--text-muted); font-weight:700; text-transform:uppercase; margin-bottom:8px;">📧 Уведомление:</div>
         <ul id="taskSuccessRecipients" style="margin:0; padding-left:20px; font-size:14px; line-height:1.6;"></ul>
       </div>
     </div>
@@ -1292,19 +1345,15 @@
   </div>
 </div>
 
-<!-- ПРОСМОТР ФОТО -->
 <div id="photoViewer" class="photo-viewer hidden">
   <button class="close-btn" onclick="closePhotoViewer()">✕</button>
   <button class="nav-btn prev" id="photoPrevBtn" onclick="navPhoto(-1)">‹</button>
   <img id="photoViewerImg" src="" alt="">
   <button class="nav-btn next" id="photoNextBtn" onclick="navPhoto(1)">›</button>
   <div class="counter" id="photoCounter"></div>
-  <a id="photoDownloadBtn" href="#" target="_blank" style="position: absolute; top: 20px; left: 24px; background: rgba(255,255,255,0.2); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 8px;">
-    ⬇️ Скачать файл
-  </a>
+  <a id="photoDownloadBtn" href="#" target="_blank" style="position: absolute; top: 20px; left: 24px; background: rgba(255,255,255,0.2); color: white; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 8px;">⬇️ Скачать файл</a>
 </div>
 
-<!-- ПАНЕЛЬ СИНХРОНИЗАЦИИ -->
 <div id="syncPanel" class="sync-panel hidden">
   <h4>📤 Очередь синхронизации</h4>
   <div id="syncQueueList" style="max-height:260px; overflow-y:auto; margin-bottom:10px;"></div>
@@ -1313,8 +1362,6 @@
     <button class="btn btn-outline btn-sm" onclick="toggleSyncPanel()">✕</button>
   </div>
 </div>
-
-<!-- ==================== SCRIPT ==================== -->
 <script>
 /* ================= КОНСТАНТЫ ================= */
 const API_URL = 'https://script.google.com/macros/s/AKfycbyXJtbZTrE5Z1eO63vdXJBpujPNbsNHAw_-ow6VOTn3i_ZsUrXjuNeGW3JEK5KaFEPm/exec';
@@ -1335,15 +1382,67 @@ async function installPWA() {
   if (!deferredPrompt) return;
   deferredPrompt.prompt();
   const { outcome } = await deferredPrompt.userChoice;
-  if (outcome === 'accepted') {
-    document.querySelectorAll('.install-btn').forEach(btn => btn.classList.add('hidden'));
-  }
+  if (outcome === 'accepted') document.querySelectorAll('.install-btn').forEach(btn => btn.classList.add('hidden'));
   deferredPrompt = null;
 }
 window.addEventListener('appinstalled', () => {
   document.querySelectorAll('.install-btn').forEach(btn => btn.classList.add('hidden'));
   deferredPrompt = null;
 });
+
+/* ================= ТЁМНАЯ ТЕМА ================= */
+function initTheme() {
+  const saved = localStorage.getItem('sds_theme');
+  if (saved === 'dark') { document.body.classList.add('dark-mode'); updateThemeButton('🌙'); }
+  else { updateThemeButton('☀️'); }
+}
+function toggleTheme() {
+  document.body.classList.toggle('dark-mode');
+  const isDark = document.body.classList.contains('dark-mode');
+  localStorage.setItem('sds_theme', isDark ? 'dark' : 'light');
+  updateThemeButton(isDark ? '🌙' : '☀️');
+}
+function updateThemeButton(icon) {
+  document.querySelectorAll('#themeToggleBtn, .theme-toggle').forEach(btn => btn.textContent = icon);
+}
+
+/* ================= МАСКА ТЕЛЕФОНА ================= */
+function applyPhoneMask(input) {
+  let val = input.value.replace(/\D/g, '');
+  if (val.startsWith('8')) val = '7' + val.slice(1);
+  if (val.length > 0 && !val.startsWith('7')) val = '7' + val;
+  let formatted = '+7';
+  if (val.length > 1) formatted += ' (' + val.slice(1, 4);
+  if (val.length >= 4) formatted += ') ' + val.slice(4, 7);
+  if (val.length >= 7) formatted += '-' + val.slice(7, 9);
+  if (val.length >= 9) formatted += '-' + val.slice(9, 11);
+  input.value = formatted;
+}
+
+/* ================= ГОЛОСОВОЙ ВВОД ================= */
+function startVoiceInput(targetId) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Голосовой ввод не поддерживается вашим браузером. Используйте Chrome или Edge.'); return; }
+  const recognition = new SR();
+  recognition.lang = 'ru-RU';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  const target = document.getElementById(targetId);
+  if (!target) return;
+  const originalPlaceholder = target.placeholder;
+  target.placeholder = '🎤 Говорите...';
+  recognition.onresult = (event) => {
+    const text = event.results[0][0].transcript;
+    target.value = (target.value ? target.value + ' ' : '') + text;
+    target.placeholder = originalPlaceholder;
+  };
+  recognition.onerror = (e) => {
+    target.placeholder = originalPlaceholder;
+    if (e.error === 'not-allowed') alert('Разрешите доступ к микрофону в браузере');
+  };
+  recognition.onend = () => { target.placeholder = originalPlaceholder; };
+  recognition.start();
+}
 
 /* ================= STATE ================= */
 let state = {
@@ -1375,24 +1474,20 @@ let currentReassignTaskId = null;
 
 const pickerWidgets = {};
 
-/* ================= ОФЛАЙН-КЭШИРОВАНИЕ (LIFECYCLE) ================= */
-// 1. Загружаем сохранённые данные сразу при старте
+/* ================= ОФЛАЙН-КЭШ ================= */
 try {
   const savedCrm = localStorage.getItem('sds_crm_cache');
   if (savedCrm) crmCache = JSON.parse(savedCrm);
   const savedTasks = localStorage.getItem('sds_tasks_cache');
   if (savedTasks) tasksCache = JSON.parse(savedTasks);
-  // Применяем офлайн-изменения (созданные без сети)
   const savedPending = localStorage.getItem('sds_pending_crm');
   if (savedPending) {
     const pending = JSON.parse(savedPending);
-    pending.forEach(p => {
-      if (!crmCache.find(x => String(x.id) === String(p.id))) crmCache.push(p);
-    });
+    pending.forEach(p => { if (!crmCache.find(x => String(x.id) === String(p.id))) crmCache.push(p); });
   }
-} catch (e) { console.warn('Ошибка загрузки локального кэша:', e); }
+} catch (e) { console.warn('Ошибка загрузки кэша:', e); }
 
-/* ================= ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ================= */
+/* ================= УТИЛИТЫ ================= */
 function getUserDisplayName(email) {
   if (!email) return '—';
   const cleanEmail = String(email).trim().toLowerCase();
@@ -1435,14 +1530,21 @@ function validateInnOnInput(input) {
   if (!group) return;
   const val = input.value.trim();
   if (!val) { group.classList.remove('has-error'); input.classList.remove('input-error'); return; }
-  if (isValidInnClient(val)) {
-    group.classList.remove('has-error'); input.classList.remove('input-error');
-  } else {
-    group.classList.add('has-error'); input.classList.add('input-error');
-  }
+  if (isValidInnClient(val)) { group.classList.remove('has-error'); input.classList.remove('input-error'); }
+  else { group.classList.add('has-error'); input.classList.add('input-error'); }
 }
 
-/* ================= ОФЛАЙН-ОЧЕРЕДЬ (IndexedDB) ================= */
+function normalizeStatus(s) { return String(s === null || s === undefined ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); }
+function isTaskDone(status) { return normalizeStatus(status) === 'выполнена'; }
+function isTaskPending(status) { return normalizeStatus(status) === 'на согласовании'; }
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+function formatRub(val) { return Math.round(val).toLocaleString('ru-RU') + ' ₽'; }
+function roleLabel(role) { return { admin: 'Администратор', kam_etm: 'KAM ЭТМ', kam_rs: 'KAM РС', rp: 'РП' }[role] || role; }
+
+/* ================= ОФЛАЙН-ОЧЕРЕДЬ ================= */
 const SYNC_DB_NAME = 'sds_offline_queue';
 const SYNC_DB_VERSION = 1;
 const SYNC_STORE = 'ops';
@@ -1502,16 +1604,9 @@ async function updateSyncBadge() {
   try { queueLen = (await getQueue()).length; } catch (e) {}
   const online = isOnline();
   badge.className = 'sync-badge';
-  if (!online) {
-    badge.classList.add('offline');
-    badge.textContent = queueLen > 0 ? `📴 Офлайн · ${queueLen} в очереди` : '📴 Офлайн';
-  } else if (queueLen > 0) {
-    badge.classList.add('pending');
-    badge.textContent = `⏳ ${queueLen} в очереди`;
-  } else {
-    badge.classList.add('online');
-    badge.textContent = '🟢 Онлайн';
-  }
+  if (!online) { badge.classList.add('offline'); badge.textContent = queueLen > 0 ? `📴 Офлайн · ${queueLen} в очереди` : '📴 Офлайн'; }
+  else if (queueLen > 0) { badge.classList.add('pending'); badge.textContent = `⏳ ${queueLen} в очереди`; }
+  else { badge.classList.add('online'); badge.textContent = '🟢 Онлайн'; }
   renderSyncQueuePanel();
 }
 
@@ -1539,17 +1634,13 @@ async function processSyncQueue(manual) {
       else if (okCount > 0) alert(`⚠️ Успешно: ${okCount}, не удалось: ${failCount}`);
       else if (failCount > 0) alert(`❌ Не удалось синхронизировать: ${failCount}`);
     }
-    // Если всё ушло — чистим локальные pending-записи
     if (failCount === 0 && okCount > 0) {
       try { localStorage.removeItem('sds_pending_crm'); } catch (e) {}
     }
     if (okCount > 0 && !document.getElementById('crmView').classList.contains('hidden')) {
       try { await loadCrmData(true); } catch (e) {}
     }
-  } finally {
-    isProcessingQueue = false;
-    await updateSyncBadge();
-  }
+  } finally { isProcessingQueue = false; await updateSyncBadge(); }
 }
 function toggleSyncPanel() {
   const p = document.getElementById('syncPanel');
@@ -1581,17 +1672,7 @@ function setupNetworkListeners() {
   }, SYNC_POLL_MS);
 }
 
-/* ================= УТИЛИТЫ ================= */
-function normalizeStatus(s) { return String(s === null || s === undefined ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); }
-function isTaskDone(status) { return normalizeStatus(status) === 'выполнена'; }
-function isTaskPending(status) { return normalizeStatus(status) === 'на согласовании'; }
-function escapeHtml(str) {
-  if (str === null || str === undefined) return '';
-  return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-}
-function formatRub(val) { return Math.round(val).toLocaleString('ru-RU') + ' ₽'; }
-function roleLabel(role) { return { admin: 'Администратор', kam_etm: 'KAM ЭТМ', kam_rs: 'KAM РС', rp: 'РП' }[role] || role; }
-
+/* ================= НАВИГАЦИЯ ================= */
 function showScreen(id) {
   document.querySelectorAll('#authScreen, #selectionScreen, #planView, #crmView, #adminView, #tasksView, #helpView, #dashboardView, #contactsView').forEach(el => el.classList.add('hidden'));
   const target = document.getElementById(id);
@@ -1926,6 +2007,7 @@ function createPickerWidget(opts) {
 
 /* ================= ИНИЦИАЛИЗАЦИЯ ================= */
 window.addEventListener('DOMContentLoaded', async () => {
+  initTheme();
   setTimeout(() => {
     const splash = document.getElementById('splashScreen');
     if (splash && !splash.classList.contains('hidden')) {
@@ -2015,31 +2097,24 @@ function startAutoRefresh() {
 }
 function setCrmStatus(type, text) { const el = document.getElementById('crmStatus'); if (!el) return; el.className = 'status-badge ' + type; el.textContent = text; }
 
-/* ================= ОФЛАЙН-ЗАГРУЗКА CRM ================= */
 async function loadCrmData(silent) {
-  if (!isOnline()) { 
-    setCrmStatus('offline', '📴 Офлайн · показаны локальные данные (записей: ' + crmCache.length + ')'); 
-    renderCrmTable(); 
-    return; 
+  if (!isOnline()) {
+    setCrmStatus('offline', '📴 Офлайн · показаны локальные данные (записей: ' + crmCache.length + ')');
+    renderCrmTable();
+    return;
   }
   if (!silent) setCrmStatus('loading', '⏳ Загрузка...');
   try {
     const data = await apiGet({ token: state.token });
-    if (Array.isArray(data)) { 
-      crmCache = data; 
+    if (Array.isArray(data)) {
+      crmCache = data;
       try { localStorage.setItem('sds_crm_cache', JSON.stringify(data)); } catch (e) { console.warn('Не удалось сохранить CRM-кэш:', e); }
-      setCrmStatus('online', '✅ Подключено · записей: ' + data.length); 
-      renderCrmTable(); 
-    }
-    else if (data && data.needLogin) logout();
-    else if (data && data.error) {
-      setCrmStatus('offline', '❌ ' + data.error);
+      setCrmStatus('online', '✅ Подключено · записей: ' + data.length);
       renderCrmTable();
     }
-  } catch (e) { 
-    setCrmStatus('offline', '❌ Сеть: ' + e.message); 
-    renderCrmTable(); 
-  }
+    else if (data && data.needLogin) logout();
+    else if (data && data.error) { setCrmStatus('offline', '❌ ' + data.error); renderCrmTable(); }
+  } catch (e) { setCrmStatus('offline', '❌ Сеть: ' + e.message); renderCrmTable(); }
 }
 async function refreshCrmData() { await loadCrmData(true); }
 
@@ -2091,19 +2166,18 @@ function viewRecordPhoto(recordId, idx) {
   viewerPhotos = record.photos; viewerIndex = idx; openPhotoViewer();
 }
 function openPhotoViewer() {
-  const v = document.getElementById('photoViewer'); 
+  const v = document.getElementById('photoViewer');
   const img = document.getElementById('photoViewerImg');
-  const counter = document.getElementById('photoCounter'); 
-  const prevBtn = document.getElementById('photoPrevBtn'); 
+  const counter = document.getElementById('photoCounter');
+  const prevBtn = document.getElementById('photoPrevBtn');
   const nextBtn = document.getElementById('photoNextBtn');
   const downloadBtn = document.getElementById('photoDownloadBtn');
-
   if (viewerPhotos.length === 0) return;
   const p = viewerPhotos[viewerIndex];
   img.src = p.url ? p.url.replace(/sz=w\d+/, 'sz=w2000') : (p.data || p.full || '');
   if (p.id) { downloadBtn.href = `https://drive.google.com/uc?export=download&id=${p.id}`; } else { downloadBtn.href = '#'; }
   counter.textContent = `${viewerIndex + 1} / ${viewerPhotos.length}`;
-  prevBtn.style.display = viewerPhotos.length > 1 ? 'flex' : 'none'; 
+  prevBtn.style.display = viewerPhotos.length > 1 ? 'flex' : 'none';
   nextBtn.style.display = viewerPhotos.length > 1 ? 'flex' : 'none';
   v.classList.remove('hidden');
 }
@@ -2120,7 +2194,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closePhotoViewer(); else if (e.key === 'ArrowLeft') navPhoto(-1); else if (e.key === 'ArrowRight') navPhoto(1);
 });
 
-/* ================= СОХРАНЕНИЕ ЗАПИСИ (ОФЛАЙН-ЛОГИКА) ================= */
+/* ================= CRM ФОРМА ================= */
 function openCrmModal() {
   editingId = null;
   document.getElementById('crmModalTitle').textContent = 'Новая запись';
@@ -2130,6 +2204,7 @@ function openCrmModal() {
   document.getElementById('addHistoryGroup').style.display = 'none';
   document.getElementById('crmCurrentAuthor').textContent = '—';
   if (pickerWidgets.crmAuthor) pickerWidgets.crmAuthor.setSelected([]);
+  const dupBtn = document.getElementById('duplicateCrmBtn'); if (dupBtn) dupBtn.classList.add('hidden');
   clearForm();
   document.getElementById('submitBtn').textContent = '➕ Добавить запись';
   document.getElementById('submitBtn').classList.remove('btn-success');
@@ -2176,6 +2251,8 @@ async function submitCRM() {
 
   const record = {
     id: recordId, region, city, office, client, inn,
+    phone: document.getElementById('crmPhone').value.trim() || '',
+    clientStatus: document.getElementById('crmClientStatus').value || 'Новый',
     actions: document.getElementById('crmActions').value.trim() || '—',
     amount: parseFloat(document.getElementById('crmAmount').value) || 0,
     distributor, plan: document.getElementById('crmPlan').value.trim() || '—',
@@ -2190,17 +2267,14 @@ async function submitCRM() {
     if (!r.ok) throw new Error(r.error || 'Ошибка сохранения');
     if (r.queued) {
       const localRec = { ...record, abc: '', author: state.email, photos: [], updatedBy: state.email, updatedAt: new Date().toISOString() };
-      if (action === 'add') crmCache.push(localRec); 
+      if (action === 'add') crmCache.push(localRec);
       else { const idx = crmCache.findIndex(x => String(x.id) === String(record.id)); if (idx >= 0) crmCache[idx] = { ...crmCache[idx], ...localRec }; }
-      
-      // СОХРАНЯЕМ ОФЛАЙН-ЗАПИСЬ В LOCALSTORAGE
       try {
         const pending = JSON.parse(localStorage.getItem('sds_pending_crm') || '[]');
         const exists = pending.findIndex(p => String(p.id) === String(localRec.id));
         if (exists >= 0) pending[exists] = localRec; else pending.push(localRec);
         localStorage.setItem('sds_pending_crm', JSON.stringify(pending));
       } catch (e) {}
-      
       renderCrmTable(); alert('📴 Нет сети. Запись сохранена локально.');
       editingId = null; closeCrmModal(); clearSelection(); return;
     }
@@ -2209,8 +2283,9 @@ async function submitCRM() {
   finally { document.getElementById('submitBtn').disabled = false; }
 }
 function clearForm() {
-  ['crmRegion','crmCity','crmOffice','crmClient','crmInn','crmActions','crmAmount','crmPlan','crmDeadline','crmComment'].forEach(id => document.getElementById(id).value = '');
+  ['crmRegion','crmCity','crmOffice','crmClient','crmPhone','crmInn','crmActions','crmAmount','crmPlan','crmDeadline','crmComment'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   document.getElementById('crmDistributor').value = 'ЭТМ';
+  document.getElementById('crmClientStatus').value = 'Новый';
   document.getElementById('crmInnGroup').classList.remove('has-error'); document.getElementById('crmInn').classList.remove('input-error');
   currentPhotos = []; renderPhotoPreview();
   if (pickerWidgets.crmObservers) pickerWidgets.crmObservers.setSelected([]);
@@ -2228,12 +2303,14 @@ function editRowById(id) {
   const isAdmin = state.role === 'admin';
   const isAuthor = String(record.author || '').toLowerCase() === String(state.email || '').toLowerCase();
   if (!isAdmin && !isAuthor) { alert('Вы можете редактировать только свои записи'); return; }
-  
+
   editingId = String(record.id);
   document.getElementById('crmModalTitle').textContent = 'Редактирование записи';
   document.getElementById('crmRegion').value = record.region || ''; document.getElementById('crmCity').value = record.city || '';
   document.getElementById('crmOffice').value = record.office || ''; document.getElementById('crmClient').value = record.client;
   document.getElementById('crmInn').value = record.inn || ''; document.getElementById('crmActions').value = record.actions === '—' ? '' : record.actions;
+  document.getElementById('crmPhone').value = record.phone || '';
+  document.getElementById('crmClientStatus').value = record.clientStatus || 'Новый';
   document.getElementById('crmAmount').value = record.amount || ''; document.getElementById('crmDistributor').value = record.distributor;
   document.getElementById('crmPlan').value = record.plan === '—' ? '' : record.plan; document.getElementById('crmDeadline').value = record.deadline === '—' ? '' : record.deadline;
   document.getElementById('crmComment').value = record.comment || ''; validateInnOnInput(document.getElementById('crmInn'));
@@ -2246,7 +2323,8 @@ function editRowById(id) {
   document.getElementById('addHistoryGroup').style.display = ''; document.getElementById('crmForm').classList.add('editing');
   document.getElementById('editBanner').style.display = 'flex'; document.getElementById('editClientName').textContent = record.client;
   document.getElementById('submitBtn').textContent = '💾 Сохранить изменения'; document.getElementById('submitBtn').classList.remove('btn-primary'); document.getElementById('submitBtn').classList.add('btn-success');
-  
+  document.getElementById('duplicateCrmBtn').classList.remove('hidden');
+
   document.getElementById('crmModal').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
 }
@@ -2254,8 +2332,45 @@ function cancelEdit() {
   editingId = null; document.getElementById('crmForm').classList.remove('editing'); document.getElementById('editBanner').style.display = 'none';
   document.getElementById('authorGroup').style.display = 'none'; document.getElementById('addHistoryGroup').style.display = 'none';
   document.getElementById('crmCurrentAuthor').textContent = '—'; if (pickerWidgets.crmAuthor) pickerWidgets.crmAuthor.setSelected([]);
+  const dupBtn = document.getElementById('duplicateCrmBtn'); if (dupBtn) dupBtn.classList.add('hidden');
   document.getElementById('submitBtn').textContent = '➕ Добавить запись'; document.getElementById('submitBtn').classList.remove('btn-success'); document.getElementById('submitBtn').classList.add('btn-primary');
   clearForm();
+}
+
+/* ================= ДУБЛИРОВАНИЕ ================= */
+function duplicateCRM() {
+  if (!editingId) return;
+  const rec = crmCache.find(r => String(r.id) === String(editingId));
+  if (!rec) return;
+  cancelEdit();
+  openCrmModal();
+  document.getElementById('crmRegion').value = rec.region || '';
+  document.getElementById('crmCity').value = rec.city || '';
+  document.getElementById('crmOffice').value = rec.office || '';
+  document.getElementById('crmClient').value = (rec.client || '') + ' (копия)';
+  document.getElementById('crmPhone').value = rec.phone || '';
+  document.getElementById('crmDistributor').value = rec.distributor || 'ЭТМ';
+  document.getElementById('crmClientStatus').value = rec.clientStatus || 'Новый';
+  document.getElementById('crmAmount').value = rec.amount || '';
+  document.getElementById('crmActions').value = rec.actions === '—' ? '' : (rec.actions || '');
+  document.getElementById('crmPlan').value = rec.plan === '—' ? '' : (rec.plan || '');
+  document.getElementById('crmComment').value = rec.comment || '';
+  document.getElementById('crmDeadline').value = rec.deadline === '—' ? '' : (rec.deadline || '');
+  setTimeout(() => document.getElementById('crmInn').focus(), 100);
+}
+
+function duplicateTask() {
+  if (!currentTaskId) return;
+  const t = tasksCache.find(x => String(x.id) === String(currentTaskId));
+  if (!t) return;
+  closeTaskModal();
+  setTimeout(() => openTaskModal(null), 100);
+  setTimeout(() => {
+    document.getElementById('taskText').value = (t.text || '') + ' (копия)';
+    document.getElementById('taskDeadline').value = t.deadline === '—' ? '' : t.deadline;
+    if (pickerWidgets.assignees) pickerWidgets.assignees.setSelected((t.assignee || '').split(',').map(s => s.trim()).filter(Boolean));
+    if (pickerWidgets.observers) pickerWidgets.observers.setSelected((t.observers || '').split(',').map(s => s.trim()).filter(Boolean));
+  }, 200);
 }
 /* ================= ИСТОРИЯ КЛИЕНТА ================= */
 function showClientHistory(recordId) {
@@ -2371,7 +2486,7 @@ function updateSelectionBar() {
   if (selAll) selAll.checked = all.length > 0 && count === all.length;
 }
 
-/* ================= ФИЛЬТРАЦИЯ И РЕНДЕР ТАБЛИЦЫ CRM ================= */
+/* ================= ФИЛЬТРАЦИЯ И СОРТИРОВКА ================= */
 function getFilteredAndSortedData() {
   const all = crmCache;
   const q = (document.getElementById('crmSearch').value || '').toLowerCase().trim();
@@ -2379,29 +2494,30 @@ function getFilteredAndSortedData() {
   const cityF = document.getElementById('crmFilterCity').value;
   const officeF = document.getElementById('crmFilterOffice').value;
   const dist = document.getElementById('crmFilterDistributor').value;
+  const clientStatusF = document.getElementById('crmFilterClientStatus') ? document.getElementById('crmFilterClientStatus').value : '';
   const authorF = document.getElementById('crmFilterAuthor') ? document.getElementById('crmFilterAuthor').value : '';
   const dl = document.getElementById('crmFilterDeadline').value;
   const sort = document.getElementById('crmSort').value;
-  const today = new Date(); today.setHours(0,0,0,0); 
-  
-  // ФИКС: Фактическая неделя (Пн–Вс)
-  const dayOfWeek = today.getDay() || 7; 
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  const dayOfWeek = today.getDay() || 7;
   const startOfWeek = new Date(today);
-  startOfWeek.setDate(today.getDate() - dayOfWeek + 1); 
+  startOfWeek.setDate(today.getDate() - dayOfWeek + 1);
   startOfWeek.setHours(0,0,0,0);
   const endOfWeek = new Date(startOfWeek);
-  endOfWeek.setDate(startOfWeek.getDate() + 6); 
+  endOfWeek.setDate(startOfWeek.getDate() + 6);
   endOfWeek.setHours(23,59,59,999);
 
   let list = all.filter(r => {
     if (q) {
-      const hay = ((r.region||'') + ' ' + (r.city||'') + ' ' + (r.office||'') + ' ' + (r.client||'') + ' ' + (r.actions||'') + ' ' + (r.plan||'') + ' ' + (r.comment||'') + ' ' + (r.inn||'') + ' ' + (r.observers||'')).toLowerCase();
+      const hay = ((r.region||'') + ' ' + (r.city||'') + ' ' + (r.office||'') + ' ' + (r.client||'') + ' ' + (r.actions||'') + ' ' + (r.plan||'') + ' ' + (r.comment||'') + ' ' + (r.inn||'') + ' ' + (r.observers||'') + ' ' + (r.phone||'')).toLowerCase();
       if (!hay.includes(q)) return false;
     }
     if (regionF && (r.region || '') !== regionF) return false;
     if (cityF && (r.city || '') !== cityF) return false;
     if (officeF && (r.office || '') !== officeF) return false;
     if (dist && r.distributor !== dist) return false;
+    if (clientStatusF && (r.clientStatus || 'Новый') !== clientStatusF) return false;
     if (authorF && String(r.author || '').toLowerCase() !== String(authorF).toLowerCase()) return false;
     if (dl) {
       if (dl === 'none') { if (r.deadline && r.deadline !== '—') return false; }
@@ -2447,6 +2563,7 @@ function populateAuthorFilter() {
     opts.map(o => `<option value="${escapeHtml(o.email)}"${o.email === curVal ? ' selected' : ''}>${escapeHtml(o.name)}</option>`).join('');
 }
 
+/* ================= РЕНДЕР ТАБЛИЦЫ CRM ================= */
 function renderCrmTable() {
   populateAuthorFilter();
   const data = crmCache; const tbody = document.getElementById('crmTableBody'); const empty = document.getElementById('crmEmpty');
@@ -2455,23 +2572,23 @@ function renderCrmTable() {
   const myEmail = String(state.email || '').toLowerCase(); const currentDeadlineFilter = document.getElementById('crmFilterDeadline').value;
 
   if (data.length > 0) {
-    const today = new Date(); today.setHours(0,0,0,0); 
-    const dayOfWeek = today.getDay() || 7; 
+    const today = new Date(); today.setHours(0,0,0,0);
+    const dayOfWeek = today.getDay() || 7;
     const startOfWeek = new Date(today); startOfWeek.setDate(today.getDate() - dayOfWeek + 1); startOfWeek.setHours(0,0,0,0);
     const endOfWeek = new Date(startOfWeek); endOfWeek.setDate(startOfWeek.getDate() + 6); endOfWeek.setHours(23,59,59,999);
-    
+
     let overdue = 0, week = 0, none = 0;
     data.forEach(r => {
       if (!r.deadline || r.deadline === '—') { none++; return; }
       const d = new Date(r.deadline); d.setHours(0,0,0,0);
-      if (d < today) overdue++; 
+      if (d < today) overdue++;
       else if (d >= startOfWeek && d <= endOfWeek) week++;
     });
     banner.classList.remove('hidden');
     banner.innerHTML = `<strong style="font-size:14px;">⏰ Дедлайны:</strong>
-      ${overdue > 0 ? `<span class="item overdue ${currentDeadlineFilter === 'overdue' ? 'active' : ''}" onclick="applyDeadlineFilter('overdue')" title="Показать только просроченные">⚠️ Просрочено: ${overdue}</span>` : ''}
-      ${week > 0 ? `<span class="item week ${currentDeadlineFilter === 'week' ? 'active' : ''}" onclick="applyDeadlineFilter('week')" title="Показать на этой неделе (Пн-Вс)">📅 На этой неделе: ${week}</span>` : ''}
-      ${none > 0 ? `<span class="item none ${currentDeadlineFilter === 'none' ? 'active' : ''}" onclick="applyDeadlineFilter('none')" title="Показать без дедлайна">Без дедлайна: ${none}</span>` : ''}
+      ${overdue > 0 ? `<span class="item overdue ${currentDeadlineFilter === 'overdue' ? 'active' : ''}" onclick="applyDeadlineFilter('overdue')">⚠️ Просрочено: ${overdue}</span>` : ''}
+      ${week > 0 ? `<span class="item week ${currentDeadlineFilter === 'week' ? 'active' : ''}" onclick="applyDeadlineFilter('week')">📅 На этой неделе: ${week}</span>` : ''}
+      ${none > 0 ? `<span class="item none ${currentDeadlineFilter === 'none' ? 'active' : ''}" onclick="applyDeadlineFilter('none')">Без дедлайна: ${none}</span>` : ''}
       ${overdue === 0 && week === 0 ? `<span class="item none">Всё под контролем ✅</span>` : ''}`;
   } else banner.classList.add('hidden');
 
@@ -2485,12 +2602,15 @@ function renderCrmTable() {
   }
   empty.style.display = 'none'; const filtered = getFilteredAndSortedData();
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  const colCount = (isAdmin ? 1 : 0) + 13 + (isKam ? 1 : 0) + 1 + (isAdmin ? 1 : 0) + 1;
+  const colCount = (isAdmin ? 1 : 0) + 14 + (isKam ? 1 : 0) + 1 + (isAdmin ? 1 : 0) + 1;
 
-  if (filtered.length === 0) { 
+  if (filtered.length === 0) {
     tbody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;padding:30px;color:var(--text-muted);">По фильтру ничего нет</td></tr>`;
     document.getElementById('mobileCardContainer').innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);">По фильтру ничего нет</div>';
   } else {
+    // Цвета для статусов клиента
+    const statusColors = { 'Активный': '#10b981', 'Спящий': '#f59e0b', 'Потерян': '#ef4444', 'Новый': '#6366f1' };
+
     // --- ДЕСКТОПНАЯ ТАБЛИЦА ---
     tbody.innerHTML = filtered.map(r => {
       let isOverdue = false; if (r.deadline && r.deadline !== '—') { const d = new Date(r.deadline); if (d <= today) isOverdue = true; }
@@ -2511,14 +2631,24 @@ function renderCrmTable() {
         historyHTML = `<div class="history-block">${updatedBy ? `<b>${escapeHtml(displayName)}</b>` : ''}${updatedBy && dt ? '<br>' : ''}${dt ? `<span>${dt}</span>` : ''}</div>`;
       } else if (r.author) { historyHTML = `<div class="history-block"><span>создал(а)</span><br><b>${escapeHtml(getUserDisplayName(r.author))}</b></div>`; }
       const isAuthor = String(r.author || '').toLowerCase() === myEmail; const canEdit = isAdmin || isAuthor;
-      
+      const clientStatus = r.clientStatus || 'Новый';
+      const phoneDigits = (r.phone || '').replace(/\D/g, '');
+
       return `<tr class="crm-table-row ${isOverdue ? 'overdue' : ''} ${isSelected ? 'selected' : ''}" ${canEdit ? `ondblclick="editRowById('${sid}')"` : ''}>
         ${isAdmin ? `<td style="text-align:left;"><input type="checkbox" class="crm-checkbox crm-row-checkbox" data-id="${sid}" ${isSelected ? 'checked' : ''} onchange="toggleRowSelect('${sid}', this.checked)"></td>` : ''}
         <td style="text-align:left;">${escapeHtml(r.region || '—')}</td>
         <td style="text-align:left;">${escapeHtml(r.city || '—')}</td>
         <td style="text-align:left;">${escapeHtml(r.office || '—')}</td>
-        <td style="text-align:left;">${escapeHtml(r.client)}<div style="font-size:11px;color:var(--text-muted);font-weight:400;">ИНН: ${escapeHtml(r.inn || '—')}</div><button class="btn-hist" onclick="event.stopPropagation(); showClientHistory('${sid}')">📜 История</button></td>
+        <td style="text-align:left;">${escapeHtml(r.client)}<div style="font-size:11px;color:var(--text-muted);font-weight:400;">ИНН: ${escapeHtml(r.inn || '—')}</div>
+          ${r.phone ? `<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">📱 ${escapeHtml(r.phone)}</div>` : ''}
+          <div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;">
+            <button class="btn-hist" onclick="event.stopPropagation(); showClientHistory('${sid}')">📜</button>
+            ${phoneDigits ? `<a class="btn-hist max" href="https://max.ru/${escapeHtml(phoneDigits)}" target="_blank" onclick="event.stopPropagation();" title="Написать в MAX">💬 MAX</a>` : ''}
+            ${phoneDigits ? `<a class="btn-hist" href="tel:+${escapeHtml(phoneDigits)}" onclick="event.stopPropagation();" title="Позвонить">📞</a>` : ''}
+          </div>
+        </td>
         <td><span style="font-weight:700;color:${abcColor};">${r.abc || '—'}</span></td>
+        <td><span style="background:${statusColors[clientStatus]}22;color:${statusColors[clientStatus]};padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;">${clientStatus}</span></td>
         <td style="text-align:left;font-weight:400;white-space:normal;min-width:150px;">${escapeHtml(r.actions)}</td>
         <td class="num">${formattedAmount}</td>
         <td><span style="background:${r.distributor === 'ЭТМ' ? '#e0f2fe' : '#fee2e2'};color:${r.distributor === 'ЭТМ' ? '#0369a1' : '#b91c1c'};padding:4px 8px;border-radius:4px;font-size:12px;font-weight:600;">${r.distributor}</span></td>
@@ -2546,13 +2676,15 @@ function renderCrmTable() {
       const sid = String(r.id);
       const isAuthor = String(r.author || '').toLowerCase() === myEmail;
       const canEdit = isAdmin || isAuthor;
-      
+      const phoneDigits = (r.phone || '').replace(/\D/g, '');
+      const clientStatus = r.clientStatus || 'Новый';
+
       return `
         <div class="mobile-card" ${canEdit ? `onclick="editRowById('${sid}')"` : ''}>
           <div class="mobile-card-header">
             <div>
               <div class="mobile-card-title">${escapeHtml(r.client)}</div>
-              <div class="mobile-card-inn">ИНН: ${escapeHtml(r.inn || '—')}</div>
+              <div class="mobile-card-inn">ИНН: ${escapeHtml(r.inn || '—')} · ${clientStatus}</div>
             </div>
             <div class="mobile-card-status ${isOverdue ? 'overdue' : 'normal'}">
               ${isOverdue ? '⚠️ Просрочено' : '✅ В норме'}
@@ -2563,9 +2695,10 @@ function renderCrmTable() {
               <div class="amount-label">Потенциал</div>
               <div class="amount-value">${formattedAmount}</div>
             </div>
-            <button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); ${canEdit ? `editRowById('${sid}')` : `showClientHistory('${sid}')`}">
-              Подробнее
-            </button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${phoneDigits ? `<a class="btn btn-outline btn-sm" href="https://max.ru/${escapeHtml(phoneDigits)}" target="_blank" onclick="event.stopPropagation();" style="color:#7c3aed;border-color:#7c3aed;">💬 MAX</a>` : ''}
+              <button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); ${canEdit ? `editRowById('${sid}')` : `showClientHistory('${sid}')`}">Подробнее</button>
+            </div>
           </div>
         </div>
       `;
@@ -2592,26 +2725,19 @@ function renderCrmTable() {
 async function loadDashboard() {
   const status = document.getElementById('dashboardStatus'); const period = document.getElementById('dashPeriod').value;
   status.className = 'status-badge loading'; status.textContent = '⏳ Загрузка...';
-  if (!isOnline()) { status.className = 'status-badge offline'; status.textContent = '📴 Офлайн'; 
+  if (!isOnline()) {
+    status.className = 'status-badge offline'; status.textContent = '📴 Офлайн';
     if (crmCache.length > 0) { status.textContent = '📴 Офлайн · ' + crmCache.length; renderDashboard(crmCache); }
-    return; 
+    return;
   }
   try {
     const data = await apiGet({ token: state.token });
     if (!Array.isArray(data)) throw new Error('Не удалось загрузить данные');
     const today = new Date(); today.setHours(0,0,0,0);
     let filtered = data;
-    if (period === 'month') {
-      const start = new Date(today.getFullYear(), today.getMonth(), 1);
-      filtered = data.filter(r => r.updatedAt && new Date(r.updatedAt) >= start);
-    } else if (period === 'quarter') {
-      const q = Math.floor(today.getMonth() / 3);
-      const start = new Date(today.getFullYear(), q * 3, 1);
-      filtered = data.filter(r => r.updatedAt && new Date(r.updatedAt) >= start);
-    } else if (period === 'year') {
-      const start = new Date(today.getFullYear(), 0, 1);
-      filtered = data.filter(r => r.updatedAt && new Date(r.updatedAt) >= start);
-    }
+    if (period === 'month') { const start = new Date(today.getFullYear(), today.getMonth(), 1); filtered = data.filter(r => r.updatedAt && new Date(r.updatedAt) >= start); }
+    else if (period === 'quarter') { const q = Math.floor(today.getMonth() / 3); const start = new Date(today.getFullYear(), q * 3, 1); filtered = data.filter(r => r.updatedAt && new Date(r.updatedAt) >= start); }
+    else if (period === 'year') { const start = new Date(today.getFullYear(), 0, 1); filtered = data.filter(r => r.updatedAt && new Date(r.updatedAt) >= start); }
     status.className = 'status-badge online'; status.textContent = '✅ Записей: ' + filtered.length;
     renderDashboard(filtered);
   } catch (e) { status.className = 'status-badge offline'; status.textContent = '❌ ' + e.message; }
@@ -2689,40 +2815,23 @@ function renderBarChartSimple(containerId, items) {
 
 /* ================= ЗАДАЧИ ================= */
 async function loadTasks() {
-  const status = document.getElementById('tasksStatus'); 
-  status.className = 'status-badge loading'; 
-  status.textContent = '⏳ Загрузка...';
-  
-  if (!isOnline()) { 
-    status.className = 'status-badge offline'; 
-    status.textContent = '📴 Офлайн · показаны локальные задачи (' + tasksCache.length + ')'; 
-    renderTasksTable(); 
-    return; 
-  }
-  
+  const status = document.getElementById('tasksStatus');
+  status.className = 'status-badge loading'; status.textContent = '⏳ Загрузка...';
+  if (!isOnline()) { status.className = 'status-badge offline'; status.textContent = '📴 Офлайн · показаны локальные задачи (' + tasksCache.length + ')'; renderTasksTable(); return; }
   try {
     const r = await apiPost({ action: 'task.list', token: state.token });
     if (!r.ok) throw new Error(r.error || 'Ошибка');
     tasksCache = r.tasks || [];
-    try { localStorage.setItem('sds_tasks_cache', JSON.stringify(tasksCache)); } catch (e) { console.warn('Не удалось сохранить задачи:', e); }
-    
+    try { localStorage.setItem('sds_tasks_cache', JSON.stringify(tasksCache)); } catch (e) {}
     const authors = new Set(), assignees = new Set();
-    tasksCache.forEach(t => {
-      if (t.author) authors.add(t.author);
-      String(t.assignee || '').split(',').forEach(e => { if (e.trim()) assignees.add(e.trim()); });
-    });
-    const authorSel = document.getElementById('taskFilterAuthor');
-    const assigneeSel = document.getElementById('taskFilterAssignee');
+    tasksCache.forEach(t => { if (t.author) authors.add(t.author); String(t.assignee || '').split(',').forEach(e => { if (e.trim()) assignees.add(e.trim()); }); });
+    const authorSel = document.getElementById('taskFilterAuthor'); const assigneeSel = document.getElementById('taskFilterAssignee');
     const curAuthor = authorSel.value, curAssignee = assigneeSel.value;
     authorSel.innerHTML = '<option value="">Все авторы</option>' + [...authors].sort().map(e => '<option value="' + escapeHtml(e) + '" ' + (e === curAuthor ? 'selected' : '') + '>' + escapeHtml(getUserDisplayName(e)) + '</option>').join('');
     assigneeSel.innerHTML = '<option value="">Все исполнители</option>' + [...assignees].sort().map(e => '<option value="' + escapeHtml(e) + '" ' + (e === curAssignee ? 'selected' : '') + '>' + escapeHtml(getUserDisplayName(e)) + '</option>').join('');
     status.className = 'status-badge online'; status.textContent = '✅ Задач: ' + tasksCache.length;
     renderTasksTable();
-  } catch (e) { 
-    status.className = 'status-badge offline'; 
-    status.textContent = '❌ ' + e.message; 
-    renderTasksTable(); 
-  }
+  } catch (e) { status.className = 'status-badge offline'; status.textContent = '❌ ' + e.message; renderTasksTable(); }
 }
 
 async function loadAssignees(forceReload = false) {
@@ -2739,17 +2848,15 @@ function renderTasksTable() {
   const tbody = document.getElementById('tasksTableBody'); const empty = document.getElementById('tasksEmpty');
   if (tasksCache.length === 0) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
   empty.style.display = 'none';
-  const statusF = document.getElementById('taskFilterStatus').value;
-  const deadlineF = document.getElementById('taskFilterDeadline').value;
-  const authorF = document.getElementById('taskFilterAuthor').value;
-  const assigneeF = document.getElementById('taskFilterAssignee').value;
+  const statusF = document.getElementById('taskFilterStatus').value; const deadlineF = document.getElementById('taskFilterDeadline').value;
+  const authorF = document.getElementById('taskFilterAuthor').value; const assigneeF = document.getElementById('taskFilterAssignee').value;
   const q = (document.getElementById('taskSearch').value || '').toLowerCase().trim();
-  
-  const today = new Date(); today.setHours(0,0,0,0); 
-  const dayOfWeek = today.getDay() || 7; 
+
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dayOfWeek = today.getDay() || 7;
   const startOfWeek = new Date(today); startOfWeek.setDate(today.getDate() - dayOfWeek + 1); startOfWeek.setHours(0,0,0,0);
   const endOfWeek = new Date(startOfWeek); endOfWeek.setDate(startOfWeek.getDate() + 6); endOfWeek.setHours(23,59,59,999);
-  
+
   const isAdmin = state.role === 'admin';
   let list = tasksCache.filter(t => {
     if (statusF && normalizeStatus(t.status) !== normalizeStatus(statusF)) return false;
@@ -2809,25 +2916,15 @@ function renderTasksTable() {
   }).join('');
 }
 
-async function confirmTask(taskId) {
-  try {
-    const r = await apiPost({ action: 'task.update', token: state.token, taskId, changes: { status: 'открыта' } });
-    if (!r.ok) throw new Error(r.error || 'Ошибка'); await loadTasks();
-  } catch (e) { alert('Ошибка: ' + e.message); }
-}
-async function completeTask(taskId) {
-  try {
-    const r = await apiPost({ action: 'task.update', token: state.token, taskId, changes: { status: 'выполнена' } });
-    if (!r.ok) throw new Error(r.error || 'Ошибка'); await loadTasks();
-    if (r.notifiedUsers) { const fresh = tasksCache.find(x => String(x.id) === String(taskId)); showTaskSuccessModal(fresh ? fresh.result : '', r.notifiedUsers); }
-  } catch (e) { alert('Ошибка: ' + e.message); }
-}
+async function confirmTask(taskId) { try { const r = await apiPost({ action: 'task.update', token: state.token, taskId, changes: { status: 'открыта' } }); if (!r.ok) throw new Error(r.error || 'Ошибка'); await loadTasks(); } catch (e) { alert('Ошибка: ' + e.message); } }
+async function completeTask(taskId) { try { const r = await apiPost({ action: 'task.update', token: state.token, taskId, changes: { status: 'выполнена' } }); if (!r.ok) throw new Error(r.error || 'Ошибка'); await loadTasks(); if (r.notifiedUsers) { const fresh = tasksCache.find(x => String(x.id) === String(taskId)); showTaskSuccessModal(fresh ? fresh.result : '', r.notifiedUsers); } } catch (e) { alert('Ошибка: ' + e.message); } }
 
 async function openTaskModal(recordId, clientName, editTaskId) {
   await loadAssignees(true);
   if (recordId && !clientName) { const rec = crmCache.find(r => String(r.id) === String(recordId)); if (rec) clientName = rec.client; }
   document.getElementById('taskMsg').className = 'auth-message'; document.getElementById('taskMsg').textContent = '';
   document.getElementById('taskDeleteBtn').style.display = 'none'; document.getElementById('taskDistributorGroup').style.display = 'none';
+  document.getElementById('duplicateTaskBtn').classList.add('hidden');
   const assigneesInput = document.getElementById('assigneesInput'); if (assigneesInput) assigneesInput.disabled = false;
   if (pickerWidgets.assignees) pickerWidgets.assignees.setSelected([]); if (pickerWidgets.observers) pickerWidgets.observers.setSelected([]);
   if (editTaskId) {
@@ -2838,6 +2935,7 @@ async function openTaskModal(recordId, clientName, editTaskId) {
     if (pickerWidgets.assignees) pickerWidgets.assignees.setSelected((t.assignee || '').split(',').map(s => s.trim()).filter(Boolean));
     if (pickerWidgets.observers) pickerWidgets.observers.setSelected((t.observers || '').split(',').map(s => s.trim()).filter(Boolean));
     if (state.role !== 'admin') { if (assigneesInput) assigneesInput.disabled = true; } else { document.getElementById('taskDeleteBtn').style.display = ''; }
+    document.getElementById('duplicateTaskBtn').classList.remove('hidden');
   } else {
     taskModalMode = 'create'; currentTaskId = null;
     document.getElementById('taskModalTitle').textContent = recordId ? 'Новая задача по записи «' + (clientName || '') + '»' : 'Новая задача';
@@ -2848,10 +2946,7 @@ async function openTaskModal(recordId, clientName, editTaskId) {
   }
   document.getElementById('taskModal').classList.remove('hidden');
 }
-function closeTaskModal() {
-  document.getElementById('taskModal').classList.add('hidden'); currentTaskId = null; taskModalMode = 'create';
-  if (pickerWidgets.assignees) pickerWidgets.assignees.setSelected([]); if (pickerWidgets.observers) pickerWidgets.observers.setSelected([]);
-}
+function closeTaskModal() { document.getElementById('taskModal').classList.add('hidden'); currentTaskId = null; taskModalMode = 'create'; if (pickerWidgets.assignees) pickerWidgets.assignees.setSelected([]); if (pickerWidgets.observers) pickerWidgets.observers.setSelected([]); }
 async function submitTask() {
   const assigneeList = pickerWidgets.assignees ? pickerWidgets.assignees.getSelected() : [];
   const assignee = assigneeList.join(','); const text = document.getElementById('taskText').value.trim();
@@ -2877,15 +2972,9 @@ async function submitTask() {
   } catch (e) { showTaskMsg('error', e.message); } finally { btn.disabled = false; }
 }
 function showTaskMsg(type, text) { const m = document.getElementById('taskMsg'); m.className = 'auth-message ' + type; m.textContent = text; }
-async function deleteCurrentTask() {
-  if (!currentTaskId) return; if (!confirm('Удалить задачу?')) return;
-  try {
-    const r = await apiPost({ action: 'task.delete', token: state.token, taskId: currentTaskId });
-    if (!r.ok) throw new Error(r.error || 'Ошибка'); closeTaskModal(); await loadTasks();
-  } catch (e) { alert('Ошибка: ' + e.message); }
-}
+async function deleteCurrentTask() { if (!currentTaskId) return; if (!confirm('Удалить задачу?')) return; try { const r = await apiPost({ action: 'task.delete', token: state.token, taskId: currentTaskId }); if (!r.ok) throw new Error(r.error || 'Ошибка'); closeTaskModal(); await loadTasks(); } catch (e) { alert('Ошибка: ' + e.message); } }
 
-/* ================= МАССОВОЕ НАЗНАЧЕНИЕ ЗАДАЧ ================= */
+/* ================= МАССОВЫЕ ЗАДАЧИ ================= */
 async function openMassTaskModal() {
   if (selectedIds.size === 0) return;
   await loadAssignees(true);
@@ -2918,23 +3007,16 @@ async function submitMassTask() {
   finally { btn.disabled = false; btn.textContent = 'Создать задачи'; }
 }
 
-/* ================= МОДАЛКА РЕЗУЛЬТАТА ================= */
-function openResultModal(taskId) {
-  const t = tasksCache.find(x => String(x.id) === String(taskId)); if (!t) return;
-  currentResultTaskId = t.id; document.getElementById('resultTaskText').textContent = t.text;
-  document.getElementById('resultInput').value = t.result || ''; document.getElementById('resultMsg').className = 'auth-message'; document.getElementById('resultMsg').textContent = '';
-  document.getElementById('resultModal').classList.remove('hidden');
-}
+/* ================= РЕЗУЛЬТАТ ================= */
+function openResultModal(taskId) { const t = tasksCache.find(x => String(x.id) === String(taskId)); if (!t) return; currentResultTaskId = t.id; document.getElementById('resultTaskText').textContent = t.text; document.getElementById('resultInput').value = t.result || ''; document.getElementById('resultMsg').className = 'auth-message'; document.getElementById('resultMsg').textContent = ''; document.getElementById('resultModal').classList.remove('hidden'); }
 function closeResultModal() { document.getElementById('resultModal').classList.add('hidden'); currentResultTaskId = null; }
 async function saveResult() {
   if (!currentResultTaskId) return;
   const resultText = document.getElementById('resultInput').value.trim();
   if (!resultText) { const m = document.getElementById('resultMsg'); m.className = 'auth-message error'; m.textContent = 'Введите текст результата'; return; }
   const btn = document.querySelector('#resultModal .btn-primary'); btn.disabled = true; btn.textContent = '⏳ Сохранение...';
-  try {
-    const r = await apiPost({ action: 'task.update', token: state.token, taskId: currentResultTaskId, changes: { result: resultText } });
-    if (!r.ok) throw new Error(r.error || 'Ошибка'); closeResultModal(); await loadTasks();
-  } catch (e) { const m = document.getElementById('resultMsg'); m.className = 'auth-message error'; m.textContent = e.message; }
+  try { const r = await apiPost({ action: 'task.update', token: state.token, taskId: currentResultTaskId, changes: { result: resultText } }); if (!r.ok) throw new Error(r.error || 'Ошибка'); closeResultModal(); await loadTasks(); }
+  catch (e) { const m = document.getElementById('resultMsg'); m.className = 'auth-message error'; m.textContent = e.message; }
   finally { btn.disabled = false; btn.textContent = '💾 Сохранить результат'; }
 }
 
@@ -2955,10 +3037,8 @@ async function submitReassignTask() {
   if (selected.length > 1) { const m = document.getElementById('reassignTaskMsg'); m.className = 'auth-message error'; m.textContent = 'Можно выбрать только одного автора'; return; }
   const newAuthor = selected[0]; if (!confirm('Переназначить задачу на ' + getUserDisplayName(newAuthor) + '?')) return;
   const btn = document.querySelector('#reassignTaskModal .btn-primary'); btn.disabled = true; btn.textContent = '⏳ Сохранение...';
-  try {
-    const r = await apiPost({ action: 'reassignTaskAuthor', token: state.token, taskId: currentReassignTaskId, newAuthor });
-    if (!r.ok) throw new Error(r.error || 'Ошибка'); closeReassignTaskModal(); await loadTasks(); alert('✅ Задача переназначена на ' + getUserDisplayName(r.author));
-  } catch (e) { const m = document.getElementById('reassignTaskMsg'); m.className = 'auth-message error'; m.textContent = e.message; }
+  try { const r = await apiPost({ action: 'reassignTaskAuthor', token: state.token, taskId: currentReassignTaskId, newAuthor }); if (!r.ok) throw new Error(r.error || 'Ошибка'); closeReassignTaskModal(); await loadTasks(); alert('✅ Задача переназначена на ' + getUserDisplayName(r.author)); }
+  catch (e) { const m = document.getElementById('reassignTaskMsg'); m.className = 'auth-message error'; m.textContent = e.message; }
   finally { btn.disabled = false; btn.textContent = '💾 Переназначить'; }
 }
 
@@ -2966,11 +3046,8 @@ async function submitReassignTask() {
 async function loadAdminUsers() {
   const status = document.getElementById('adminStatus'); status.className = 'status-badge loading'; status.textContent = '⏳ Загрузка...';
   if (!isOnline()) { status.className = 'status-badge offline'; status.textContent = '📴 Офлайн — админка недоступна'; return; }
-  try {
-    const r = await apiPost({ action: 'admin.listUsers', token: state.token });
-    if (!r.ok) throw new Error(r.error || 'Ошибка'); status.className = 'status-badge online'; status.textContent = '✅ Пользователей: ' + r.users.length;
-    renderAdminTable(r.users);
-  } catch (e) { status.className = 'status-badge offline'; status.textContent = '❌ ' + e.message; }
+  try { const r = await apiPost({ action: 'admin.listUsers', token: state.token }); if (!r.ok) throw new Error(r.error || 'Ошибка'); status.className = 'status-badge online'; status.textContent = '✅ Пользователей: ' + r.users.length; renderAdminTable(r.users); }
+  catch (e) { status.className = 'status-badge offline'; status.textContent = '❌ ' + e.message; }
 }
 function renderAdminTable(users) {
   const tbody = document.getElementById('adminTableBody'); const empty = document.getElementById('adminEmpty');
@@ -2985,110 +3062,39 @@ function renderAdminTable(users) {
     else statusHtml = '<span style="padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;background:var(--error-bg);color:var(--error);">Заблокирован</span>';
     let actionButtons = '';
     if (u.status === 'pending') { actionButtons = '<button class="btn btn-success" onclick="adminSetStatus(\'' + escapeHtml(u.email) + '\', \'active\')">✅ Подтвердить</button><button class="btn btn-danger" onclick="adminDeleteUser(\'' + escapeHtml(u.email) + '\')">Удалить</button>'; }
-    else {
-      actionButtons = '<button class="btn btn-outline" onclick="openResetPassword(\'' + escapeHtml(u.email) + '\')">Сменить пароль</button>' +
-        '<button class="btn ' + (u.status === 'active' ? 'btn-danger' : 'btn-success') + '" onclick="adminSetStatus(\'' + escapeHtml(u.email) + '\', \'' + (u.status === 'active' ? 'blocked' : 'active') + '\')" ' + (isMe ? 'disabled' : '') + '>' + (u.status === 'active' ? 'Заблокировать' : 'Разблокировать') + '</button>' +
-        '<button class="btn btn-danger" onclick="adminDeleteUser(\'' + escapeHtml(u.email) + '\')" ' + (isMe ? 'disabled' : '') + '>Удалить</button>';
-    }
-    return '<tr>' +
-      '<td>' + fullName + '</td>' +
-      '<td>' + escapeHtml(u.email) + (isMe ? ' <span style="color:var(--primary);font-size:11px;">(вы)</span>' : '') + '</td>' +
-      '<td><select onchange="adminSetRole(\'' + escapeHtml(u.email) + '\', this.value)" ' + (isMe ? 'disabled' : '') + '>' +
-        '<option value="rp" ' + (u.role === 'rp' ? 'selected' : '') + '>РП</option>' +
-        '<option value="kam_etm" ' + (u.role === 'kam_etm' ? 'selected' : '') + '>KAM ЭТМ</option>' +
-        '<option value="kam_rs" ' + (u.role === 'kam_rs' ? 'selected' : '') + '>KAM РС</option>' +
-        '<option value="admin" ' + (u.role === 'admin' ? 'selected' : '') + '>Администратор</option>' +
-      '</select></td>' +
-      '<td>' + statusHtml + '</td>' +
-      '<td>' + reg + '</td>' +
-      '<td><div class="row-actions">' + actionButtons + '</div></td>' +
-    '</tr>';
+    else { actionButtons = '<button class="btn btn-outline" onclick="openResetPassword(\'' + escapeHtml(u.email) + '\')">Сменить пароль</button>' + '<button class="btn ' + (u.status === 'active' ? 'btn-danger' : 'btn-success') + '" onclick="adminSetStatus(\'' + escapeHtml(u.email) + '\', \'' + (u.status === 'active' ? 'blocked' : 'active') + '\')" ' + (isMe ? 'disabled' : '') + '>' + (u.status === 'active' ? 'Заблокировать' : 'Разблокировать') + '</button>' + '<button class="btn btn-danger" onclick="adminDeleteUser(\'' + escapeHtml(u.email) + '\')" ' + (isMe ? 'disabled' : '') + '>Удалить</button>'; }
+    return '<tr><td>' + fullName + '</td><td>' + escapeHtml(u.email) + (isMe ? ' <span style="color:var(--primary);font-size:11px;">(вы)</span>' : '') + '</td><td><select onchange="adminSetRole(\'' + escapeHtml(u.email) + '\', this.value)" ' + (isMe ? 'disabled' : '') + '><option value="rp" ' + (u.role === 'rp' ? 'selected' : '') + '>РП</option><option value="kam_etm" ' + (u.role === 'kam_etm' ? 'selected' : '') + '>KAM ЭТМ</option><option value="kam_rs" ' + (u.role === 'kam_rs' ? 'selected' : '') + '>KAM РС</option><option value="admin" ' + (u.role === 'admin' ? 'selected' : '') + '>Администратор</option></select></td><td>' + statusHtml + '</td><td>' + reg + '</td><td><div class="row-actions">' + actionButtons + '</div></td></tr>';
   }).join('');
 }
 async function adminSetRole(email, role) { try { const r = await apiPost({ action: 'admin.setRole', token: state.token, email, role }); if (!r.ok) throw new Error(r.error || 'Ошибка'); await loadAdminUsers(); } catch (e) { alert('Ошибка: ' + e.message); } }
 async function adminSetStatus(email, status) { try { const r = await apiPost({ action: 'admin.setStatus', token: state.token, email, status }); if (!r.ok) throw new Error(r.error || 'Ошибка'); await loadAdminUsers(); } catch (e) { alert('Ошибка: ' + e.message); } }
-async function adminDeleteUser(email) {
-  if (!confirm('Удалить пользователя ' + email + '?')) return;
-  try { const r = await apiPost({ action: 'admin.deleteUser', token: state.token, email }); if (!r.ok) throw new Error(r.error || 'Ошибка'); await loadAdminUsers(); } catch (e) { alert('Ошибка: ' + e.message); }
-}
+async function adminDeleteUser(email) { if (!confirm('Удалить пользователя ' + email + '?')) return; try { const r = await apiPost({ action: 'admin.deleteUser', token: state.token, email }); if (!r.ok) throw new Error(r.error || 'Ошибка'); await loadAdminUsers(); } catch (e) { alert('Ошибка: ' + e.message); } }
 function openResetPassword(email) { resetPasswordTarget = email; document.getElementById('resetPasswordEmail').textContent = email; document.getElementById('resetPasswordInput').value = ''; document.getElementById('resetPasswordModal').classList.remove('hidden'); }
 function closeResetPassword() { document.getElementById('resetPasswordModal').classList.add('hidden'); resetPasswordTarget = null; }
-async function confirmResetPassword() {
-  const pwd = document.getElementById('resetPasswordInput').value;
-  if (!pwd || pwd.length < 4) { alert('Пароль не короче 4 символов'); return; }
-  try {
-    const r = await apiPost({ action: 'admin.resetPassword', token: state.token, email: resetPasswordTarget, newPassword: pwd });
-    if (!r.ok) throw new Error(r.error || 'Ошибка'); closeResetPassword(); alert('Пароль изменён');
-  } catch (e) { alert('Ошибка: ' + e.message); }
-}
+async function confirmResetPassword() { const pwd = document.getElementById('resetPasswordInput').value; if (!pwd || pwd.length < 4) { alert('Пароль не короче 4 символов'); return; } try { const r = await apiPost({ action: 'admin.resetPassword', token: state.token, email: resetPasswordTarget, newPassword: pwd }); if (!r.ok) throw new Error(r.error || 'Ошибка'); closeResetPassword(); alert('Пароль изменён'); } catch (e) { alert('Ошибка: ' + e.message); } }
 
-/* ================= КОНТАКТЫ СОТРУДНИКОВ ================= */
+/* ================= КОНТАКТЫ ================= */
 async function loadContacts(forceReload = false) {
-  const status = document.getElementById('contactsStatus');
-  status.className = 'status-badge loading';
-  status.textContent = '⏳ Загрузка...';
-  
-  if (!isOnline()) {
-    status.className = 'status-badge offline';
-    status.textContent = '📴 Офлайн';
-    if (taskAssigneeOptions.length > 0) renderContactsTable();
-    return;
-  }
-  
-  try {
-    await loadAssignees(forceReload);
-    status.className = 'status-badge online';
-    status.textContent = '✅ Сотрудников: ' + taskAssigneeOptions.length;
-    renderContactsTable();
-  } catch (e) {
-    status.className = 'status-badge offline';
-    status.textContent = '❌ Ошибка';
-  }
+  const status = document.getElementById('contactsStatus'); status.className = 'status-badge loading'; status.textContent = '⏳ Загрузка...';
+  if (!isOnline()) { status.className = 'status-badge offline'; status.textContent = '📴 Офлайн'; if (taskAssigneeOptions.length > 0) renderContactsTable(); return; }
+  try { await loadAssignees(forceReload); status.className = 'status-badge online'; status.textContent = '✅ Сотрудников: ' + taskAssigneeOptions.length; renderContactsTable(); } catch (e) { status.className = 'status-badge offline'; status.textContent = '❌ Ошибка'; }
 }
-
 function renderContactsTable() {
-  const tbody = document.getElementById('contactsTableBody');
-  const empty = document.getElementById('contactsEmpty');
+  const tbody = document.getElementById('contactsTableBody'); const empty = document.getElementById('contactsEmpty');
   const q = (document.getElementById('contactsSearch').value || '').toLowerCase().trim();
-  
-  const filtered = taskAssigneeOptions.filter(u => {
-    if (!q) return true;
-    const fullName = `${u.lastName || ''} ${u.firstName || ''}`.toLowerCase();
-    const email = (u.email || '').toLowerCase();
-    return fullName.includes(q) || email.includes(q);
-  });
-  
-  filtered.sort((a, b) => {
-    const nameA = `${a.lastName || ''} ${a.firstName || ''}`.trim();
-    const nameB = `${b.lastName || ''} ${b.firstName || ''}`.trim();
-    return nameA.localeCompare(nameB, 'ru');
-  });
-
-  if (filtered.length === 0) {
-    tbody.innerHTML = '';
-    empty.style.display = 'block';
-    return;
-  }
-  
+  const filtered = taskAssigneeOptions.filter(u => { if (!q) return true; const fullName = `${u.lastName || ''} ${u.firstName || ''}`.toLowerCase(); const email = (u.email || '').toLowerCase(); return fullName.includes(q) || email.includes(q); });
+  filtered.sort((a, b) => { const nameA = `${a.lastName || ''} ${a.firstName || ''}`.trim(); const nameB = `${b.lastName || ''} ${b.firstName || ''}`.trim(); return nameA.localeCompare(nameB, 'ru'); });
+  if (filtered.length === 0) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
   empty.style.display = 'none';
-  
   tbody.innerHTML = filtered.map(u => {
     const fullName = `${u.lastName || ''} ${u.firstName || ''}`.trim() || '—';
     const role = roleLabel(u.role);
-    
     let roleBadge = '';
     if (u.role === 'admin') roleBadge = `<span style="background:#e0e7ff;color:#4338ca;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;">${role}</span>`;
     else if (u.role === 'kam_etm') roleBadge = `<span style="background:#e0f2fe;color:#0369a1;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;">${role}</span>`;
     else if (u.role === 'kam_rs') roleBadge = `<span style="background:#fee2e2;color:#b91c1c;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;">${role}</span>`;
     else roleBadge = `<span style="background:#f1f5f9;color:#475569;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;">${role}</span>`;
-
-    return `
-      <tr>
-        <td style="text-align:left;font-weight:600;">${escapeHtml(fullName)}</td>
-        <td style="text-align:left;"><a href="mailto:${escapeHtml(u.email)}" style="color:var(--primary);text-decoration:none;">${escapeHtml(u.email)}</a></td>
-        <td style="text-align:left;">${roleBadge}</td>
-      </tr>
-    `;
+    return `<tr><td style="text-align:left;font-weight:600;">${escapeHtml(fullName)}</td><td style="text-align:left;"><a href="mailto:${escapeHtml(u.email)}" style="color:var(--primary);text-decoration:none;">${escapeHtml(u.email)}</a></td><td style="text-align:left;">${roleBadge}</td></tr>`;
   }).join('');
 }
 
@@ -3100,11 +3106,11 @@ function exportCRMJson() {
   a.href = url; a.download = 'crm_backup_' + new Date().toISOString().slice(0,10) + '.json'; a.click(); URL.revokeObjectURL(url);
 }
 function buildExcelHtml(data) {
-  const headers = ['Регион', 'Город', 'Офис продаж', 'Контрагент', 'ИНН', 'ABC', 'Действия', 'Потенциал, руб/год', 'Дистрибьютор', 'План', 'Комментарий', 'Дедлайн', 'Наблюдатели', 'Кол-во файлов', 'Ссылки'];
+  const headers = ['Регион', 'Город', 'Офис продаж', 'Контрагент', 'ИНН', 'Телефон', 'Статус клиента', 'ABC', 'Действия', 'Потенциал, руб/год', 'Дистрибьютор', 'План', 'Комментарий', 'Дедлайн', 'Наблюдатели', 'Кол-во файлов', 'Ссылки'];
   let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>th{background:#0070C0;color:white;padding:8px;}td{padding:6px;border:1px solid #ddd;}</style></head><body><table border="1"><tr>' + headers.map(h => '<th>' + h + '</th>').join('') + '</tr>';
   data.forEach(r => {
     const links = (r.photos || []).map(p => p.full).join(', ');
-    html += '<tr><td>' + escapeHtml(r.region || '') + '</td><td>' + escapeHtml(r.city || '') + '</td><td>' + escapeHtml(r.office || '') + '</td><td>' + escapeHtml(r.client) + '</td><td>' + escapeHtml(r.inn || '') + '</td><td>' + escapeHtml(r.abc || '') + '</td><td>' + escapeHtml(r.actions) + '</td><td>' + (r.amount || 0) + '</td><td>' + escapeHtml(r.distributor) + '</td><td>' + escapeHtml(r.plan) + '</td><td>' + escapeHtml(r.comment || '') + '</td><td>' + (r.deadline === '—' || !r.deadline ? '' : r.deadline) + '</td><td>' + escapeHtml(r.observers || '') + '</td><td>' + (r.photos || []).length + '</td><td>' + escapeHtml(links) + '</td></tr>';
+    html += '<tr><td>' + escapeHtml(r.region || '') + '</td><td>' + escapeHtml(r.city || '') + '</td><td>' + escapeHtml(r.office || '') + '</td><td>' + escapeHtml(r.client) + '</td><td>' + escapeHtml(r.inn || '') + '</td><td>' + escapeHtml(r.phone || '') + '</td><td>' + escapeHtml(r.clientStatus || 'Новый') + '</td><td>' + escapeHtml(r.abc || '') + '</td><td>' + escapeHtml(r.actions) + '</td><td>' + (r.amount || 0) + '</td><td>' + escapeHtml(r.distributor) + '</td><td>' + escapeHtml(r.plan) + '</td><td>' + escapeHtml(r.comment || '') + '</td><td>' + (r.deadline === '—' || !r.deadline ? '' : r.deadline) + '</td><td>' + escapeHtml(r.observers || '') + '</td><td>' + (r.photos || []).length + '</td><td>' + escapeHtml(links) + '</td></tr>';
   });
   html += '</table></body></html>'; return html;
 }
@@ -3127,6 +3133,7 @@ function clientKey(r) { return String(r.client || '').trim().toLowerCase(); }
 const HEADER_MAP = {
   'регион': 'region', 'region': 'region', 'город': 'city', 'city': 'city', 'офис': 'office', 'офис продаж': 'office', 'office': 'office',
   'контрагент': 'client', 'клиент': 'client', 'компания': 'client', 'наименование': 'client', 'инн': 'inn', 'inn': 'inn', 'abc': 'abc',
+  'телефон': 'phone', 'phone': 'phone', 'статус клиента': 'clientStatus', 'clientstatus': 'clientStatus', 'статус': 'clientStatus',
   'действия': 'actions', 'выполненные действия': 'actions', 'сумма': 'amount', 'потенциал': 'amount', 'потенциал, руб/год': 'amount', 'продажи': 'amount',
   'дистрибьютор': 'distributor', 'проработка': 'distributor', 'канал': 'distributor', 'план': 'plan', 'план мероприятий': 'plan', 'мероприятия': 'plan',
   'комментарий': 'comment', 'примечание': 'comment', 'дедлайн': 'deadline', 'срок': 'deadline', 'дата': 'deadline', 'наблюдатели': 'observers'
@@ -3145,6 +3152,8 @@ function rowsToRecords(rows) {
       id: String(Date.now()) + '_' + i, region: map.region !== undefined ? String(row[map.region] || '').trim() : '',
       city: map.city !== undefined ? String(row[map.city] || '').trim() : '', office: map.office !== undefined ? String(row[map.office] || '').trim() : '',
       client: String(rawClient).trim(), inn: map.inn !== undefined ? String(row[map.inn] || '').trim() : '',
+      phone: map.phone !== undefined ? String(row[map.phone] || '').trim() : '',
+      clientStatus: map.clientStatus !== undefined ? String(row[map.clientStatus] || 'Новый').trim() : 'Новый',
       actions: map.actions !== undefined ? (String(row[map.actions] || '').trim() || '—') : '—',
       amount: map.amount !== undefined ? (parseFloat(String(row[map.amount] || '0').replace(/\s/g,'').replace(',','.')) || 0) : 0,
       distributor, plan: map.plan !== undefined ? (String(row[map.plan] || '').trim() || '—') : '—',
@@ -3156,11 +3165,7 @@ function rowsToRecords(rows) {
 }
 function showImportPreview(records) {
   const existingKeys = new Set(crmCache.map(clientKey)); const seenInFile = new Set();
-  const items = records.map(rec => {
-    if (rec._empty) return { ...rec, status: 'empty' }; const key = clientKey(rec);
-    if (existingKeys.has(key)) return { ...rec, status: 'skip' };
-    if (seenInFile.has(key)) return { ...rec, status: 'skip' }; seenInFile.add(key); return { ...rec, status: 'add' };
-  });
+  const items = records.map(rec => { if (rec._empty) return { ...rec, status: 'empty' }; const key = clientKey(rec); if (existingKeys.has(key)) return { ...rec, status: 'skip' }; if (seenInFile.has(key)) return { ...rec, status: 'skip' }; seenInFile.add(key); return { ...rec, status: 'add' }; });
   pendingImport = items;
   const added = items.filter(x => x.status === 'add').length; const skipped = items.filter(x => x.status === 'skip').length; const emptyCount = items.filter(x => x.status === 'empty').length;
   document.getElementById('importPreviewSummary').innerHTML = '<span class="chip add">✅ Добавить: ' + added + '</span><span class="chip skip">🚫 Дубликаты: ' + skipped + '</span><span class="chip empty">⭕ Пустые: ' + emptyCount + '</span>';
@@ -3177,13 +3182,7 @@ function closeImportPreview() { document.getElementById('importPreviewModal').cl
 async function applyImportPreview() {
   if (!pendingImport) return; const toAdd = pendingImport.filter(x => x.status === 'add'); if (toAdd.length === 0) { closeImportPreview(); return; }
   const btn = document.getElementById('applyImportBtn'); btn.disabled = true; btn.textContent = '⏳ Импорт...'; let okCount = 0, failCount = 0;
-  try {
-    for (const rec of toAdd) {
-      const r = await apiPostQueuedable({ action: 'add', token: state.token, record: rec }, rec.client);
-      if (r.ok) okCount++; else failCount++;
-    }
-    closeImportPreview(); if (isOnline()) await loadCrmData(true); alert('✅ Импортировано: ' + okCount + (failCount ? ', ошибок: ' + failCount : ''));
-  } catch (e) { alert('Ошибка: ' + e.message); } finally { btn.disabled = false; }
+  try { for (const rec of toAdd) { const r = await apiPostQueuedable({ action: 'add', token: state.token, record: rec }, rec.client); if (r.ok) okCount++; else failCount++; } closeImportPreview(); if (isOnline()) await loadCrmData(true); alert('✅ Импортировано: ' + okCount + (failCount ? ', ошибок: ' + failCount : '')); } catch (e) { alert('Ошибка: ' + e.message); } finally { btn.disabled = false; }
 }
 async function handleImport(event) {
   const file = event.target.files[0]; if (!file) return; const ext = file.name.split('.').pop().toLowerCase();
@@ -3192,18 +3191,13 @@ async function handleImport(event) {
       const text = await file.text(); const imported = JSON.parse(text); if (!Array.isArray(imported)) throw new Error('JSON должен быть массивом');
       const records = imported.map((r, i) => {
         if (!r || !r.client || String(r.client).trim() === '') return { _empty: true };
-        return { id: String(Date.now()) + '_' + i, region: String(r.region || '').trim(), city: String(r.city || '').trim(), office: String(r.office || '').trim(), client: String(r.client || '').trim(), inn: String(r.inn || '').trim(), actions: String(r.actions || '—').trim() || '—', amount: Number(r.amount) || 0, distributor: String(r.distributor || 'ЭТМ').trim(), plan: String(r.plan || '—').trim() || '—', comment: String(r.comment || '').trim(), deadline: normalizeDate(r.deadline), observers: String(r.observers || '').trim(), photos: [] };
+        return { id: String(Date.now()) + '_' + i, region: String(r.region || '').trim(), city: String(r.city || '').trim(), office: String(r.office || '').trim(), client: String(r.client || '').trim(), inn: String(r.inn || '').trim(), phone: String(r.phone || '').trim(), clientStatus: String(r.clientStatus || 'Новый').trim(), actions: String(r.actions || '—').trim() || '—', amount: Number(r.amount) || 0, distributor: String(r.distributor || 'ЭТМ').trim(), plan: String(r.plan || '—').trim() || '—', comment: String(r.comment || '').trim(), deadline: normalizeDate(r.deadline), observers: String(r.observers || '').trim(), photos: [] };
       });
       showImportPreview(records);
     } else {
       const arrayBuffer = await file.arrayBuffer(); let rows;
-      try {
-        if (typeof XLSX === 'undefined') throw new Error('Библиотека Excel не загружена');
-        const wb = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array', cellDates: true }); const sheet = wb.Sheets[wb.SheetNames[0]]; rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: '' });
-      } catch (e) {
-        const text = new TextDecoder('utf-8').decode(arrayBuffer); const doc = new DOMParser().parseFromString(text, 'text/html'); const table = doc.querySelector('table'); if (!table) throw new Error('Не удалось распознать файл');
-        rows = []; table.querySelectorAll('tr').forEach(tr => { const cells = []; tr.querySelectorAll('td,th').forEach(td => cells.push(td.textContent.trim())); if (cells.length > 0) rows.push(cells); });
-      }
+      try { if (typeof XLSX === 'undefined') throw new Error('Библиотека Excel не загружена'); const wb = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array', cellDates: true }); const sheet = wb.Sheets[wb.SheetNames[0]]; rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: '' }); }
+      catch (e) { const text = new TextDecoder('utf-8').decode(arrayBuffer); const doc = new DOMParser().parseFromString(text, 'text/html'); const table = doc.querySelector('table'); if (!table) throw new Error('Не удалось распознать файл'); rows = []; table.querySelectorAll('tr').forEach(tr => { const cells = []; tr.querySelectorAll('td,th').forEach(td => cells.push(td.textContent.trim())); if (cells.length > 0) rows.push(cells); }); }
       showImportPreview(rowsToRecords(rows));
     }
   } catch (err) { alert('Ошибка импорта: ' + err.message); }
@@ -3212,31 +3206,20 @@ async function handleImport(event) {
 function sendCRMToEmail() {
   if (crmCache.length === 0) { alert('Журнал пуст'); return; }
   const html = buildExcelHtml(crmCache); const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
-  const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'CRM_журнал_' + new Date().toISOString().slice(0,10) + '.xls';
-  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-  setTimeout(() => {
-    const subject = encodeURIComponent('Журнал CRM SDS — ' + new Date().toLocaleDateString('ru-RU'));
-    const body = encodeURIComponent('Здравствуйте!\n\nНаправляю журнал CRM.\nЗаписей: ' + crmCache.length + '\n\nExcel-файл уже скачан — прикрепите его к письму.');
-    window.location.href = 'mailto:' + EMAIL_RECIPIENT + '?subject=' + subject + '&body=' + body;
-  }, 400);
+  const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'CRM_журнал_' + new Date().toISOString().slice(0,10) + '.xls'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+  setTimeout(() => { const subject = encodeURIComponent('Журнал CRM SDS — ' + new Date().toLocaleDateString('ru-RU')); const body = encodeURIComponent('Здравствуйте!\n\nНаправляю журнал CRM.\nЗаписей: ' + crmCache.length + '\n\nExcel-файл уже скачан — прикрепите его к письму.'); window.location.href = 'mailto:' + EMAIL_RECIPIENT + '?subject=' + subject + '&body=' + body; }, 400);
 }
 
 /* ================= ПЛАНЫ ================= */
 const plansData = {
-  etm: {
-    name: 'ЭТМ',
-    halves: {
-      1: { title: 'ЭТМ — план развития на 1-е полугодие', period: 'Январь–июнь 2027 · территория СЗФО', goal: '+10%', kpis: [ { label: '📊 План 2027, 6 мес.', value: '57,82 млн ₽', hint: '57 823 939,97 ₽' }, { label: '📈 Факт 2026, 6 мес.', value: '52,57 млн ₽', hint: '52 567 218,15 ₽' }, { label: '🚀 Прирост 2026/2025', value: '+32,85%', hint: 'за 6 месяцев' }, { label: '🎯 Цель 2027/2026', value: '+10,00%', hint: 'к факту 2026' } ], actions: ['Цель по приросту продаж: <strong>10% к прошлому году</strong>.','Работа по каналам продаж ЭТМ: КУ / ОП / СМО.','Совместные выезды на переговоры и презентации к ключевым клиентам.','Проведение обучающих презентаций.','Встречи с КУ для постановки целей для ОП — ежеквартально.','Совместный менеджмент с руководителями ОП.'], note: null, tableHeaders: ['Месяц', '2025', '2026', '2027 план', 'Прирост 26/25', 'Прогноз 27/26'], tableRows: [ ['Январь', '4 765 129,44', '6 327 397,89', '6 960 137,68', '32,79%', '10,00%'], ['Февраль', '6 844 812,19', '9 895 153,13', '10 884 668,45', '44,56%', '10,00%'], ['Март', '6 623 436,66', '9 233 236,69', '10 156 560,36', '39,40%', '10,00%'], ['Апрель', '8 460 981,07', '8 978 903,85', '9 876 794,24', '6,12%', '10,00%'], ['Май', '6 577 928,10', '8 450 878,53', '9 295 966,38', '28,47%', '10,00%'], ['Июнь', '6 295 600,19', '9 681 648,05', '10 649 812,85', '53,78%', '10,00%'] ], tableFooter: ['Итого за 6 мес.', '39 567 887,65', '52 567 218,15', '57 823 939,97', '32,85%', '10,00%'], chartData: { labels: ['Янв','Фев','Мар','Апр','Май','Июн'], y2025: [4765129.44,6844812.19,6623436.66,8460981.07,6577928.10,6295600.19], y2026: [6327397.89,9895153.13,9233236.69,8978903.85,8450878.53,9681648.05], y2027: [6960137.68,10884668.45,10156560.36,9876794.24,9295966.38,10649812.85] }, clients: { title: 'Ключевые клиенты (ЭТМ)', headers: ['Клиент', 'Плановая сумма отгрузки, ₽'], rows: [['А-Ритейл', '300 000'],['Энергия', '1 000 000'],['ВЭСК', '2 000 000'],['ВКК', '1 000 000'],['ЦСК Карелия', '500 000'],['Тетрис', '500 000'],['ПОСМ СЗ', '1 000 000'],['Проекты Администраций', '5 000 000'],['Филлипов', '500 000'],['Электрикофф', '500 000'],['ЛСР', '5 000 000']] } },
-      2: { title: 'ЭТМ — план развития на 2-е полугодие', period: 'Июль–декабрь 2027 · территория СЗФО', goal: '+13%', kpis: [ { label: '📊 План 2027, 6 мес.', value: '68,58 млн ₽', hint: '68 575 096,55 ₽' }, { label: '📈 Прогноз 2026, 6 мес.', value: '60,69 млн ₽', hint: '60 685 926,15 ₽' }, { label: '🚀 Прирост 2026/2025', value: '+5,73%', hint: 'с учётом прогноза' }, { label: '🎯 Цель 2027/2026', value: '+13,00%', hint: 'к прогнозу 2026' } ], actions: ['Цель по приросту продаж: <strong>13% к прошлому году</strong>.','Работа по каналам продаж ЭТМ: КУ / ОП / СМО.','Совместные выезды на переговоры и презентации.','Проведение встреч с КУ для постановки целей для ОП.'], note: 'Прогноз на октябрь–декабрь 2026 г. рассчитан как факт 2025 г. × (1 + средний прирост июля–сентября 2026 г.).', tableHeaders: ['Месяц', '2025', '2026 / прогноз', '2027 план', 'Прирост 26/25', 'Прогноз 27/26'], tableRows: [ ['Июль', '8 443 165,09', '9 217 504,12', '10 415 779,66', '9,17%', '13,00%'], ['Август', '7 188 744,08', '7 070 080,80', '7 989 191,30', '-1,65%', '13,00%'], ['Сентябрь', '9 131 954,53', '9 960 882,23', '11 255 796,92', '9,08%', '13,00%'], ['Октябрь', '9 750 383,16', '10 289 833,00', '11 627 511,29', '5,53%', '13,00%'], ['Ноябрь', '9 636 150,20', '10 169 280,00', '11 491 286,40', '5,53%', '13,00%'], ['Декабрь', '13 245 524,33', '13 978 346,00', '15 795 530,98', '5,53%', '13,00%'] ], tableFooter: ['Итого за 6 мес.', '57 395 921,40', '60 685 926,15', '68 575 096,55', '5,73%', '13,00%'], chartData: { labels: ['Июл','Авг','Сен','Окт','Ноя','Дек'], y2025: [8443165.09,7188744.08,9131954.53,9750383.16,9636150.20,13245524.33], y2026: [9217504.12,7070080.80,9960882.23,10289833.00,10169280.00,13978346.00], y2027: [10415779.66,7989191.30,11255796.92,11627511.29,11491286.40,15795530.98] }, clients: { title: 'Ключевые клиенты (ЭТМ)', headers: ['Клиент', 'Плановая сумма отгрузки, ₽'], rows: [['А-Ритейл', '300 000'],['Энергия', '1 000 000'],['ВЭСК', '2 000 000'],['ВКК', '1 000 000'],['ЦСК Карелия', '500 000'],['Тетрис', '500 000'],['ПОСМ СЗ', '1 000 000'],['Проекты Администраций', '5 000 000'],['Филлипов', '500 000'],['Электрикофф', '500 000'],['ЛСР', '5 000 000']] } }
-    }
-  },
-  rs: {
-    name: 'Русский Свет',
-    halves: {
-      1: { title: 'Русский Свет — план на 1-е полугодие', period: 'Январь–июнь 2027 · СЗФО (кроме Калининграда)', goal: '+10%', kpis: [ { label: '📊 План 2027, 6 мес.', value: '41,27 млн ₽', hint: '41 269 821,56 ₽' }, { label: '📈 Факт 2026, 6 мес.', value: '37,52 млн ₽', hint: '37 518 019,60 ₽' }, { label: '🚀 Прирост 2026/2025', value: '+61,04%', hint: 'за 6 месяцев' }, { label: '🎯 Цель 2027/2026', value: '+10,00%', hint: 'к факту 2026' } ], actions: ['План по приросту продаж: <strong>10% к предыдущему году</strong>.','Проведение обучений: сезонный ассортимент, климат, инструмент/оснастка.','Основные точки роста: строительные компании, СМО, производства.','<strong>Ввод в матрицу сетей Вимос и СтройУдача:</strong> тут 1 м, изоляция, климат.','<strong>Ежеквартальное проведение круглых столов с НС на филиалах</strong>.','<strong>Проведение маркетинговых мероприятий</strong>.'], note: null, tableHeaders: ['Месяц', '2025', '2026', '2027 план', 'Прирост 26/25', 'Прогноз 27/26'], tableRows: [ ['Январь', '3 598 786,29', '3 711 061,44', '4 082 167,58', '3,12%', '10,00%'], ['Февраль', '3 220 806,71', '6 299 605,72', '6 929 566,29', '95,59%', '10,00%'], ['Март', '3 233 544,67', '6 057 692,65', '6 663 461,92', '87,34%', '10,00%'], ['Апрель', '4 829 204,50', '7 510 474,16', '8 261 521,57', '55,52%', '10,00%'], ['Май', '3 735 709,81', '5 991 825,19', '6 591 007,71', '60,39%', '10,00%'], ['Июнь', '4 679 301,62', '7 947 360,45', '8 742 096,50', '69,84%', '10,00%'] ], tableFooter: ['Итого за 6 мес.', '23 297 353,61', '37 518 019,60', '41 269 821,56', '61,04%', '10,00%'], chartData: { labels: ['Янв','Фев','Мар','Апр','Май','Июн'], y2025: [3598786.29,3220806.71,3233544.67,4829204.50,3735709.81,4679301.62], y2026: [3711061.44,6299605.72,6057692.65,7510474.16,5991825.19,7947360.45], y2027: [4082167.58,6929566.29,6663461.92,8261521.57,6591007.71,8742096.50] }, clients: { title: 'Ключевые клиенты (РС)', headers: ['Клиент', 'Плановая сумма отгрузки, ₽'], rows: [['Вимос', '30 000 000'],['СтройУдача', '7 000 000'],['ЭлектронТелеком', '3 000 000'],['Тетрис', '500 000'],['ЦСК Карелия', '500 000'],['Проекты Администраций', '10 000 000']] } },
-      2: { title: 'Русский Свет — план на 2-е полугодие', period: 'Июль–декабрь 2027 · СЗФО', goal: '+15%', kpis: [ { label: '📊 План 2027, 6 мес.', value: '53,77 млн ₽', hint: '53 771 242,32 ₽' }, { label: '📈 Прогноз 2026, 6 мес.', value: '46,76 млн ₽', hint: '46 757 602,01 ₽' }, { label: '🚀 Прирост 2026/2025', value: '+2,92%', hint: 'с учётом прогноза' }, { label: '🎯 Цель 2027/2026', value: '+15,00%', hint: 'к прогнозу 2026' } ], actions: ['Цель по приросту продаж: <strong>+15% к предыдущему году</strong>.','Проведение обучений: ЭУ Miele, климат, инструмент, СКС, НГ.','<strong>Ввод в матрицу сетей Вимос и СтройУдача</strong>.','<strong>Круглые столы с НС на филиалах</strong>.','<strong>Маркетинговые мероприятия</strong>.','Совместный менеджмент с руководителями ОП.'], note: 'Прогноз на октябрь–декабрь 2026 г. рассчитан по аналогии с ЭТМ.', tableHeaders: ['Месяц', '2025', '2026 / прогноз', '2027 план', 'Прирост 26/25', 'Прогноз 27/26'], tableRows: [ ['Июль', '5 939 960,49', '6 653 224,86', '7 651 208,59', '12,01%', '15,00%'], ['Август', '5 559 715,58', '6 029 948,02', '6 934 440,22', '8,46%', '15,00%'], ['Сентябрь', '6 325 013,22', '5 616 576,93', '6 459 063,47', '-11,20%', '15,00%'], ['Октябрь', '12 438 826,73', '12 822 988,40', '14 746 436,66', '3,09%', '15,00%'], ['Ноябрь', '7 369 650,61', '7 597 254,90', '8 736 843,14', '3,09%', '15,00%'], ['Декабрь', '7 796 812,10', '8 037 608,90', '9 243 250,24', '3,09%', '15,00%'] ], tableFooter: ['Итого за 6 мес.', '45 429 978,73', '46 757 602,01', '53 771 242,32', '2,92%', '15,00%'], chartData: { labels: ['Июл','Авг','Сен','Окт','Ноя','Дек'], y2025: [5939960.49,5559715.58,6325013.22,12438826.73,7369650.61,7796812.10], y2026: [6653224.86,6029948.02,5616576.93,12822988.40,7597254.90,8037608.90], y2027: [7651208.59,6934440.22,6459063.47,14746436.66,8736843.14,9243250.24] }, clients: { title: 'Ключевые клиенты (РС)', headers: ['Клиент', 'Плановая сумма отгрузки, ₽'], rows: [['Вимос', '30 000 000'],['СтройУдача', '7 000 000'],['ЭлектронТелеком', '3 000 000'],['Тетрис', '500 000'],['ЦСК Карелия', '500 000'],['Проекты Администраций', '10 000 000']] } }
-    }
-  }
+  etm: { name: 'ЭТМ', halves: {
+    1: { title: 'ЭТМ — план развития на 1-е полугодие', period: 'Январь–июнь 2027 · территория СЗФО', goal: '+10%', kpis: [ { label: '📊 План 2027, 6 мес.', value: '57,82 млн ₽', hint: '57 823 939,97 ₽' }, { label: '📈 Факт 2026, 6 мес.', value: '52,57 млн ₽', hint: '52 567 218,15 ₽' }, { label: '🚀 Прирост 2026/2025', value: '+32,85%', hint: 'за 6 месяцев' }, { label: '🎯 Цель 2027/2026', value: '+10,00%', hint: 'к факту 2026' } ], actions: ['Цель по приросту продаж: <strong>10% к прошлому году</strong>.','Работа по каналам продаж ЭТМ: КУ / ОП / СМО.','Совместные выезды на переговоры и презентации к ключевым клиентам.','Проведение обучающих презентаций.','Встречи с КУ для постановки целей для ОП — ежеквартально.','Совместный менеджмент с руководителями ОП.'], note: null, tableHeaders: ['Месяц', '2025', '2026', '2027 план', 'Прирост 26/25', 'Прогноз 27/26'], tableRows: [ ['Январь', '4 765 129,44', '6 327 397,89', '6 960 137,68', '32,79%', '10,00%'], ['Февраль', '6 844 812,19', '9 895 153,13', '10 884 668,45', '44,56%', '10,00%'], ['Март', '6 623 436,66', '9 233 236,69', '10 156 560,36', '39,40%', '10,00%'], ['Апрель', '8 460 981,07', '8 978 903,85', '9 876 794,24', '6,12%', '10,00%'], ['Май', '6 577 928,10', '8 450 878,53', '9 295 966,38', '28,47%', '10,00%'], ['Июнь', '6 295 600,19', '9 681 648,05', '10 649 812,85', '53,78%', '10,00%'] ], tableFooter: ['Итого за 6 мес.', '39 567 887,65', '52 567 218,15', '57 823 939,97', '32,85%', '10,00%'], chartData: { labels: ['Янв','Фев','Мар','Апр','Май','Июн'], y2025: [4765129.44,6844812.19,6623436.66,8460981.07,6577928.10,6295600.19], y2026: [6327397.89,9895153.13,9233236.69,8978903.85,8450878.53,9681648.05], y2027: [6960137.68,10884668.45,10156560.36,9876794.24,9295966.38,10649812.85] }, clients: { title: 'Ключевые клиенты (ЭТМ)', headers: ['Клиент', 'Плановая сумма отгрузки, ₽'], rows: [['А-Ритейл', '300 000'],['Энергия', '1 000 000'],['ВЭСК', '2 000 000'],['ВКК', '1 000 000'],['ЦСК Карелия', '500 000'],['Тетрис', '500 000'],['ПОСМ СЗ', '1 000 000'],['Проекты Администраций', '5 000 000'],['Филлипов', '500 000'],['Электрикофф', '500 000'],['ЛСР', '5 000 000']] } },
+    2: { title: 'ЭТМ — план развития на 2-е полугодие', period: 'Июль–декабрь 2027 · территория СЗФО', goal: '+13%', kpis: [ { label: '📊 План 2027, 6 мес.', value: '68,58 млн ₽', hint: '68 575 096,55 ₽' }, { label: '📈 Прогноз 2026, 6 мес.', value: '60,69 млн ₽', hint: '60 685 926,15 ₽' }, { label: '🚀 Прирост 2026/2025', value: '+5,73%', hint: 'с учётом прогноза' }, { label: '🎯 Цель 2027/2026', value: '+13,00%', hint: 'к прогнозу 2026' } ], actions: ['Цель по приросту продаж: <strong>13% к прошлому году</strong>.','Работа по каналам продаж ЭТМ: КУ / ОП / СМО.','Совместные выезды на переговоры и презентации.','Проведение встреч с КУ для постановки целей для ОП.'], note: 'Прогноз на октябрь–декабрь 2026 г. рассчитан как факт 2025 г. × (1 + средний прирост июля–сентября 2026 г.).', tableHeaders: ['Месяц', '2025', '2026 / прогноз', '2027 план', 'Прирост 26/25', 'Прогноз 27/26'], tableRows: [ ['Июль', '8 443 165,09', '9 217 504,12', '10 415 779,66', '9,17%', '13,00%'], ['Август', '7 188 744,08', '7 070 080,80', '7 989 191,30', '-1,65%', '13,00%'], ['Сентябрь', '9 131 954,53', '9 960 882,23', '11 255 796,92', '9,08%', '13,00%'], ['Октябрь', '9 750 383,16', '10 289 833,00', '11 627 511,29', '5,53%', '13,00%'], ['Ноябрь', '9 636 150,20', '10 169 280,00', '11 491 286,40', '5,53%', '13,00%'], ['Декабрь', '13 245 524,33', '13 978 346,00', '15 795 530,98', '5,53%', '13,00%'] ], tableFooter: ['Итого за 6 мес.', '57 395 921,40', '60 685 926,15', '68 575 096,55', '5,73%', '13,00%'], chartData: { labels: ['Июл','Авг','Сен','Окт','Ноя','Дек'], y2025: [8443165.09,7188744.08,9131954.53,9750383.16,9636150.20,13245524.33], y2026: [9217504.12,7070080.80,9960882.23,10289833.00,10169280.00,13978346.00], y2027: [10415779.66,7989191.30,11255796.92,11627511.29,11491286.40,15795530.98] }, clients: { title: 'Ключевые клиенты (ЭТМ)', headers: ['Клиент', 'Плановая сумма отгрузки, ₽'], rows: [['А-Ритейл', '300 000'],['Энергия', '1 000 000'],['ВЭСК', '2 000 000'],['ВКК', '1 000 000'],['ЦСК Карелия', '500 000'],['Тетрис', '500 000'],['ПОСМ СЗ', '1 000 000'],['Проекты Администраций', '5 000 000'],['Филлипов', '500 000'],['Электрикофф', '500 000'],['ЛСР', '5 000 000']] } }
+  } },
+  rs: { name: 'Русский Свет', halves: {
+    1: { title: 'Русский Свет — план на 1-е полугодие', period: 'Январь–июнь 2027 · СЗФО (кроме Калининграда)', goal: '+10%', kpis: [ { label: '📊 План 2027, 6 мес.', value: '41,27 млн ₽', hint: '41 269 821,56 ₽' }, { label: '📈 Факт 2026, 6 мес.', value: '37,52 млн ₽', hint: '37 518 019,60 ₽' }, { label: '🚀 Прирост 2026/2025', value: '+61,04%', hint: 'за 6 месяцев' }, { label: '🎯 Цель 2027/2026', value: '+10,00%', hint: 'к факту 2026' } ], actions: ['План по приросту продаж: <strong>10% к предыдущему году</strong>.','Проведение обучений: сезонный ассортимент, климат, инструмент/оснастка.','Основные точки роста: строительные компании, СМО, производства.','<strong>Ввод в матрицу сетей Вимос и СтройУдача:</strong> тут 1 м, изоляция, климат.','<strong>Ежеквартальное проведение круглых столов с НС на филиалах</strong>.','<strong>Проведение маркетинговых мероприятий</strong>.'], note: null, tableHeaders: ['Месяц', '2025', '2026', '2027 план', 'Прирост 26/25', 'Прогноз 27/26'], tableRows: [ ['Январь', '3 598 786,29', '3 711 061,44', '4 082 167,58', '3,12%', '10,00%'], ['Февраль', '3 220 806,71', '6 299 605,72', '6 929 566,29', '95,59%', '10,00%'], ['Март', '3 233 544,67', '6 057 692,65', '6 663 461,92', '87,34%', '10,00%'], ['Апрель', '4 829 204,50', '7 510 474,16', '8 261 521,57', '55,52%', '10,00%'], ['Май', '3 735 709,81', '5 991 825,19', '6 591 007,71', '60,39%', '10,00%'], ['Июнь', '4 679 301,62', '7 947 360,45', '8 742 096,50', '69,84%', '10,00%'] ], tableFooter: ['Итого за 6 мес.', '23 297 353,61', '37 518 019,60', '41 269 821,56', '61,04%', '10,00%'], chartData: { labels: ['Янв','Фев','Мар','Апр','Май','Июн'], y2025: [3598786.29,3220806.71,3233544.67,4829204.50,3735709.81,4679301.62], y2026: [3711061.44,6299605.72,6057692.65,7510474.16,5991825.19,7947360.45], y2027: [4082167.58,6929566.29,6663461.92,8261521.57,6591007.71,8742096.50] }, clients: { title: 'Ключевые клиенты (РС)', headers: ['Клиент', 'Плановая сумма отгрузки, ₽'], rows: [['Вимос', '30 000 000'],['СтройУдача', '7 000 000'],['ЭлектронТелеком', '3 000 000'],['Тетрис', '500 000'],['ЦСК Карелия', '500 000'],['Проекты Администраций', '10 000 000']] } },
+    2: { title: 'Русский Свет — план на 2-е полугодие', period: 'Июль–декабрь 2027 · СЗФО', goal: '+15%', kpis: [ { label: '📊 План 2027, 6 мес.', value: '53,77 млн ₽', hint: '53 771 242,32 ₽' }, { label: '📈 Прогноз 2026, 6 мес.', value: '46,76 млн ₽', hint: '46 757 602,01 ₽' }, { label: '🚀 Прирост 2026/2025', value: '+2,92%', hint: 'с учётом прогноза' }, { label: '🎯 Цель 2027/2026', value: '+15,00%', hint: 'к прогнозу 2026' } ], actions: ['Цель по приросту продаж: <strong>+15% к предыдущему году</strong>.','Проведение обучений: ЭУ Miele, климат, инструмент, СКС, НГ.','<strong>Ввод в матрицу сетей Вимос и СтройУдача</strong>.','<strong>Круглые столы с НС на филиалах</strong>.','<strong>Маркетинговые мероприятия</strong>.','Совместный менеджмент с руководителями ОП.'], note: 'Прогноз на октябрь–декабрь 2026 г. рассчитан по аналогии с ЭТМ.', tableHeaders: ['Месяц', '2025', '2026 / прогноз', '2027 план', 'Прирост 26/25', 'Прогноз 27/26'], tableRows: [ ['Июль', '5 939 960,49', '6 653 224,86', '7 651 208,59', '12,01%', '15,00%'], ['Август', '5 559 715,58', '6 029 948,02', '6 934 440,22', '8,46%', '15,00%'], ['Сентябрь', '6 325 013,22', '5 616 576,93', '6 459 063,47', '-11,20%', '15,00%'], ['Октябрь', '12 438 826,73', '12 822 988,40', '14 746 436,66', '3,09%', '15,00%'], ['Ноябрь', '7 369 650,61', '7 597 254,90', '8 736 843,14', '3,09%', '15,00%'], ['Декабрь', '7 796 812,10', '8 037 608,90', '9 243 250,24', '3,09%', '15,00%'] ], tableFooter: ['Итого за 6 мес.', '45 429 978,73', '46 757 602,01', '53 771 242,32', '2,92%', '15,00%'], chartData: { labels: ['Июл','Авг','Сен','Окт','Ноя','Дек'], y2025: [5939960.49,5559715.58,6325013.22,12438826.73,7369650.61,7796812.10], y2026: [6653224.86,6029948.02,5616576.93,12822988.40,7597254.90,8037608.90], y2027: [7651208.59,6934440.22,6459063.47,14746436.66,8736843.14,9243250.24] }, clients: { title: 'Ключевые клиенты (РС)', headers: ['Клиент', 'Плановая сумма отгрузки, ₽'], rows: [['Вимос', '30 000 000'],['СтройУдача', '7 000 000'],['ЭлектронТелеком', '3 000 000'],['Тетрис', '500 000'],['ЦСК Карелия', '500 000'],['Проекты Администраций', '10 000 000']] } }
+  } }
 };
 
 function parseSum(str) { return parseFloat(String(str).replace(/\s/g, '').replace(',', '.')); }
@@ -3267,108 +3250,42 @@ function renderBarChart(container, data) {
   const barW = groupW * 0.2, gap = groupW * 0.05;
   const colors = ['#94a3b8', '#0070C0', '#10b981']; 
   const series = [data.y2025, data.y2026, data.y2027];
-  
   let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid meet" style="display:block;max-width:100%;height:auto;">';
-  
-  for (let i = 0; i <= 4; i++) { 
-    const y = pad.t + (innerH * i) / 4;
-    const val = max - (max * i) / 4; 
-    svg += '<line x1="' + pad.l + '" y1="' + y + '" x2="' + (W - pad.r) + '" y2="' + y + '" stroke="#e2e8f0" stroke-dasharray="4"/>'; 
-    svg += '<text x="' + (pad.l - 10) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#64748b">' + formatShortMln(val) + '</text>'; 
-  }
-  
-  data.labels.forEach((label, i) => {
-    const groupX = pad.l + i * groupW; 
-    const startX = groupX + (groupW - (3 * barW + 2 * gap)) / 2;
-    
-    series.forEach((arr, sIdx) => { 
-      const val = arr[i];
-      const barH = (val / max) * innerH; 
-      const x = startX + sIdx * (barW + gap);
-      const y = pad.t + innerH - barH; 
-      
-      const titleStr = label + ': ' + Math.round(val).toLocaleString('ru-RU') + ' ₽';
-      svg += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + barH + '" rx="3" fill="' + colors[sIdx] + '"><title>' + titleStr + '</title></rect>'; 
-    });
-    
-    svg += '<text x="' + (groupX + groupW / 2) + '" y="' + (H - 15) + '" text-anchor="middle" font-size="12" fill="#475569" font-weight="500">' + label + '</text>';
-  });
-  
-  svg += '<line x1="' + pad.l + '" y1="' + (pad.t + innerH) + '" x2="' + (W - pad.r) + '" y2="' + (pad.t + innerH) + '" stroke="#cbd5e1"/></svg>'; 
-  container.innerHTML = svg;
+  for (let i = 0; i <= 4; i++) { const y = pad.t + (innerH * i) / 4; const val = max - (max * i) / 4; svg += '<line x1="' + pad.l + '" y1="' + y + '" x2="' + (W - pad.r) + '" y2="' + y + '" stroke="#e2e8f0" stroke-dasharray="4"/>'; svg += '<text x="' + (pad.l - 10) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#64748b">' + formatShortMln(val) + '</text>'; }
+  data.labels.forEach((label, i) => { const groupX = pad.l + i * groupW; const startX = groupX + (groupW - (3 * barW + 2 * gap)) / 2; series.forEach((arr, sIdx) => { const val = arr[i]; const barH = (val / max) * innerH; const x = startX + sIdx * (barW + gap); const y = pad.t + innerH - barH; const titleStr = label + ': ' + Math.round(val).toLocaleString('ru-RU') + ' ₽'; svg += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + barH + '" rx="3" fill="' + colors[sIdx] + '"><title>' + titleStr + '</title></rect>'; }); svg += '<text x="' + (groupX + groupW / 2) + '" y="' + (H - 15) + '" text-anchor="middle" font-size="12" fill="#475569" font-weight="500">' + label + '</text>'; });
+  svg += '<line x1="' + pad.l + '" y1="' + (pad.t + innerH) + '" x2="' + (W - pad.r) + '" y2="' + (pad.t + innerH) + '" stroke="#cbd5e1"/></svg>'; container.innerHTML = svg;
 }
 
 function renderLineChart(container, data) {
   if (!container) return; 
   const W = 900, H = 320, pad = { l: 70, r: 30, t: 30, b: 40 }; 
   const innerW = W - pad.l - pad.r, innerH = H - pad.t - pad.b;
-  const allVals = [...data.y2025, ...data.y2026, ...data.y2027]; 
-  const max = Math.max(...allVals) * 1.1 || 1; 
-  const stepX = innerW / (data.labels.length - 1);
-  
-  const getX = (i) => pad.l + i * stepX; 
-  const getY = (v) => pad.t + innerH - (v / max) * innerH;
-  
+  const allVals = [...data.y2025, ...data.y2026, ...data.y2027]; const max = Math.max(...allVals) * 1.1 || 1; const stepX = innerW / (data.labels.length - 1);
+  const getX = (i) => pad.l + i * stepX; const getY = (v) => pad.t + innerH - (v / max) * innerH;
   let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid meet" style="display:block;max-width:100%;height:auto;">';
-  
-  for (let i = 0; i <= 4; i++) { 
-    const y = pad.t + (innerH * i) / 4;
-    const val = max - (max * i) / 4; 
-    svg += '<line x1="' + pad.l + '" y1="' + y + '" x2="' + (W - pad.r) + '" y2="' + y + '" stroke="#e2e8f0" stroke-dasharray="4"/>'; 
-    svg += '<text x="' + (pad.l - 10) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#64748b">' + formatShortMln(val) + '</text>'; 
-  }
-  
-  for (let i = 0; i < data.labels.length; i++) { 
-    svg += '<text x="' + getX(i) + '" y="' + (H - 15) + '" text-anchor="middle" font-size="12" fill="#475569" font-weight="500">' + data.labels[i] + '</text>'; 
-  }
-  
-  let areaPointsStr = getX(0) + ',' + (pad.t + innerH) + ' ';
-  for (let i = 0; i < data.y2027.length; i++) {
-    areaPointsStr += getX(i) + ',' + getY(data.y2027[i]) + ' ';
-  }
-  areaPointsStr += getX(data.labels.length - 1) + ',' + (pad.t + innerH);
-  svg += '<polygon points="' + areaPointsStr + '" fill="rgba(16,185,129,0.1)"/>';
-  
-  const series = [ 
-    { data: data.y2025, color: '#94a3b8', name: '2025' }, 
-    { data: data.y2026, color: '#0070C0', name: '2026' }, 
-    { data: data.y2027, color: '#10b981', name: '2027' } 
-  ];
-  
-  for (let s = 0; s < series.length; s++) {
-    const sObj = series[s];
-    let ptsStr = '';
-    for (let i = 0; i < sObj.data.length; i++) {
-      ptsStr += getX(i) + ',' + getY(sObj.data[i]) + ' ';
-    }
-    svg += '<polyline points="' + ptsStr.trim() + '" fill="none" stroke="' + sObj.color + '" stroke-width="3" stroke-linejoin="round"/>'; 
-    
-    for (let i = 0; i < sObj.data.length; i++) { 
-      const titleStr = sObj.name + ' · ' + data.labels[i] + ': ' + Math.round(sObj.data[i]).toLocaleString('ru-RU') + ' ₽';
-      svg += '<circle cx="' + getX(i) + '" cy="' + getY(sObj.data[i]) + '" r="5" fill="#fff" stroke="' + sObj.color + '" stroke-width="2"><title>' + titleStr + '</title></circle>'; 
-    } 
-  }
-  
-  svg += '</svg>'; 
-  container.innerHTML = svg;
+  for (let i = 0; i <= 4; i++) { const y = pad.t + (innerH * i) / 4; const val = max - (max * i) / 4; svg += '<line x1="' + pad.l + '" y1="' + y + '" x2="' + (W - pad.r) + '" y2="' + y + '" stroke="#e2e8f0" stroke-dasharray="4"/>'; svg += '<text x="' + (pad.l - 10) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#64748b">' + formatShortMln(val) + '</text>'; }
+  for (let i = 0; i < data.labels.length; i++) { svg += '<text x="' + getX(i) + '" y="' + (H - 15) + '" text-anchor="middle" font-size="12" fill="#475569" font-weight="500">' + data.labels[i] + '</text>'; }
+  let areaPointsStr = getX(0) + ',' + (pad.t + innerH) + ' '; for (let i = 0; i < data.y2027.length; i++) { areaPointsStr += getX(i) + ',' + getY(data.y2027[i]) + ' '; } areaPointsStr += getX(data.labels.length - 1) + ',' + (pad.t + innerH); svg += '<polygon points="' + areaPointsStr + '" fill="rgba(16,185,129,0.1)"/>';
+  const series = [ { data: data.y2025, color: '#94a3b8', name: '2025' }, { data: data.y2026, color: '#0070C0', name: '2026' }, { data: data.y2027, color: '#10b981', name: '2027' } ];
+  for (let s = 0; s < series.length; s++) { const sObj = series[s]; let ptsStr = ''; for (let i = 0; i < sObj.data.length; i++) { ptsStr += getX(i) + ',' + getY(sObj.data[i]) + ' '; } svg += '<polyline points="' + ptsStr.trim() + '" fill="none" stroke="' + sObj.color + '" stroke-width="3" stroke-linejoin="round"/>'; for (let i = 0; i < sObj.data.length; i++) { const titleStr = sObj.name + ' · ' + data.labels[i] + ': ' + Math.round(sObj.data[i]).toLocaleString('ru-RU') + ' ₽'; svg += '<circle cx="' + getX(i) + '" cy="' + getY(sObj.data[i]) + '" r="5" fill="#fff" stroke="' + sObj.color + '" stroke-width="2"><title>' + titleStr + '</title></circle>'; } }
+  svg += '</svg>'; container.innerHTML = svg;
 }
 
 function toggleCrmHelp() { document.getElementById('crmHelpContent').classList.toggle('hidden'); }
 function showTaskSuccessModal(resultText, notifiedUsers) {
   document.getElementById('taskSuccessResultText').textContent = resultText || ''; document.getElementById('taskSuccessResultBlock').style.display = resultText ? 'block' : 'none';
   const emailBlock = document.getElementById('taskSuccessEmailBlock'); const recList = document.getElementById('taskSuccessRecipients');
-  if (notifiedUsers && notifiedUsers.length > 0) { emailBlock.style.display = 'block'; recList.innerHTML = notifiedUsers.map(u => '<li><b>' + escapeHtml(u.displayName) + '</b></li>').join(''); }
-  else { emailBlock.style.display = 'none'; }
+  if (notifiedUsers && notifiedUsers.length > 0) { emailBlock.style.display = 'block'; recList.innerHTML = notifiedUsers.map(u => '<li><b>' + escapeHtml(u.displayName) + '</b></li>').join(''); } else { emailBlock.style.display = 'none'; }
   document.getElementById('taskSuccessModal').classList.remove('hidden');
 }
 function closeTaskSuccessModal() { document.getElementById('taskSuccessModal').classList.add('hidden'); }
 
 /* ================= SERVICE WORKER ================= */
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => { 
+  window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js')
       .then(reg => console.log('Service Worker зарегистрирован!', reg))
-      .catch(err => console.log('Ошибка Service Worker:', err)); 
+      .catch(err => console.log('Ошибка Service Worker:', err));
   });
 }
 </script>
