@@ -326,14 +326,17 @@
     .header-user .role-badge { font-size: 10px; padding: 2px 8px; }
     .header-user .btn-logout { font-size: 11px; padding: 5px 9px; }
   }
-  .phone-max-control{display:flex;gap:8px;align-items:center}
-  .phone-max-control input{flex:1;min-width:0}
-  .max-contact-btn{height:40px;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;color:#111827;font-weight:700;cursor:pointer;white-space:nowrap}
-  .max-contact-btn:hover{background:#f8fafc;border-color:#94a3b8}
-  .max-icon{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;border-radius:6px;background:#1687f8;color:#fff;font-weight:800;font-size:12px}
-  .form-hint{font-size:11px;color:#64748b;margin-top:4px;line-height:1.35}
-  .client-status-badge{display:inline-flex;gap:5px;align-items:center;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;white-space:nowrap}
-  .client-status-new{background:#eff6ff;color:#1d4ed8}.client-status-work{background:#fef3c7;color:#92400e}.client-status-negotiation{background:#ede9fe;color:#6d28d9}.client-status-client{background:#dcfce7;color:#166534}.client-status-refused{background:#fee2e2;color:#991b1b}.client-status-inactive{background:#f1f5f9;color:#475569}.client-status-empty{background:#f1f5f9;color:#64748b}
+
+
+  .phone-contact-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .phone-contact-row input{flex:1;min-width:180px}
+  .phone-contact-actions{display:flex;gap:6px;align-items:center}
+  .max-contact-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #cfe0f3;background:#f0f7ff;color:#14508c;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}
+  .max-contact-btn:hover{background:#e1efff}
+  .max-mark{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:7px;background:linear-gradient(135deg,#1687ff,#0759c7);color:#fff;font-size:9px;letter-spacing:-.4px}
+  .phone-help{display:block;color:var(--text-muted);font-size:11px;margin-top:5px}
+  .client-status-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+  .duplicate-record-btn{margin-top:5px}
 </style>
 </head>
 <body>
@@ -600,8 +603,8 @@
               <th id="checkColHeader" style="width:40px;"><input type="checkbox" class="crm-checkbox" id="selectAllCheckbox" onclick="toggleSelectAll(this)"></th>
               <th>Регион</th><th>Город</th><th>Офис продаж</th><th>Контрагент</th>
               <th style="background:#e0f2fe;color:#0369a1;">ABC</th>
-              <th>Действия</th><th>Потенциал, руб/год</th><th>Проработка</th>
-              <th>Статус клиента</th><th>План</th><th>Комментарий</th><th>Дедлайн</th><th>Наблюдатели</th><th>Файлы</th>
+              <th>Действия</th><th>Потенциал, руб/год</th><th>Проработка</th><th>Статус клиента</th>
+              <th>План</th><th>Комментарий</th><th>Дедлайн</th><th>Наблюдатели</th><th>Файлы</th>
               <th id="taskColHeader" style="display:none;">Задача</th>
               <th>История</th>
               <th id="reassignColHeader" style="display:none;">Автор</th>
@@ -1008,18 +1011,19 @@
           <div class="form-group"><label>Дистрибьютор</label>
             <select id="crmDistributor"><option value="ЭТМ">ЭТМ</option><option value="РС">Русский Свет (РС)</option></select>
           </div>
-        </div>
-        <div class="form-row-2">
           <div class="form-group">
-            <label for="crmPhone">Телефон</label>
-            <div class="phone-max-control">
-              <input type="tel" id="crmPhone" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" oninput="formatCrmPhone(this)">
-              <button type="button" class="max-contact-btn" onclick="copyPhoneForMax()" title="Скопировать номер для поиска контакта в MAX"><span class="max-icon">M</span> MAX</button>
+            <label>Телефон клиента</label>
+            <div class="phone-contact-row">
+              <input type="tel" id="crmPhone" placeholder="+7 (___) ___-__-__" inputmode="tel" autocomplete="tel" oninput="formatPhoneInput(this)">
+              <div class="phone-contact-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="callClientPhone()" title="Позвонить через приложение телефона">📞 Позвонить</button>
+                <button type="button" class="max-contact-btn" onclick="openMaxContact()" title="Скопировать номер и открыть MAX вручную"><span class="max-mark">MAX</span><span>MAX</span></button>
+              </div>
             </div>
-            <div class="form-hint">MAX копирует номер для поиска контакта в приложении; прямой вызов требует официальной поддерживаемой ссылки MAX.</div>
+            <small class="phone-help">Звонок по номеру запускается через приложение телефона. MAX-кнопка копирует номер для поиска контакта в MAX.</small>
           </div>
           <div class="form-group">
-            <label for="crmClientStatus">Статус клиента *</label>
+            <label>Статус клиента *</label>
             <select id="crmClientStatus" required>
               <option value="">Выберите статус…</option>
               <option value="Новый">🆕 Новый</option>
@@ -1385,7 +1389,6 @@ let state = {
 };
 
 let editingId = null;
-let duplicateSourceId = null;
 const selectedIds = new Set();
 let pendingImport = null;
 let crmCache = [];
@@ -2151,38 +2154,6 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closePhotoViewer(); else if (e.key === 'ArrowLeft') navPhoto(-1); else if (e.key === 'ArrowRight') navPhoto(1);
 });
 
-function formatCrmPhone(input) {
-  let digits = String(input.value || '').replace(/\D/g, '');
-  if (digits.startsWith('8')) digits = '7' + digits.slice(1);
-  if (!digits) { input.value = ''; return; }
-  if (!digits.startsWith('7')) digits = '7' + digits;
-  digits = digits.slice(0, 11);
-  const p = digits.slice(1);
-  let out = '+7';
-  if (p.length) out += ' (' + p.slice(0, 3);
-  if (p.length >= 3) out += ')';
-  if (p.length > 3) out += ' ' + p.slice(3, 6);
-  if (p.length > 6) out += '-' + p.slice(6, 8);
-  if (p.length > 8) out += '-' + p.slice(8, 10);
-  input.value = out;
-}
-async function copyPhoneForMax() {
-  const input = document.getElementById('crmPhone');
-  const value = input.value.trim();
-  if (value.replace(/\D/g, '').length < 11) { alert('Сначала введите полный номер телефона.'); return; }
-  try { await navigator.clipboard.writeText(value); alert('Номер скопирован. Откройте MAX и найдите контакт по номеру.'); }
-  catch (e) {
-    input.focus(); input.select();
-    try { document.execCommand('copy'); alert('Номер скопирован. Откройте MAX и найдите контакт по номеру.'); }
-    catch (_) { alert('Не удалось скопировать номер. Скопируйте его вручную и найдите контакт в MAX.'); }
-  }
-}
-function renderClientStatusBadge(status) {
-  const map={'Новый':['🆕','new'],'В работе':['🔄','work'],'Переговоры':['🤝','negotiation'],'Клиент':['✅','client'],'Отказ':['❌','refused'],'Неактивен':['💤','inactive']};
-  const m=map[status]||['⚪','empty'];
-  return `<span class="client-status-badge client-status-${m[1]}">${m[0]} ${escapeHtml(status || 'Не указан')}</span>`;
-}
-
 /* ================= СОХРАНЕНИЕ ЗАПИСИ (ОФЛАЙН-ЛОГИКА) ================= */
 function openCrmModal() {
   editingId = null;
@@ -2215,6 +2186,8 @@ async function submitCRM() {
   const office = document.getElementById('crmOffice').value.trim();
   const distributor = document.getElementById('crmDistributor').value;
   const region = document.getElementById('crmRegion').value.trim();
+  const phone = document.getElementById('crmPhone').value.trim();
+  const clientStatus = document.getElementById('crmClientStatus').value;
 
   if (!client) { alert('Введите название контрагента'); return; }
   if (!inn) { alert('Введите ИНН'); return; }
@@ -2222,6 +2195,7 @@ async function submitCRM() {
   if (!city) { alert('Введите город'); return; }
   if (!office) { alert('Введите офис продаж'); return; }
   if (!region) { alert('Введите регион'); document.getElementById('crmRegion').focus(); return; }
+  if (!clientStatus) { alert('Выберите статус клиента'); document.getElementById('crmClientStatus').focus(); return; }
 
   if (editingId) {
     const existing = crmCache.find(x => String(x.id) === String(editingId));
@@ -2231,26 +2205,12 @@ async function submitCRM() {
     }
   }
 
-  const clientStatus = document.getElementById('crmClientStatus').value;
-  if (!clientStatus) { alert('Выберите статус клиента из списка'); document.getElementById('crmClientStatus').focus(); return; }
-  const phone = document.getElementById('crmPhone').value.trim();
   const recordId = editingId || (String(Date.now()) + '_' + Math.floor(Math.random() * 1000));
-  const sameInnRows = crmCache.filter(x => String(x.inn || '').trim() === inn && String(x.id) !== String(editingId || ''));
-  const oldRecord = editingId ? crmCache.find(x => String(x.id) === String(editingId)) : null;
-  const identityUnchanged = oldRecord && String(oldRecord.inn || '').trim() === inn && String(oldRecord.distributor || '') === distributor;
-  if (sameInnRows.some(x => String(x.distributor || '') === distributor)) {
-    alert(`У клиента с ИНН ${inn} уже есть запись по дистрибьютору ${distributor}. Повторная запись запрещена.`); return;
-  }
-  if (!identityUnchanged && sameInnRows.length > 0 &&
-      !(sameInnRows.length === 1 && String(sameInnRows[0].distributor || '') === 'РС' && distributor === 'ЭТМ')) {
-    alert('Для одного ИНН допускается одна запись. Исключение: если уже есть запись РС, можно добавить только ЭТМ.'); return;
-  }
-  if (duplicateSourceId && !(sameInnRows.length === 1 && String(sameInnRows[0].id) === String(duplicateSourceId) && String(sameInnRows[0].distributor) === 'РС' && distributor === 'ЭТМ')) {
-    alert('Дублирование разрешено только как копия записи РС в ЭТМ.'); return;
-  }
+  const pairCheck = validateClientPair(inn, distributor, editingId);
+  if (!pairCheck.ok) { alert(pairCheck.error); return; }
 
   const record = {
-    id: recordId, region, city, office, client, inn, phone, clientStatus, duplicateSourceId: duplicateSourceId || '',
+    id: recordId, region, city, office, client, inn, phone, clientStatus,
     actions: document.getElementById('crmActions').value.trim() || '—',
     amount: parseFloat(document.getElementById('crmAmount').value) || 0,
     distributor, plan: document.getElementById('crmPlan').value.trim() || '—',
@@ -2284,40 +2244,14 @@ async function submitCRM() {
   finally { document.getElementById('submitBtn').disabled = false; }
 }
 function clearForm() {
-  ['crmRegion','crmCity','crmOffice','crmClient','crmInn','crmActions','crmAmount','crmPlan','crmDeadline','crmComment','crmPhone'].forEach(id => document.getElementById(id).value = '');
+  ['crmRegion','crmCity','crmOffice','crmClient','crmInn','crmPhone','crmClientStatus','crmActions','crmAmount','crmPlan','crmDeadline','crmComment'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('crmDistributor').value = 'ЭТМ';
-  document.getElementById('crmClientStatus').value = '';
-  duplicateSourceId = null;
   document.getElementById('crmInnGroup').classList.remove('has-error'); document.getElementById('crmInn').classList.remove('input-error');
   currentPhotos = []; renderPhotoPreview();
   if (pickerWidgets.crmObservers) pickerWidgets.crmObservers.setSelected([]);
   document.getElementById('authorGroup').style.display = 'none'; document.getElementById('addHistoryGroup').style.display = 'none';
   document.getElementById('crmCurrentAuthor').textContent = '—';
   if (pickerWidgets.crmAuthor) pickerWidgets.crmAuthor.setSelected([]);
-}
-function duplicateRowById(id) {
-  const r=crmCache.find(x=>String(x.id)===String(id));
-  if(!r) return;
-  if(String(r.distributor||'')!=='РС'){alert('Дублирование разрешено только из РС в ЭТМ.');return;}
-  if(crmCache.some(x=>String(x.inn||'').trim()===String(r.inn||'').trim()&&String(x.distributor||'')==='ЭТМ')){alert('Запись ЭТМ для этого ИНН уже существует. Повторное дублирование запрещено.');return;}
-  openCrmModal(); duplicateSourceId=String(r.id);
-  document.getElementById('crmModalTitle').textContent='Дублирование записи: РС → ЭТМ';
-  document.getElementById('crmRegion').value=r.region||'';
-  document.getElementById('crmCity').value=r.city||'';
-  document.getElementById('crmOffice').value=r.office||'';
-  document.getElementById('crmClient').value=r.client||'';
-  document.getElementById('crmInn').value=r.inn||'';
-  document.getElementById('crmDistributor').value='ЭТМ';
-  document.getElementById('crmPhone').value=r.phone||'';
-  document.getElementById('crmClientStatus').value=r.clientStatus||'';
-  document.getElementById('crmActions').value=r.actions==='—'?'':(r.actions||'');
-  document.getElementById('crmAmount').value=r.amount||'';
-  document.getElementById('crmPlan').value=r.plan==='—'?'':(r.plan||'');
-  document.getElementById('crmDeadline').value=r.deadline==='—'?'':(r.deadline||'');
-  document.getElementById('crmComment').value=r.comment||'';
-  currentPhotos=(r.photos||[]).map(p=>({id:p.id,url:p.url,full:p.full,name:p.name||''})); renderPhotoPreview();
-  if(pickerWidgets.crmObservers) pickerWidgets.crmObservers.setSelected(String(r.observers||'').split(',').map(s=>s.trim()).filter(Boolean));
-  document.getElementById('submitBtn').textContent='📋 Создать запись ЭТМ';
 }
 function editSelectedCRM() {
   if (selectedIds.size !== 1) { alert('Выберите одну запись'); return; }
@@ -2548,6 +2482,107 @@ function populateAuthorFilter() {
     opts.map(o => `<option value="${escapeHtml(o.email)}"${o.email === curVal ? ' selected' : ''}>${escapeHtml(o.name)}</option>`).join('');
 }
 
+
+function canonicalDistributor(value) {
+  const s = String(value || '').trim().toLowerCase();
+  if (s.includes('этм') || s === 'etm') return 'ЭТМ';
+  if (s.includes('рс') || s.includes('русский свет')) return 'РС';
+  return '';
+}
+function validateClientPair(inn, distributor, excludeId) {
+  const cleanInn = String(inn || '').trim();
+  const wanted = canonicalDistributor(distributor);
+  if (!cleanInn || !wanted) return {ok:true};
+  const matches = crmCache.filter(r => String(r.inn || '').trim() === cleanInn && String(r.id) !== String(excludeId || ''));
+  if (matches.some(r => canonicalDistributor(r.distributor) === wanted)) {
+    return {ok:false,error:`У клиента с ИНН ${cleanInn} уже есть запись по этому дистрибьютору. Повторные записи запрещены.`};
+  }
+  if (matches.length > 0) {
+    const validPair = matches.length === 1 && ['ЭТМ','РС'].includes(canonicalDistributor(matches[0].distributor)) &&
+      canonicalDistributor(matches[0].distributor) !== wanted;
+    if (!validPair) return {ok:false,error:`Для ИНН ${cleanInn} разрешены только две записи: одна ЭТМ и одна РС. Другие дубли запрещены.`};
+  }
+  return {ok:true};
+}
+function canCreateOppositeDistributor(record) {
+  if (!record || !String(record.inn || '').trim()) return false;
+  const current = canonicalDistributor(record.distributor);
+  if (!current) return false;
+  const others = crmCache.filter(r => String(r.inn || '').trim() === String(record.inn).trim());
+  return others.length === 1 && String(others[0].id) === String(record.id);
+}
+function clientStatusBadge(status) {
+  const map = {
+    'Новый':['🆕 Новый','#eff6ff','#1d4ed8'],
+    'В работе':['🔄 В работе','#e0f2fe','#0369a1'],
+    'Переговоры':['🤝 Переговоры','#fef3c7','#92400e'],
+    'Клиент':['✅ Клиент','#dcfce7','#166534'],
+    'Отказ':['❌ Отказ','#fee2e2','#991b1b'],
+    'Неактивен':['💤 Неактивен','#f1f5f9','#475569']
+  };
+  const item=map[String(status||'')] || ['⚪ Не указан','#f1f5f9','#475569'];
+  return `<span class="client-status-badge" style="background:${item[1]};color:${item[2]}">${item[0]}</span>`;
+}
+function formatPhoneInput(input) {
+  const digits=String(input.value||'').replace(/\D/g,'').replace(/^8/,'7').replace(/^7/,'').slice(0,10);
+  if (!digits) { input.value=''; return; }
+  const a=digits;
+  input.value='+7 ('+a.slice(0,3)+(a.length>=3?') ':'')+a.slice(3,6)+(a.length>6?'-'+a.slice(6,8):'')+(a.length>8?'-'+a.slice(8,10):'');
+}
+function phoneDigits() { return String(document.getElementById('crmPhone')?.value||'').replace(/\D/g,''); }
+function callClientPhone() {
+  let digits=phoneDigits();
+  if (!digits) return alert('Сначала укажите номер телефона клиента.');
+  if (digits.length===10) digits='7'+digits;
+  if (digits[0]==='8' && digits.length===11) digits='7'+digits.slice(1);
+  if (digits.length<10) return alert('Проверьте номер телефона.');
+  window.location.href='tel:+'+digits;
+}
+async function openMaxContact() {
+  const raw=String(document.getElementById('crmPhone')?.value||'').trim();
+  const digits=raw.replace(/\D/g,'');
+  if (!digits) return alert('Сначала укажите номер телефона клиента.');
+  try {
+    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(raw);
+    else {
+      const tmp=document.createElement('textarea'); tmp.value=raw; tmp.style.position='fixed'; tmp.style.opacity='0';
+      document.body.appendChild(tmp); tmp.select(); document.execCommand('copy'); tmp.remove();
+    }
+    alert('Номер скопирован. Откройте MAX и найдите контакт по номеру. Прямой звонок MAX по номеру не запускается: для этого нужен проверенный официальный deep link/интерфейс MAX.');
+  } catch(e) {
+    alert('Не удалось скопировать номер. Откройте MAX и введите номер вручную.');
+  }
+}
+function duplicateRecordById(id) {
+  const record=crmCache.find(r=>String(r.id)===String(id));
+  if (!record) return alert('Запись не найдена.');
+  if (!canCreateOppositeDistributor(record)) return alert('Дублирование недоступно: для этого ИНН разрешена только одна запись ЭТМ и одна запись РС.');
+  const sourceDist=canonicalDistributor(record.distributor);
+  const targetDist=sourceDist==='ЭТМ'?'РС':'ЭТМ';
+  const pair=validateClientPair(record.inn,targetDist,null);
+  if (!pair.ok) return alert(pair.error);
+  openCrmModal();
+  document.getElementById('crmModalTitle').textContent='Дублирование записи';
+  document.getElementById('crmRegion').value=record.region||'';
+  document.getElementById('crmCity').value=record.city||'';
+  document.getElementById('crmOffice').value=record.office||'';
+  document.getElementById('crmClient').value=record.client||'';
+  document.getElementById('crmInn').value=record.inn||'';
+  document.getElementById('crmPhone').value=record.phone||'';
+  document.getElementById('crmClientStatus').value=record.clientStatus||'';
+  document.getElementById('crmDistributor').value=targetDist;
+  document.getElementById('crmActions').value=record.actions==='—'?'':(record.actions||'');
+  document.getElementById('crmAmount').value=record.amount||'';
+  document.getElementById('crmPlan').value=record.plan==='—'?'':(record.plan||'');
+  document.getElementById('crmDeadline').value=record.deadline==='—'?'':(record.deadline||'');
+  document.getElementById('crmComment').value=record.comment||'';
+  if(pickerWidgets.crmObservers) pickerWidgets.crmObservers.setSelected(String(record.observers||'').split(',').map(s=>s.trim()).filter(Boolean));
+  currentPhotos=(record.photos||[]).map(p=>({id:p.id,url:p.url,full:p.full,name:p.name||''}));
+  renderPhotoPreview();
+  document.getElementById('submitBtn').textContent='📋 Создать запись для '+targetDist;
+  validateInnOnInput(document.getElementById('crmInn'));
+}
+
 function renderCrmTable() {
   populateAuthorFilter();
   const data = crmCache; const tbody = document.getElementById('crmTableBody'); const empty = document.getElementById('crmEmpty');
@@ -2623,16 +2658,16 @@ function renderCrmTable() {
         <td style="text-align:left;font-weight:400;white-space:normal;min-width:150px;">${escapeHtml(r.actions)}</td>
         <td class="num">${formattedAmount}</td>
         <td><span style="background:${r.distributor === 'ЭТМ' ? '#e0f2fe' : '#fee2e2'};color:${r.distributor === 'ЭТМ' ? '#0369a1' : '#b91c1c'};padding:4px 8px;border-radius:4px;font-size:12px;font-weight:600;">${r.distributor}</span></td>
-        <td>${renderClientStatusBadge(r.clientStatus)}</td>
+        <td>${clientStatusBadge(r.clientStatus)}</td>
         <td style="text-align:left;font-weight:400;white-space:normal;min-width:150px;">${escapeHtml(r.plan)}</td>
         <td style="text-align:left;font-weight:400;white-space:normal;min-width:150px;font-size:13px;">${r.comment ? escapeHtml(r.comment) : '—'}</td>
         <td>${formattedDate} ${isOverdue ? '⚠️' : ''}</td>
         <td style="text-align:left;font-size:12px;line-height:1.5;">${observersHTML}</td>
         <td style="text-align:left;">${photosHTML}</td>
-        <td style="text-align:left;"><button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); openTaskModal('${sid}')">➕ Задача</button></td>
+        <td style="text-align:left;"><button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); openTaskModal('${sid}')">➕ Задача</button>${canCreateOppositeDistributor(r) ? `<button class="btn btn-outline btn-sm duplicate-record-btn" onclick="event.stopPropagation(); duplicateRecordById('${sid}')">📋 Дублировать</button>` : ''}</td>
         <td style="text-align:left;">${historyHTML}</td>
         ${isAdmin ? `<td style="text-align:left;"><button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); reassignAuthor('${sid}')">🔄 Автор</button></td>` : ''}
-        <td style="text-align:left;">${canEdit && r.distributor === 'РС' && !crmCache.some(x => String(x.inn||'').trim() === String(r.inn||'').trim() && x.distributor === 'ЭТМ') ? `<button class="btn btn-outline btn-sm" title="Создать запись ЭТМ на основе РС" onclick="event.stopPropagation(); duplicateRowById('${sid}')">📋 Дублировать</button>` : ''} ${canEdit ? `<button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); editRowById('${sid}')">✏️</button>` : '<span style="color:var(--text-muted);font-size:12px;">—</span>'}</td>
+        <td style="text-align:left;">${canEdit ? `<button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); editRowById('${sid}')">✏️</button>` : '<span style="color:var(--text-muted);font-size:12px;">—</span>'}</td>
       </tr>`;
     }).join('');
 
@@ -2654,7 +2689,8 @@ function renderCrmTable() {
           <div class="mobile-card-header">
             <div>
               <div class="mobile-card-title">${escapeHtml(r.client)}</div>
-              <div class="mobile-card-inn">ИНН: ${escapeHtml(r.inn || '—')}</div><div style="margin-top:6px;">${renderClientStatusBadge(r.clientStatus)}</div>
+              <div class="mobile-card-inn">ИНН: ${escapeHtml(r.inn || '—')}</div>
+              <div style="margin-top:5px;">${clientStatusBadge(r.clientStatus)}</div>
             </div>
             <div class="mobile-card-status ${isOverdue ? 'overdue' : 'normal'}">
               ${isOverdue ? '⚠️ Просрочено' : '✅ В норме'}
@@ -2668,6 +2704,7 @@ function renderCrmTable() {
             <button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); ${canEdit ? `editRowById('${sid}')` : `showClientHistory('${sid}')`}">
               Подробнее
             </button>
+            ${canCreateOppositeDistributor(r) ? `<button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); duplicateRecordById('${sid}')">📋 Дублировать</button>` : ''}
           </div>
         </div>
       `;
