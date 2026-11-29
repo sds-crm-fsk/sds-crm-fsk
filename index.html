@@ -352,6 +352,94 @@ body.dark-theme .modal-overlay{background:rgba(2,6,23,.78)}
 body.dark-theme tr[style*="background:#fffdf5"]{background:#302914!important}
 body.dark-theme .plan-card p,body.dark-theme .selection-subtitle{color:#aab8ca}
 .theme-toggle-btn{white-space:nowrap}
+
+@media (max-width: 767px) {
+  body { font-size: 14px; }
+  .app-header { padding: 10px 12px; gap: 6px 8px; flex-wrap: nowrap; }
+  .sds-logo { height: 30px; max-width: 90px; }
+  .lc-logo { height: 26px; max-width: 78px; margin-left: 4px; }
+  .header-user .email { display: none; }
+  .header-user .role-badge { font-size: 10px; padding: 2px 8px; }
+  .header-user .btn-logout { font-size: 11px; padding: 5px 8px; }
+  .theme-toggle-btn { font-size: 11px !important; padding: 5px 8px !important; }
+  #planView, #crmView, #adminView, #tasksView, #helpView, #dashboardView, #contactsView { padding: 12px 12px 80px; }
+  .plan-nav { margin-bottom: 12px; }
+  .dashboard-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .dashboard-title h2 { font-size: 20px; }
+  .dashboard-title p { font-size: 13px; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi-card { padding: 14px; }
+  .kpi-value { font-size: 20px; }
+  .kpi-label { font-size: 11px; }
+  .kpi-hint { font-size: 11px; }
+  .section-card { padding: 14px; border-radius: 12px; }
+  .section-title { font-size: 15px; margin-bottom: 10px; }
+  .plans-grid { grid-template-columns: 1fr; gap: 12px; }
+  .selection-title { font-size: 22px; }
+  .selection-subtitle { font-size: 14px; margin-bottom: 20px; }
+  .plan-card { padding: 16px; }
+  .plan-logo-container { height: 60px; margin-bottom: 12px; }
+  .half-tabs { width: 100%; }
+  .half-tab { flex: 1; padding: 8px 10px; font-size: 12px; }
+  .form-row-2 { grid-template-columns: 1fr !important; }
+  .form-group input, .form-group select, .form-group textarea { font-size: 16px; }
+  .crm-toolbar-bottom { flex-direction: column; }
+  .crm-toolbar-bottom .btn { width: 100%; }
+  .tasks-toolbar { flex-direction: column; align-items: stretch; }
+  .tasks-toolbar > * { width: 100%; }
+  .modal-overlay { padding: 0; }
+  .modal-card { max-width: 100% !important; width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; margin: 0; }
+  .modal-header { padding: 14px 16px; position: sticky; top: 0; background: white; z-index: 5; }
+  .modal-body { padding: 14px 16px; }
+  .modal-footer { padding: 12px 16px; position: sticky; bottom: 0; background: white; z-index: 5; border-top: 1px solid var(--border); }
+  .modal-footer .btn { flex: 1; }
+  .crm-filters { padding: 10px; gap: 8px; }
+  .crm-filters input, .crm-filters select { font-size: 16px; width: 100%; }
+  .mobile-card-container { display: flex !important; }
+  .table-scroll-outer { display: none !important; }
+  .scroll-nav { display: none !important; }
+  .selection-bar { left: 8px; right: 8px; bottom: 8px; transform: none; flex-wrap: wrap; gap: 6px; }
+  .selection-bar .btn { flex: 1 1 45%; font-size: 12px; }
+  .dash-grid { grid-template-columns: 1fr; gap: 12px; }
+  .dash-card { padding: 14px; }
+  .pie-legend { font-size: 12px; }
+  .table-container { font-size: 12px; }
+  .admin-table th, .admin-table td { padding: 8px 6px; font-size: 11px; }
+  .admin-table .row-actions { flex-direction: column; }
+  .admin-table .row-actions .btn { width: 100%; font-size: 11px; }
+  .kanban-wrapper { gap: 8px; padding-bottom: 12px; }
+  .kanban-col { min-width: 260px; max-width: 260px; }
+  .sync-panel { bottom: 70px; right: 8px; left: 8px; width: auto; }
+}
+@media (max-width: 420px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .plan-logo-container { height: 50px; }
+  .header-user .role-badge { display: none; }
+}
+@supports (padding: max(0px)) {
+  .app-header { padding-top: max(10px, env(safe-area-inset-top)); }
+  #planView, #crmView, #adminView, #tasksView, #helpView, #dashboardView, #contactsView { padding-bottom: max(80px, env(safe-area-inset-bottom)); }
+}
+
+.kanban-wrapper { overflow-x: auto; padding: 4px 0 16px; }
+.kanban-board { display: flex; gap: 12px; align-items: flex-start; min-height: 400px; }
+.kanban-col { flex: 0 0 auto; min-width: 280px; max-width: 320px; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; max-height: 70vh; }
+.kanban-col-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; margin-bottom: 8px; padding: 6px 8px; border-radius: 8px; background: white; border: 1px solid var(--border); }
+.kanban-col-header .count { font-size: 11px; background: var(--primary); color: white; border-radius: 12px; padding: 2px 8px; }
+.kanban-col-body { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+.kanban-card { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 10px; cursor: grab; font-size: 13px; box-shadow: var(--shadow-sm); transition: transform .12s ease, box-shadow .12s ease; }
+.kanban-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.kanban-card .kc-title { font-weight: 700; margin-bottom: 4px; line-height: 1.2; }
+.kanban-card .kc-sub { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+.kanban-card .kc-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-top: 6px; gap: 6px; }
+.kanban-card .kc-amount { font-weight: 800; color: var(--primary); font-size: 13px; }
+body.dark-theme .kanban-col { background: #0f1a2e; border-color: #334155; }
+body.dark-theme .kanban-col-header { background: #182235; border-color: #334155; color: #e2e8f0; }
+body.dark-theme .kanban-card { background: #182235; border-color: #334155; color: #e2e8f0; }
+@media (max-width: 767px) {
+  .kanban-col { min-width: 240px; max-width: 240px; }
+  .kanban-col-body { max-height: 60vh; }
+}
 </style>
 </head>
 <body>
@@ -573,6 +661,19 @@ body.dark-theme .plan-card p,body.dark-theme .selection-subtitle{color:#aab8ca}
       <button class="btn btn-primary" onclick="openCrmModal()" style="width:100%;">➕ Добавить новую запись</button>
     </div>
 
+<div style="display:flex; gap:8px; align-items:center; margin-bottom:12px; flex-wrap:wrap;">
+  <div class="half-tabs" id="crmViewTabs" style="width:auto;">
+    <button class="half-tab active" data-view="table" onclick="switchCrmView('table')">📋 Таблица</button>
+    <button class="half-tab" data-view="kanban" onclick="switchCrmView('kanban')">🗂 Канбан</button>
+  </div>
+  <select id="crmKanbanGroupBy" onchange="renderKanban()" style="display:none;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;">
+    <option value="clientStatus">По статусу клиента</option>
+    <option value="status">По статусу записи</option>
+    <option value="distributor">По дистрибьютору</option>
+    <option value="region">По региону</option>
+  </select>
+</div>
+
     <div class="crm-filters">
       <input type="text" class="search-box" id="crmSearch" placeholder="🔍 Поиск..." oninput="renderCrmTable()">
       <select id="crmFilterRegion" onchange="renderCrmTable()"><option value="">Все регионы</option></select>
@@ -640,6 +741,10 @@ body.dark-theme .plan-card p,body.dark-theme .selection-subtitle{color:#aab8ca}
       </div>
       <div id="crmTotals" class="crm-totals hidden"></div>
     </div>
+
+<div id="kanbanContainer" class="kanban-wrapper hidden">
+  <div id="kanbanBoard" class="kanban-board"></div>
+</div>
 
     <div class="crm-toolbar-bottom">
       <button class="btn btn-outline" onclick="exportCRMJson()">📄 Экспорт JSON</button>
@@ -1368,6 +1473,28 @@ body.dark-theme .plan-card p,body.dark-theme .selection-subtitle{color:#aab8ca}
   <div style="display:flex; gap:6px;">
     <button class="btn btn-primary btn-sm" onclick="processSyncQueue(true)" style="flex:1;">🔄 Синхронизировать</button>
     <button class="btn btn-outline btn-sm" onclick="toggleSyncPanel()">✕</button>
+  </div>
+</div>
+
+<!-- АВТОИСТОРИЯ: подтверждение -->
+<div id="autoHistoryModal" class="modal-overlay hidden">
+  <div class="modal-card" style="max-width: 560px;">
+    <div class="modal-header"><h3>📜 Внести изменение в историю?</h3><button class="btn btn-outline btn-sm" onclick="closeAutoHistoryModal()">✕</button></div>
+    <div class="modal-body">
+      <p style="margin:0 0 12px;color:var(--text-muted);font-size:14px;">
+        Вы изменили «Выполненные действия». Добавить это изменение как новый этап в историю клиента <b id="autoHistoryClient"></b>?
+      </p>
+      <div class="form-group"><label>Было</label><div id="autoHistoryOld" style="padding:10px 12px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;font-size:13px;white-space:pre-wrap;"></div></div>
+      <div class="form-group"><label>Стало</label><div id="autoHistoryNew" style="padding:10px 12px;background:#f0f7ff;border:1px solid #cfe0f3;border-radius:8px;font-size:13px;white-space:pre-wrap;"></div></div>
+      <div class="form-group"><label>Дата этапа</label><input type="date" id="autoHistoryDate"></div>
+      <div class="form-group"><label>Действие</label><input type="text" id="autoHistoryAction" placeholder="Например: Отгружено..."></div>
+      <div class="form-group"><label>Комментарий</label><textarea id="autoHistoryComment" placeholder="Дополнительно..."></textarea></div>
+      <div id="autoHistoryMsg" class="auth-message"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="skipAutoHistory()">⏭ Пропустить</button>
+      <button class="btn btn-primary" onclick="confirmAutoHistory()">✅ Добавить в историю</button>
+    </div>
   </div>
 </div>
 
@@ -2232,6 +2359,15 @@ async function submitCRM() {
     }
   }
 
+  if (editingId) {
+    const existing = crmCache.find(x => String(x.id) === String(editingId));
+    const oldActions = String((existing && existing.actions) || '').trim();
+    const newActions = document.getElementById('crmActions').value.trim();
+    if (existing && oldActions !== newActions && (oldActions || newActions)) {
+      const choice = await new Promise((resolve) => { openAutoHistoryModal(oldActions, newActions, existing, resolve); });
+    }
+  }
+
   const recordId = editingId || (String(Date.now()) + '_' + Math.floor(Math.random() * 1000));
   const pairCheck = validateClientPair(inn, distributor, editingId);
   if (!pairCheck.ok) { alert(pairCheck.error); return; }
@@ -2587,18 +2723,42 @@ function callClientPhone() {
   window.location.href='tel:+'+digits;
 }
 async function openMaxContact() {
-  const raw=String(document.getElementById('crmPhone')?.value||'').trim();
-  const digits=raw.replace(/\D/g,'');
+  const raw = String(document.getElementById('crmPhone')?.value || '').trim();
+  const digits = raw.replace(/\D/g, '');
   if (!digits) return alert('Сначала укажите номер телефона клиента.');
+  let normalized = digits;
+  if (normalized.length === 10) normalized = '7' + normalized;
+  if (normalized[0] === '8' && normalized.length === 11) normalized = '7' + normalized.slice(1);
+
+  // Копируем номер
   try {
-    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(raw);
+    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText('+' + normalized);
     else {
-      const tmp=document.createElement('textarea'); tmp.value=raw; tmp.style.position='fixed'; tmp.style.opacity='0';
+      const tmp = document.createElement('textarea');
+      tmp.value = '+' + normalized; tmp.style.position = 'fixed'; tmp.style.opacity = '0';
       document.body.appendChild(tmp); tmp.select(); document.execCommand('copy'); tmp.remove();
     }
-    alert('Номер скопирован. Откройте MAX и найдите контакт по номеру. Прямой звонок MAX по номеру не запускается: для этого нужен проверенный официальный deep link/интерфейс MAX.');
-  } catch(e) {
-    alert('Не удалось скопировать номер. Откройте MAX и введите номер вручную.');
+  } catch (e) { /* ignore */ }
+
+  const ua = navigator.userAgent || '';
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  const deepLink = 'max://';
+  const webLink = 'https://max.ru/';
+
+  if (isMobile) {
+    // Пытаемся открыть приложение MAX. Если через 1.2с страница всё ещё видима — открываем веб-версию.
+    const start = Date.now();
+    const timer = setTimeout(() => {
+      if (Date.now() - start < 1500 && !document.hidden) {
+        window.open(webLink, '_blank');
+      }
+    }, 1200);
+    window.location.href = deepLink;
+    setTimeout(() => clearTimeout(timer), 3000);
+    alert('Номер +' + normalized + ' скопирован. В MAX найдите контакт по номеру (вставьте из буфера) и позвоните/напишите.');
+  } else {
+    window.open(webLink, '_blank');
+    alert('Номер +' + normalized + ' скопирован. В MAX (веб) найдите контакт по номеру и позвоните/напишите.');
   }
 }
 function duplicateRecordById(id) {
@@ -2718,6 +2878,7 @@ function renderCrmTable() {
         ${isAdmin ? `<td style="text-align:left;"><button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); reassignAuthor('${sid}')">🔄 Автор</button></td>` : ''}
         <td style="text-align:left;">${canEdit ? `<button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); editRowById('${sid}')">✏️</button>` : '<span style="color:var(--text-muted);font-size:12px;">—</span>'}</td>
       </tr>`;
+  if (crmViewMode === 'kanban') renderKanban();
     }).join('');
 
     // --- МОБИЛЬНЫЕ КАРТОЧКИ ---
@@ -3468,16 +3629,21 @@ async function handleImport(event) {
   } catch (err) { alert('Ошибка импорта: ' + err.message); }
   event.target.value = '';
 }
-function sendCRMToEmail() {
+async function sendCRMToEmail() {
   if (crmCache.length === 0) { alert('Журнал пуст'); return; }
-  const html = buildExcelHtml(crmCache); const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
-  const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'CRM_журнал_' + new Date().toISOString().slice(0,10) + '.xls';
-  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-  setTimeout(() => {
-    const subject = encodeURIComponent('Журнал CRM SDS — ' + new Date().toLocaleDateString('ru-RU'));
-    const body = encodeURIComponent('Здравствуйте!\n\nНаправляю журнал CRM.\nЗаписей: ' + crmCache.length + '\n\nExcel-файл уже скачан — прикрепите его к письму.');
-    window.location.href = 'mailto:' + EMAIL_RECIPIENT + '?subject=' + subject + '&body=' + body;
-  }, 400);
+  const html = buildExcelHtml(crmCache);
+  const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const base64 = String(reader.result).split(',')[1];
+      const fileName = 'CRM_журнал_' + new Date().toISOString().slice(0,10) + '.xls';
+      const r = await apiPost({ action: 'email.sendJournal', token: state.token, fileName, base64 });
+      if (r.ok) alert('✅ Отправлено на ' + r.sentTo);
+      else alert('Ошибка: ' + (r.error || 'не удалось отправить'));
+    } catch (e) { alert('Ошибка: ' + e.message); }
+  };
+  reader.readAsDataURL(blob);
 }
 
 /* ================= ПЛАНЫ ================= */
@@ -3708,6 +3874,107 @@ if ('serviceWorker' in navigator) {
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
 })();
+
+/* ================= АВТОИСТОРИЯ ================= */
+let _autoHistoryPending = null;
+function openAutoHistoryModal(oldText, newText, record, resolve, reject) {
+  _autoHistoryPending = { oldText, newText, recordId: String(record.id), record, resolve, reject };
+  document.getElementById('autoHistoryClient').textContent = record.client || '—';
+  document.getElementById('autoHistoryOld').textContent = oldText || '—';
+  document.getElementById('autoHistoryNew').textContent = newText || '—';
+  document.getElementById('autoHistoryDate').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('autoHistoryAction').value = newText || '';
+  document.getElementById('autoHistoryComment').value = 'Автоматически из редактирования записи';
+  document.getElementById('autoHistoryMsg').className = 'auth-message';
+  document.getElementById('autoHistoryMsg').textContent = '';
+  document.getElementById('autoHistoryModal').classList.remove('hidden');
+}
+function closeAutoHistoryModal() {
+  document.getElementById('autoHistoryModal').classList.add('hidden');
+  if (_autoHistoryPending) { try { _autoHistoryPending.resolve('skip'); } catch(e){} }
+  _autoHistoryPending = null;
+}
+function skipAutoHistory() {
+  document.getElementById('autoHistoryModal').classList.add('hidden');
+  if (_autoHistoryPending) { try { _autoHistoryPending.resolve('skip'); } catch(e){} }
+  _autoHistoryPending = null;
+}
+async function confirmAutoHistory() {
+  if (!_autoHistoryPending) return;
+  const date = document.getElementById('autoHistoryDate').value;
+  const stageAction = document.getElementById('autoHistoryAction').value.trim();
+  const comment = document.getElementById('autoHistoryComment').value.trim();
+  if (!stageAction) { const m = document.getElementById('autoHistoryMsg'); m.className = 'auth-message error'; m.textContent = 'Введите действие'; return; }
+  const btn = document.querySelector('#autoHistoryModal .btn-primary'); btn.disabled = true; btn.textContent = '⏳ Сохранение...';
+  const pending = _autoHistoryPending;
+  try {
+    const r = await apiPost({ action: 'history.add', token: state.token, recordId: pending.recordId, date, stageAction, comment });
+    if (!r.ok) throw new Error(r.error || 'Ошибка');
+    if (r.actions) { const i = crmCache.findIndex(x => String(x.id) === pending.recordId); if (i >= 0) crmCache[i].actions = r.actions; }
+    document.getElementById('autoHistoryModal').classList.add('hidden');
+    _autoHistoryPending = null;
+    try { pending.resolve('added'); } catch(e){}
+  } catch (e) { const m = document.getElementById('autoHistoryMsg'); m.className = 'auth-message error'; m.textContent = e.message; }
+  finally { btn.disabled = false; btn.textContent = '✅ Добавить в историю'; }
+}
+
+/* ================= КАНБАН ================= */
+let crmViewMode = 'table';
+function switchCrmView(mode) {
+  crmViewMode = mode;
+  document.querySelectorAll('#crmViewTabs .half-tab').forEach(b => b.classList.toggle('active', b.dataset.view === mode));
+  const kanbanSel = document.getElementById('crmKanbanGroupBy');
+  if (kanbanSel) kanbanSel.style.display = (mode === 'kanban') ? '' : 'none';
+  const isKanban = mode === 'kanban';
+  const kanban = document.getElementById('kanbanContainer');
+  const tableWrap = document.querySelector('#crmView .table-scroll-outer');
+  const mobileCards = document.getElementById('mobileCardContainer');
+  if (isKanban) {
+    if (kanban) kanban.classList.remove('hidden');
+    if (tableWrap) tableWrap.style.display = 'none';
+    if (mobileCards) mobileCards.style.display = 'none';
+    renderKanban();
+  } else {
+    if (kanban) kanban.classList.add('hidden');
+    if (tableWrap) tableWrap.style.display = '';
+    if (mobileCards) mobileCards.style.display = '';
+    renderCrmTable();
+  }
+}
+function renderKanban() {
+  const board = document.getElementById('kanbanBoard');
+  if (!board) return;
+  const groupBy = document.getElementById('crmKanbanGroupBy').value;
+  const data = getFilteredAndSortedData();
+  const groups = {};
+  data.forEach(r => {
+    let key = '';
+    if (groupBy === 'clientStatus') key = r.clientStatus || 'Не указан';
+    else if (groupBy === 'status') key = r.status || 'Новый';
+    else if (groupBy === 'distributor') key = r.distributor || '—';
+    else if (groupBy === 'region') key = r.region || 'Не указан';
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(r);
+  });
+  const keys = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'ru'));
+  if (keys.length === 0) { board.innerHTML = '<div style="padding:30px;color:var(--text-muted);">Нет записей</div>'; return; }
+  board.innerHTML = keys.map(key => {
+    const items = groups[key];
+    const sum = items.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    const cards = items.map(r => {
+      const amount = r.amount > 0 ? Number(r.amount).toLocaleString('ru-RU') + ' ₽' : '—';
+      return `<div class="kanban-card" onclick="editRowById('${r.id}')">
+        <div class="kc-title">${escapeHtml(r.client || '—')}</div>
+        <div class="kc-sub">ИНН: ${escapeHtml(r.inn || '—')} · ${escapeHtml(r.city || '—')}</div>
+        <div class="kc-row"><span>${escapeHtml(r.distributor || '—')}</span><span class="kc-amount">${amount}</span></div>
+      </div>`;
+    }).join('');
+    return `<div class="kanban-col">
+      <div class="kanban-col-header"><span>${escapeHtml(key)}</span><span class="count">${items.length} · ${sum.toLocaleString('ru-RU')} ₽</span></div>
+      <div class="kanban-col-body">${cards}</div>
+    </div>`;
+  }).join('');
+}
 
 </script>
 </body>
