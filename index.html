@@ -2798,7 +2798,7 @@ function renderCrmTable() {
   const totals = document.getElementById('crmTotals'); const banner = document.getElementById('deadlineBanner');
   const isKam = ['admin', 'kam_etm', 'kam_rs'].includes(state.role); const isAdmin = state.role === 'admin';
   const myEmail = String(state.email || '').toLowerCase(); const currentDeadlineFilter = document.getElementById('crmFilterDeadline').value;
-
+ if (crmViewMode === 'kanban') renderKanban();
   if (data.length > 0) {
     const today = new Date(); today.setHours(0,0,0,0); 
     const dayOfWeek = today.getDay() || 7; 
@@ -2878,7 +2878,6 @@ function renderCrmTable() {
         ${isAdmin ? `<td style="text-align:left;"><button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); reassignAuthor('${sid}')">🔄 Автор</button></td>` : ''}
         <td style="text-align:left;">${canEdit ? `<button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); editRowById('${sid}')">✏️</button>` : '<span style="color:var(--text-muted);font-size:12px;">—</span>'}</td>
       </tr>`;
-  if (crmViewMode === 'kanban') renderKanban();
     }).join('');
 
     // --- МОБИЛЬНЫЕ КАРТОЧКИ ---
