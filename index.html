@@ -4602,31 +4602,54 @@ async function handleRpCardsImport(event) {
   try {
     const buf = await file.arrayBuffer();
     if (typeof XLSX === 'undefined') throw new Error('Библиотека Excel не загружена');
-    const wb = XLSX.read(new Uint8Array(buf), { type:'array', cellDates:true });
+    const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: true });
     const sheet = wb.Sheets[wb.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(sheet, { header:1, raw:true, defval:'' });
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: '' });
     if (rows.length < 2) throw new Error('Файл пуст');
+    const header = rows[0].map(h => String(h || '').trim().toLowerCase());
+    const colEmail = header.findIndex(h => h.includes('email') || h.includes('почт') || h.includes('логин'));
+    const colFio = header.findIndex(h => h.includes('фио'));
+    const colDist = header.findIndex(h => h.includes('дистриб'));
+    const colHalf = header.findIndex(h => h.includes('полугод'));
+    const colYear = header.findIndex(h => h === 'год');
+    const monthCols = [];
+    header.forEach((h, i) => {
+      const m = h.match(/^([а-яё]+)\s*(\d{4})$/i);
+      if (m) monthCols.push({ idx: i, name: m[1], year: m[2] });
+    });
     const cards = [];
     for (let i = 1; i < rows.length; i++) {
       const row = rows[i];
-      if (!row[0]) continue;
+      const rpEmail = String(colEmail >= 0 ? row[colEmail] : '').trim().toLowerCase();
+      if (!rpEmail) continue;
+      const rawDist = String(colDist >= 0 ? row[colDist] : '').toLowerCase();
+      const distributor = (rawDist.includes('рс') || rawDist.includes('рус')) ? 'РС' : 'ЭТМ';
+      const rawHalf = String(colHalf >= 0 ? row[colHalf] : '');
+      const half = rawHalf.includes('2') ? '2' : '1';
+      const year = Number(colYear >= 0 ? row[colYear] : 0) || new Date().getFullYear() + 1;
+      const months = [];
+      for (const mc of monthCols) {
+        const v = Number(String(row[mc.idx]).replace(/\s/g, '').replace(',', '.')) || 0;
+        const ex = months.find(m => m.name.toLowerCase() === mc.name);
+        if (ex) ex['y' + mc.year] = v;
+        else months.push({ name: mc.name.charAt(0).toUpperCase() + mc.name.slice(1), ['y' + mc.year]: v });
+      }
       cards.push({
         id: 'rpc_imp_' + Date.now() + '_' + i,
-        rpFio: String(row[0] || '').trim(),
-        distributor: (String(row[1] || '').toLowerCase().includes('рс') || String(row[1] || '').toLowerCase().includes('рус')) ? 'РС' : 'ЭТМ',
-        half: String(row[2] || '1').trim(),
-        year: Number(row[3]) || new Date().getFullYear() + 1,
-        months: [], kpis: [], actions: [], clients: []
+        rpEmail, distributor, half, year, months,
+        rpFio: String(colFio >= 0 ? row[colFio] : '').trim(),
+        kpis: [], actions: [], clients: []
       });
     }
     if (cards.length === 0) throw new Error('Нет данных');
-    const r = await apiPost({ action:'rpcard.import', token: state.token, cards });
+    const r = await apiPost({ action: 'rpcard.import', token: state.token, cards });
     if (!r.ok) throw new Error(r.error || 'Ошибка импорта');
-    alert('✅ Импортировано карточек: ' + cards.length);
+    alert('✅ Сохранено карточек: ' + (r.imported ?? 0) + ' из ' + cards.length);
     await loadRpCards(true);
   } catch (e) { alert('Ошибка импорта: ' + e.message); }
   event.target.value = '';
 }
+
 async function emailRpCards() {
   if (rpCardsCache.length === 0) { alert('Карточек нет'); return; }
   try {
