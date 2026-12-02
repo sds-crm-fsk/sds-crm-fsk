@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0070C0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+defer: <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <style>
 /* ================= ПЕРЕМЕННЫЕ ================= */
@@ -4602,10 +4602,27 @@ async function handleRpCardsImport(event) {
   if (!file) return;
   try {
     const buf = await file.arrayBuffer();
-    if (typeof XLSX === 'undefined') throw new Error('Библиотека Excel не загружена');
-    const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: true });
-    const sheet = wb.Sheets[wb.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: '' });
+let rows;
+if (typeof XLSX !== 'undefined') {
+  const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: true });
+  const sheet = wb.Sheets[wb.SheetNames[0]];
+  rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: '' });
+} else {
+  const text = new TextDecoder('utf-8').decode(buf);
+  const doc = new DOMParser().parseFromString(text, 'text/html');
+  const table = doc.querySelector('table');
+  if (table) {
+    rows = [];
+    table.querySelectorAll('tr').forEach(tr => {
+      const cells = [];
+      tr.querySelectorAll('td,th').forEach(td => cells.push(td.textContent.trim()));
+      if (cells.length) rows.push(cells);
+    });
+  } else {
+    rows = parseCsvRows(text);
+  }
+}
+
     if (rows.length < 2) throw new Error('Файл пуст');
     const header = rows[0].map(h => String(h || '').trim().toLowerCase());
     const colEmail = header.findIndex(h => h.includes('email') || h.includes('почт') || h.includes('логин'));
@@ -4650,6 +4667,32 @@ async function handleRpCardsImport(event) {
   } catch (e) { alert('Ошибка импорта: ' + e.message); }
   event.target.value = '';
 }
+
+function parseCsvRows(text) {
+  text = String(text || '').replace(/^\uFEFF/, '');
+  const first = (text.split(/\r?\n/)[0] || '');
+  const delim = (first.split(';').length > first.split(',').length) ? ';' : ',';
+  const rows = []; let row = [], field = '', inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; }
+      else field += ch;
+    } else {
+      if (ch === '"') inQ = true;
+      else if (ch === delim) { row.push(field); field = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); field = '';
+        if (row.some(c => c !== '')) rows.push(row);
+        row = [];
+      } else field += ch;
+    }
+  }
+  if (field !== '' || row.length) { row.push(field); if (row.some(c => c !== '')) rows.push(row); }
+  return rows;
+}
+
 
 async function emailRpCards() {
   if (rpCardsCache.length === 0) { alert('Карточек нет'); return; }
