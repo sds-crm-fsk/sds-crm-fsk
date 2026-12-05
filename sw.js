@@ -1,4 +1,4 @@
-const VERSION = 'v75'; // <-- МЕНЯЙТЕ ПРИ КАЖДОМ ОБНОВЛЕНИИ HTML!
+const VERSION = 'v77'; // <-- МЕНЯЙТЕ ПРИ КАЖДОМ ОБНОВЛЕНИИ HTML!
 const CACHE_NAME = `sds-crm-${VERSION}`;
 
 const APP_STATIC_RESOURCES = [
