@@ -222,7 +222,8 @@ tfoot td{background:#f8fafc;font-weight:700;border-bottom:none;}
   border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card-bg);font:inherit;font-size:13px;
   cursor:pointer;text-align:left;color:var(--text-main);}
 .msf-btn.active{border-color:var(--primary);color:var(--primary);font-weight:700;background:#f0f7ff;}
-.msf-panel{position:absolute;top:calc(100% + 4px);left:0;min-width:250px;max-height:320px;overflow-y:auto;
+.msf-panel{position:absolute;top:calc(100% + 4px);left:0;min-width:250px;max-width:calc(100vw - 32px);max-height:320px;
+  overflow-y:auto;overflow-x:hidden;
   background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-sm);
   box-shadow:0 12px 30px rgba(0,0,0,.15);z-index:70;padding:8px;}
 .msf-panel.hidden{display:none;}
@@ -232,6 +233,12 @@ tfoot td{background:#f8fafc;font-weight:700;border-bottom:none;}
 .msf-opt:hover{background:#f0f7ff;}
 .msf-opt input{accent-color:var(--primary);cursor:pointer;width:16px;height:16px;flex:0 0 auto;}
 .msf-empty{padding:10px;text-align:center;color:var(--text-muted);font-size:12px;}
+.msf-search{width:100%;box-sizing:border-box;padding:6px 10px;margin:0 0 6px;border:1px solid var(--border);
+  border-radius:6px;font:inherit;font-size:13px;background:var(--card-bg);color:var(--text-main);outline:none;}
+.msf-search:focus{border-color:var(--primary);}
+/* подпись опции всегда рядом с чекбоксом, без уезда за край */
+.msf-opt{justify-content:flex-start;}
+.msf-opt span,.msf-opt label{margin-left:0 !important;margin-right:auto;flex:1 1 auto;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
 /* ================= КОНТАКТЫ (п.2, п.5, п.14) ================= */
 .contacts-block{display:flex;flex-direction:column;gap:8px;}
@@ -283,6 +290,7 @@ tfoot td{background:#f8fafc;font-weight:700;border-bottom:none;}
 .modal-header h3{margin:0;font-size:18px;}
 .modal-body{padding:18px 22px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;}
 .modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}
+
 
 /* ================= ЗАГРУЗКА ФАЙЛОВ ================= */
 .photo-thumbs{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;}
@@ -1251,6 +1259,7 @@ body.theme-haki{
         <div class="msf" data-msf="soDept"></div>
         <div class="msf" data-msf="soDYear"></div>
         <div class="msf" data-msf="soDMonth"></div>
+        <input type="text" id="soDetailSearch" class="search-box" placeholder="🔍 Поиск по таблице: отдел, регион, сумма..." oninput="renderSellout()">
       </div>
       <div class="table-container">
         <table><thead><tr>
@@ -1529,7 +1538,7 @@ body.theme-haki{
           </div>
         </div>
 
-        <div class="form-group">
+        <div class="form-group" style="display:none">
           <label>Телефон клиента</label>
           <div class="phone-contact-row">
             <input type="tel" id="crmPhone" placeholder="Любой формат, например 812 123-45-67" inputmode="tel" autocomplete="tel" oninput="onClientPhoneInput(this)">
@@ -2005,7 +2014,7 @@ const EMAIL_RECIPIENT = '79188954824@yandex.ru';
 const MAX_FILE_SIZE_KB = 2048;
 const AUTOREFRESH_MS = 15000;
 const SYNC_POLL_MS = 30000;
-const REGIONS = ['Московский регион','Поволжский регион','Регион Средняя Волга','Северо-Западный регион','Сибирский регион','Уральский регион','Центрально-Черноземный регион','Центральный регион','Южный регион'];
+const REGIONS = ['Московский регион','Поволжский регион','Регион Средняя Волга','Северо-Западный регион','Сибирский регион','Уральский регион','Центрально-Черноземный регион','Центральный регион','Южный регион','Поволжье','Северо-Запад','Сибирь','Урал ЭТМ','Центр','Юг'];
 const CLIENT_STATUSES = ['Новый','В работе','Переговоры','Клиент','Отказ','Неактивен'];
 const CLIENT_STATUS_VIEW = {
   'Новый':['🆕 Новый','#eff6ff','#1d4ed8'],
@@ -2697,6 +2706,10 @@ function createPickerWidget(opts) {
 const msfState = { region:new Set(), city:new Set(), office:new Set(), distributor:new Set(), author:new Set(),
   clientStatus:new Set(), deadline:new Set(), rpDist:new Set(), rpEmail:new Set(), soDist:new Set(), soYear:new Set(), soMonth:new Set(),
   soDDist:new Set(), soRegion:new Set(), soDept:new Set(), soDYear:new Set(), soDMonth:new Set(), soMxDept:new Set() };
+const msfSearchQ = {};
+const MSF_SEARCH_KEYS = { soRegion:1, soDept:1, soMxDept:1 };
+const MONTH_NAMES_RU = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+function soMonthName(m) { const n = Number(m); return (n >= 1 && n <= 12) ? MONTH_NAMES_RU[n - 1] : String(m || ''); }
 const MSF_LABELS = { region:'Регион', city:'Город', office:'Офис продаж', distributor:'Дистрибьютор', author:'РП (автор)',
   clientStatus:'Статус клиента', deadline:'Дедлайн', rpDist:'Дистрибьютор', rpEmail:'РП', soDist:'Дистрибьютор', soYear:'Год', soMonth:'Месяц',
   soDDist:'Дистрибьютор', soRegion:'Регион', soDept:'Отдел', soDYear:'Год', soDMonth:'Месяц', soMxDept:'Отдел' };
@@ -2732,7 +2745,7 @@ function msfValues(key) {
     case 'rpEmail': return uniq(rpCardsCache.map(c => c.rpEmail));
     case 'soDist': return uniq(selloutCache.map(s => s.distributor));
     case 'soYear': return uniq(selloutCache.map(s => String(s.year || '')));
-    case 'soMonth': return uniq(selloutCache.map(s => String(s.month || '')));
+    case 'soMonth': return uniq(selloutCache.map(s => String(s.month || ''))).sort((a,b) => Number(a) - Number(b));
     case 'soDDist': return uniq(soDetailBase()
       .filter(s => msfMatch('soRegion', s.region) && msfMatch('soDept', s.department))
       .map(s => s.distributor));
@@ -2751,7 +2764,7 @@ function msfValues(key) {
       .map(s => String(s.year || '')));
     case 'soDMonth': return uniq(soDetailBase()
       .filter(s => msfMatch('soRegion', s.region) && msfMatch('soDept', s.department) && msfMatch('soDYear', String(s.year || '')))
-      .map(s => String(s.month || '')));
+      .map(s => String(s.month || ''))).sort((a,b) => Number(a) - Number(b));
        case 'soMxDept': return uniq(soDetailBase().map(s => s.department));
 
 
@@ -2761,7 +2774,7 @@ function msfValues(key) {
 function msfOptionLabel(key, val) {
   if (key === 'deadline') { const f = MSF_DEADLINES.find(x => x[0] === val); return f ? f[1] : val; }
   if (key === 'author' || key === 'rpEmail') return getUserDisplayName(val);
-  if (key === 'soMonth' || key === 'soDMonth') { const n = Number(val); return n >= 1 && n <= 12 ? ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'][n-1] : val; }
+  if (key === 'soMonth' || key === 'soDMonth') return soMonthName(val);
   return val;
 }
 function renderMsf(key) {
@@ -2772,7 +2785,9 @@ function renderMsf(key) {
   const sel = msfState[key] || new Set();
   const values = msfValues(key);
   const label = MSF_LABELS[key] || key;
-  const btnText = sel.size === 0 ? `Все: ${label}` : `${label}: ${sel.size}`;
+  const btnText = sel.size === 0 ? `Все: ${label}`
+    : (sel.size === 1 && (key === 'soDMonth' || key === 'soMonth' || key === 'soDYear' || key === 'soYear')) ? `${label}: ${msfOptionLabel(key, [...sel][0])}`
+    : `${label}: ${sel.size}`;
   host.innerHTML = `
     <button type="button" class="msf-btn ${sel.size ? 'active' : ''}" onclick="toggleMsfPanel('${key}', event)">
       <span>${escapeHtml(btnText)}</span><span style="font-size:10px;">▼</span>
@@ -2783,6 +2798,7 @@ function renderMsf(key) {
         <button type="button" onclick="msfClear('${key}')">Снять</button>
         <button type="button" onclick="closeMsfPanel('${key}')" style="margin-left:auto;">✓ Готово</button>
       </div>
+      ${MSF_SEARCH_KEYS[key] ? `<input type="text" class="msf-search" placeholder="🔍 Поиск..." value="${escapeHtml(msfSearchQ[key] || '')}" oninput="msfSearch('${key}', this.value)">` : ''}
       <div class="msf-list">
         ${values.length === 0 ? '<div class="msf-empty">Нет данных</div>' : values.map(v => `
           <label class="msf-opt">
@@ -2790,7 +2806,24 @@ function renderMsf(key) {
             <span>${escapeHtml(msfOptionLabel(key, v))}</span>
           </label>`).join('')}
       </div>
+      ${MSF_SEARCH_KEYS[key] ? '<div class="msf-empty msf-search-empty" style="display:none;">Не найдено</div>' : ''}
     </div>`;
+  if (MSF_SEARCH_KEYS[key] && msfSearchQ[key]) msfSearch(key, msfSearchQ[key]);
+}
+function msfSearch(key, q) {
+  msfSearchQ[key] = q;
+  const panel = document.getElementById('msfPanel_' + key);
+  if (!panel) return;
+  const nq = String(q || '').trim().toLowerCase();
+  const opts = panel.querySelectorAll('.msf-opt');
+  let visible = 0;
+  opts.forEach(lb => {
+    const show = !nq || lb.textContent.toLowerCase().includes(nq);
+    lb.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  const empty = panel.querySelector('.msf-search-empty');
+  if (empty) empty.style.display = visible === 0 ? '' : 'none';
 }
 function toggleMsfPanel(key, ev) {
   if (ev) ev.stopPropagation();
@@ -2895,8 +2928,8 @@ function contactRowHtml(kind, idx, c) {
     <input type="text" placeholder="ФИО" value="${escapeHtml(c.fio || '')}" oninput="updateContactField('${kind}', ${idx}, 'fio', this.value)">
     <input type="tel" placeholder="Телефон" value="${escapeHtml(c.phone || '')}" oninput="updateContactField('${kind}', ${idx}, 'phone', this.value)">
     <input type="email" placeholder="Email" value="${escapeHtml(c.email || '')}" oninput="updateContactField('${kind}', ${idx}, 'email', this.value)">
-    <div class="contact-actions">
-      ${showMax ? `<button type="button" class="max-contact-btn" onclick="openMaxForPhone(contactStore['${kind}'][${idx}].phone)"><span class="max-mark">MAX</span></button>` : ''}
+        <div class="contact-actions">
+      <button type="button" class="max-contact-btn${showMax ? '' : ' hidden'}" onclick="openMaxForPhone(contactStore['${kind}'][${idx}].phone)"><span class="max-mark">MAX</span></button>
       <button type="button" class="row-x" title="Удалить" onclick="removeContactRow('${kind}', ${idx})">✕</button>
     </div>
   </div>`;
@@ -2917,7 +2950,13 @@ function addContactRow(kind, data) {
 function updateContactField(kind, idx, field, value) {
   if (!contactStore[kind] || !contactStore[kind][idx]) return;
   contactStore[kind][idx][field] = value;
-  if (field === 'phone') renderContacts(kind);
+  if (field === 'phone') {
+    const row = document.querySelector(`.contact-row[data-kind="${kind}"][data-idx="${idx}"]`);
+    if (row) {
+      const btn = row.querySelector('.max-contact-btn');
+      if (btn) btn.classList.toggle('hidden', !isMaxPhone(value));
+    }
+  }
 }
 function removeContactRow(kind, idx) {
   if (!contactStore[kind]) return;
@@ -4974,17 +5013,18 @@ async function loadSellout(silent) {
 function selloutVisible(row) {
   const r = state.role;
   if (r === 'admin' || r === 'jkam') return true;
-    if (r === 'kam_etm') return canonicalDistributor(row.distributor) === 'ЭТМ' && accessOk(row.region, '');
-  if (r === 'kam_rs') return canonicalDistributor(row.distributor) === 'РС' && accessOk(row.region, '');
+  if (r === 'kam_etm') return canonicalDistributor(row.distributor) === 'ЭТМ' && accessOkSellout(row);
+  if (r === 'kam_rs') return canonicalDistributor(row.distributor) === 'РС' && accessOkSellout(row);
   if (r === 'rp') {
     const a = state.access;
-    if (a && !a.empty) return accessOk(row.region, '');
+    if (a && !a.empty) return accessOkSellout(row);
     const rg = String(state.region || '').trim().toLowerCase();
     return !!rg && String(row.region || '').trim().toLowerCase() === rg;
   }
 
   return false;
 }
+
 function exportSellout() {
   if (!selloutCache || !selloutCache.length) { alert('Нет данных для выгрузки'); return; }
   const q = (document.getElementById('soSearch').value || '').toLowerCase().trim();
@@ -5057,10 +5097,21 @@ function renderSellout() {
       </div>
     </div>`;
   }).join('');
-        const detail = list.filter(row =>
-    msfMatch('soDDist', row.distributor) &&
-    msfMatch('soRegion', row.region) && msfMatch('soDept', row.department) &&
-    msfMatch('soDYear', String(row.year || '')) && msfMatch('soDMonth', String(row.month || '')));
+        const soDetailEl = document.getElementById('soDetailSearch');
+  const qd = ((soDetailEl && soDetailEl.value) || '').toLowerCase().trim();
+  const detail = list.filter(row => {
+    if (!msfMatch('soDDist', row.distributor)) return false;
+    if (!msfMatch('soRegion', row.region)) return false;
+    if (!msfMatch('soDept', row.department)) return false;
+    if (!msfMatch('soDYear', String(row.year || ''))) return false;
+    if (!msfMatch('soDMonth', String(row.month || ''))) return false;
+    if (qd) {
+      const hay = [row.distributor, row.region, row.department, String(row.year || ''), soMonthName(row.month), String(row.amount || ''), formatRub(row.amount)]
+        .map(v => String(v || '')).join(' ').toLowerCase();
+      if (!hay.includes(qd)) return false;
+    }
+    return true;
+  });
   const tbody = document.getElementById('selloutBody');
   tbody.innerHTML = detail.length === 0
     ? '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted);">Нет данных</td></tr>'
@@ -5069,7 +5120,7 @@ function renderSellout() {
         <td style="text-align:left;">${escapeHtml(r.region || '—')}</td>
         <td style="text-align:left;">${escapeHtml(r.department || '—')}</td>
         <td>${escapeHtml(String(r.year || ''))}</td>
-        <td>${escapeHtml(String(r.month || ''))}</td>
+        <td>${escapeHtml(soMonthName(r.month) || '—')}</td>
         <td class="num">${formatRub(r.amount)}</td>
       </tr>`).join('');
   renderSelloutMatrix();
@@ -5128,13 +5179,15 @@ const REGION_CITIES = {
     'Саратов','Стерлитамак','Тольятти','Ульяновск','Уфа','Чебоксары','Сызрань','Энгельс',
     'Балаково','Кузнецк','Димитровград','Новочебоксарск','Йошкар-Ола','Нефтекамск','Орск'
   ],
-  'Регион Средняя Волга': [],
-  'Северо-Западный регион': [
-    'Архангельск','Великий Новгород','Калининград','Мурманск','Петрозаводск','Псков',
-    'Санкт-Петербург','Тихвин','Старая Русса','Боровичи','Великие Луки','Северодвинск',
-    'Апатиты','Сыктывкар','Ухта','Выборг','Всеволожск','Гатчина','Кингисепп',
-    'Сосновый Бор','Нарьян-Мар'
-  ],
+  
+'Регион Средняя Волга': [],
+  'Поволжье': ['Самара','Тольятти','Саратов','Энгельс','Казань','Ульяновск','Пенза','Волгоград','Астрахань','Ижевск','Оренбург'],
+  'Северо-Запад': ['Санкт-Петербург','Калининград','Великий Новгород','Вологда','Череповец','Архангельск','Мурманск','Псков','Сыктывкар','Петрозаводск'],
+  'Сибирь': ['Новосибирск','Красноярск','Омск','Иркутск','Томск','Кемерово','Новокузнецк','Барнаул','Абакан','Чита'],
+  'Урал ЭТМ': ['Екатеринбург','Челябинск','Пермь','Тюмень','Магнитогорск','Нижний Тагил','Сургут','Курган','Уфа'],
+  'Центр': ['Москва','Воронеж','Ярославль','Тверь','Владимир','Иваново','Кострома','Рязань','Тула','Брянск','Смоленск','Липецк','Курск','Белгород','Орёл'],
+  'Юг': ['Ростов-на-Дону','Краснодар','Ставрополь','Астрахань','Волгоград','Сочи','Новороссийск','Таганрог','Элиста','Майкоп'],
+
   'Сибирский регион': [
     'Барнаул','Владивосток','Иркутск','Кемерово','Красноярск','Новокузнецк','Новосибирск',
     'Омск','Томск','Бердск','Норильск','Северск','Прокопьевск','Ленинск-Кузнецкий','Бийск',
@@ -5166,15 +5219,65 @@ const REGION_CITIES = {
 };
 const CITY_REGION = {};
 for (const reg in REGION_CITIES) REGION_CITIES[reg].forEach(c => CITY_REGION[c] = reg);
-function regionOf(name) {
-  const n = String(name || '').trim();
-  if (CITY_REGION[n]) return CITY_REGION[n];
-  const base = n.replace(/[-\s]?\d+$/, '').trim();
-  if (CITY_REGION[base]) return CITY_REGION[base];
-  for (const city in CITY_REGION) {
-    if (n.toLowerCase().startsWith(city.toLowerCase())) return CITY_REGION[city];
+function normName(s) {
+  return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]/g, '');
+}
+
+/* Сокращения городов по дистрибьютору (регионы — те же, что в REGION_MAP) */
+const CITY_ALIASES = {
+  'РС': {
+    'спб':'Северо-Западный регион','санктпетербург':'Северо-Западный регион','питер':'Северо-Западный регион',
+    'кингисепп':'Северо-Западный регион',
+    'мск':'Центральный регион','москва':'Центральный регион',
+    'екб':'Уральский регион','екатеринбург':'Уральский регион',
+    'нн':'Центральный регион'
+  },
+  'ЭТМ': {
+    'спб':'Северо-Запад','санктпетербург':'Северо-Запад','питер':'Северо-Запад',
+    'кингисепп':'Северо-Запад',
+    'мск':'Центр','москва':'Центр',
+    'екб':'Урал ЭТМ','екатеринбург':'Урал ЭТМ',
+    'нн':'Центр'
   }
-  return '';
+};
+
+// нормализованный словарь городов: полные названия из CITY_REGION + алиасы дистрибьютора
+function normCityDict(dist) {
+  const dict = {};
+  for (const c in CITY_REGION) {
+    const k = normName(c);
+    if (k && !dict[k]) dict[k] = CITY_REGION[c];
+  }
+  for (const d in CITY_ALIASES) {
+    if (d !== dist) continue;              // алиасы своего дистрибьютора имеют приоритет
+    for (const a in CITY_ALIASES[d]) dict[a] = CITY_ALIASES[d][a];
+  }
+  return dict;
+}
+
+/* Определяет регион по названию отдела: город в любом месте строки —
+   в начале, в скобках, приклеенный к коду ("СПбВТЦ20(Кингисепп)", "г. Екб РЦ07"). */
+function regionOf(name, dist) {
+  const raw = String(name || '').trim();
+  if (!raw) return '';
+  const nl = normName(raw);
+  const dict = normCityDict(dist);
+
+  // 1) название целиком — это город ("Кингисепп")
+  if (dict[nl]) return dict[nl];
+
+  // 2) город отдельным токеном внутри названия ("СПбВТЦ20(Кингисепп)", "г. Кингисепп")
+  const tokens = raw.toLowerCase().split(/[^a-zа-яё0-9]+/).map(normName).filter(Boolean);
+  for (const t of tokens) if (dict[t]) return dict[t];
+
+  // 3) самое длинное совпадение подстрокой ("СПбВТЦ20", "ЕкбРЦ07", "НижнийТагилРЦ3")
+  //    алиасы короче 3 символов ("нн") подстрокой не ищем — только точным токеном
+  let best = '';
+  for (const city in dict) {
+    if (city.length < 3) continue;
+    if (city.length > best.length && nl.includes(city)) best = city;
+  }
+  return best ? dict[best] : '';
 }
 
 /* ================= ДОСТУП ПО РЕГИОНАМ/ГОРОДАМ ================= */
@@ -5200,6 +5303,20 @@ function accessOk(region, city) {
   if (c) for (const x of a.cities) if (x.toLowerCase() === c) return true;
   return false;
 }
+function accessOkSellout(row) {
+  if (state.role === 'admin' || state.role === 'jkam') return true;
+  const a = state.access;
+  if (!a || a.empty) return true;
+  if (a.regions.has(String(row.region || '').trim())) return true;
+  const dep = String(row.department || '').toUpperCase().replace(/\s+/g, ' ').trim();
+  if (!dep) return false;
+  for (const x of a.cities) {
+    const cx = String(x).trim().toUpperCase().replace(/\s+/g, ' ');
+    if (dep.startsWith(cx) || dep.includes(cx)) return true;
+  }
+  return false;
+}
+
 function applyAccessToRecords(list) {
   if (state.role === 'admin' || state.role === 'jkam' || state.role === 'rp') return list;
   if (!state.access || state.access.empty) return list;
@@ -5247,10 +5364,31 @@ async function handleSelloutImport(event) {
       ['УПРАВЛЕНИЕ ТЕНДЕРНЫХ ПРОДАЖ','Не определено'],
       ['НЕ ОПРЕДЕЛЕНО','Не определено']
     ];
-    const canonRegion = s => {
+        const canonRegion = s => {
       const t = String(s || '').trim().toUpperCase().replace(/\s+/g, ' ');
       const hit = REGION_ALIASES.find(a => a[0] === t);
       return hit ? hit[1] : '';
+    };
+    const REGION_MAP = {
+      'РС': {
+        'ЦЕНТРАЛЬНЫЙ РЕГИОН РЦ':            'Центральный регион',
+        'МОСКОВСКИЙ РЕГИОН РЦ':             'Московский регион',
+        'ЦЕНТРАЛЬНО-ЧЕРНОЗЕМНЫЙ РЕГИОН РЦ': 'Центрально-Черноземный регион',
+        'СЗФО РЦ':                          'Северо-Западный регион',
+        'СРЕДНЯЯ ВОЛГА РЦ':                 'Регион Средняя Волга',
+        'ПФО РЦ':                           'Поволжский регион',
+        'УРАЛ РЦ':                          'Уральский регион',
+        'СИБИРСКИЙ РЕГИОН РЦ':              'Сибирский регион',
+        'ЮФО РЦ':                           'Южный регион'
+      },
+      'ЭТМ': {
+        'ПОВОЛЖЬЕ':     'Поволжье',
+        'СЕВЕРО-ЗАПАД': 'Северо-Запад',
+        'СИБИРЬ':       'Сибирь',
+        'УРАЛ':         'Урал ЭТМ',
+        'ЦЕНТР':        'Центр',
+        'ЮГ':           'Юг'
+      }
     };
 
     wb.SheetNames.forEach(sn => {
@@ -5271,24 +5409,51 @@ async function handleSelloutImport(event) {
       const months = (arr[headerRow] || []).slice(1).map(c => ({
         m: monOf(c), y: Number((String(c).match(/\d{4}/) || [])[0]) || 0
       }));
-            let curRegion = '';
+                  const map = REGION_MAP[dist] || {};
+      const norm = s => String(s || '').trim().toUpperCase().replace(/\s+/g, ' ');
+      let curRegion = '';
+      let pending = [];   // отделы, у которых итоговая строка региона идёт ниже
+      const flush = region => {
+        pending.forEach(p => {
+          const reg = region || regionOf(p.name, dist) || '';
+          months.forEach((mm, j) => {
+            const val = Number(String(p.r[j + 1] || '0').replace(/\s/g, '').replace(',', '.')) || 0;
+            if (val) rows.push({ distributor: dist, region: reg, department: p.name, year: mm.y, month: mm.m, amount: val });
+          });
+        });
+        pending = [];
+      };
       for (let i = headerRow + 1; i < arr.length; i++) {
         const r = arr[i] || [];
         const name = String(r[0] || '').trim();
         if (!name) continue;
-        if (/итог|всего/i.test(name) || /рц$/i.test(name)) continue;
+        const regHit    = map[norm(name)];
+        const isRc      = /рц$/i.test(name);
+        const isSum     = /итог|всего/i.test(name);
         const hasValues = r.slice(1).some(c => String(c).trim() !== '' && Number(String(c).replace(/\s/g, '').replace(',', '.')) !== 0);
+        if (regHit || isRc) {                     // строка региона закрывает блок выше
+          if (pending.length) flush(regHit);
+          else curRegion = regHit || '';          // заголовок перед отделами (старая раскладка)
+          continue;                               // цифры строки региона не импортируем
+        }
+        if (isSum) continue;
         if (!hasValues) {
           const reg = canonRegion(name);
           if (reg) curRegion = reg;
           continue;
         }
-        months.forEach((mm, j) => {
-          const val = Number(String(r[j + 1] || '0').replace(/\s/g, '').replace(',', '.')) || 0;
-          if (val) rows.push({ distributor: dist, region: curRegion || regionOf(name), department: name, year: mm.y, month: mm.m, amount: val });
-        });
+        if (curRegion) {
+          months.forEach((mm, j) => {
+            const val = Number(String(r[j + 1] || '0').replace(/\s/g, '').replace(',', '.')) || 0;
+            if (val) rows.push({ distributor: dist, region: curRegion, department: name, year: mm.y, month: mm.m, amount: val });
+          });
+        } else {
+          pending.push({ name, r });              // регион объявлен ниже — копим в буфер
+        }
       }
+      if (pending.length) flush('');              // блок без итоговой строки — регион по городу или пусто
    });
+
     if (!rows.length) throw new Error('Данные не найдены: нужен лист, где шапка — месяцы вида «июнь 2024», а строки — отделы');
         if (!confirm('Импорт ЗАМЕНИТ все существующие данные по дистрибьюторам из файла (' + [...new Set(rows.map(x => x.distributor))].join(', ') + '). Продолжить?')) { event.target.value = ''; return; }
     const r = await apiPost({ action: 'sellout.import', token: state.token, rows });
@@ -5472,32 +5637,46 @@ function accessClearAll() {
   document.getElementById('accCitySearch').value = '';
   renderAccessModal();
 }
+const ETM_ACCESS_REGIONS = ['Поволжье','Северо-Запад','Сибирь','Урал ЭТМ','Центр','Юг'];
 function renderAccessModal() {
   const st = accessModalState; if (!st) return;
   document.getElementById('accRegCount').textContent = st.regions.size ? '(' + st.regions.size + ' выбрано)' : '(пусто — доступ не ограничен)';
   document.getElementById('accCityCount').textContent = st.cities.size ? '(' + st.cities.size + ' доп.)' : '';
-  document.getElementById('accRegionList').innerHTML = REGIONS.map(reg =>
-    `<label class="acc-region"><input type="checkbox" ${st.regions.has(reg) ? 'checked' : ''} onchange="toggleAccRegion('${reg}', this.checked)"> ${escapeHtml(reg)}</label>`
-  ).join('');
+  const chip = reg =>
+    `<label class="acc-region"><input type="checkbox" ${st.regions.has(reg) ? 'checked' : ''} onchange="toggleAccRegion('${reg}', this.checked)"> ${escapeHtml(reg)}</label>`;
+  const group = (title, regs) =>
+    `<div class="acc-regionhead" style="margin:12px 0 6px;">${title}</div>` +
+    `<div style="display:flex;flex-wrap:wrap;gap:8px;">` + regs.map(chip).join('') + `</div>`;
+  document.getElementById('accRegionList').innerHTML =
+    group('Регионы РС', REGIONS.filter(r => !ETM_ACCESS_REGIONS.includes(r))) +
+    group('Регионы ЭТМ', ETM_ACCESS_REGIONS);
   renderAccessCityList();
 }
+
 function renderAccessCityList() {
   const st = accessModalState; if (!st) return;
   const q = (document.getElementById('accCitySearch').value || '').toLowerCase().trim();
-  let html = '';
-  REGIONS.forEach(reg => {
+  const cityBlock = (reg) => {
     const cities = (REGION_CITIES[reg] || []).filter(c => !q || c.toLowerCase().includes(q));
-    if (!cities.length) return;
+    if (!cities.length) return '';
     const whole = st.regions.has(reg);
-    html += `<div class="acc-regionhead" style="margin:8px 0 2px;">${escapeHtml(reg)}${whole ? ' <span style="font-weight:400;color:var(--text-muted);">— весь регион</span>' : ''}</div>`;
+    let h = `<div class="acc-regionhead" style="margin:8px 0 2px;">${escapeHtml(reg)}${whole ? ' <span style="font-weight:400;color:var(--text-muted);">— весь регион</span>' : ''}</div>`;
     cities.forEach(c => {
-      if (whole) html += `<div class="acc-city acc-city-inc">✅ ${escapeHtml(c)}</div>`;
-      else html += `<label class="acc-city"><input type="checkbox" ${st.cities.has(c) ? 'checked' : ''} onchange="toggleAccCity('${c}', this.checked)"> ${escapeHtml(c)}</label>`;
+      if (whole) h += `<div class="acc-city acc-city-inc">✅ ${escapeHtml(c)}</div>`;
+      else h += `<label class="acc-city"><input type="checkbox" ${st.cities.has(c) ? 'checked' : ''} onchange="toggleAccCity('${c}', this.checked)"> ${escapeHtml(c)}</label>`;
     });
-  });
+    return h;
+  };
+  const groupBlock = (title, regs) => {
+    const inner = regs.map(cityBlock).join('');
+    return inner ? `<div class="acc-regionhead" style="margin:12px 0 2px;font-size:14px;">${title}</div>` + inner : '';
+  };
+  let html = groupBlock('Регионы РС', REGIONS.filter(r => !ETM_ACCESS_REGIONS.includes(r))) +
+             groupBlock('Регионы ЭТМ', ETM_ACCESS_REGIONS);
   if (!html) html = '<div style="color:var(--text-muted);padding:8px;font-size:13px;">Ничего не найдено</div>';
   document.getElementById('accCityList').innerHTML = html;
 }
+
 async function saveAccess() {
   const st = accessModalState; if (!st) return;
   try {
