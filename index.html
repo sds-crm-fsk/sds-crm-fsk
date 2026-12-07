@@ -5015,11 +5015,14 @@ function selloutVisible(row) {
   if (r === 'admin' || r === 'jkam') return true;
   if (r === 'kam_etm') return canonicalDistributor(row.distributor) === 'ЭТМ' && accessOkSellout(row);
   if (r === 'kam_rs') return canonicalDistributor(row.distributor) === 'РС' && accessOkSellout(row);
-  if (r === 'rp') {
+    if (r === 'rp') {
     const a = state.access;
-    if (a && !a.empty) return accessOkSellout(row);
-    const rg = String(state.region || '').trim().toLowerCase();
-    return !!rg && String(row.region || '').trim().toLowerCase() === rg;
+    if (a && !a.empty) {
+      if (accessOkSellout(row)) return true;
+    }
+    const rg = String(state.region || '').trim();
+    if (!rg) return false;
+    return soRegionMatch(new Set([rg]), row.region);
   }
 
   return false;
@@ -5303,11 +5306,34 @@ function accessOk(region, city) {
   if (c) for (const x of a.cities) if (x.toLowerCase() === c) return true;
   return false;
 }
+/* ==== Sell out: автосопоставление названий регионов ЭТМ и РС ==== */
+const SO_REGION_ALIASES = {
+  'Поволжье':                        ['Поволжский регион', 'Регион Средняя Волга'],
+  'Северо-Запад':                    ['Северо-Западный регион'],
+  'Сибирь':                          ['Сибирский регион'],
+  'Урал ЭТМ':                        ['Уральский регион'],
+  'Центр':                           ['Центральный регион'],
+  'Юг':                              ['Южный регион']
+};
+const SO_REGION_EQ = {};
+Object.entries(SO_REGION_ALIASES).forEach(([base, list]) => {
+  list.forEach(x => {
+    (SO_REGION_EQ[base] = SO_REGION_EQ[base] || new Set()).add(x);
+    (SO_REGION_EQ[x] = SO_REGION_EQ[x] || new Set()).add(base);
+  });
+});
+function soRegionMatch(regSet, rowRegion) {
+  const r = String(rowRegion || '').trim();
+  if (!r || !regSet || regSet.size === 0) return false;
+  if (regSet.has(r)) return true;
+  const eq = SO_REGION_EQ[r];
+  return !!eq && [...eq].some(x => regSet.has(x));
+}
 function accessOkSellout(row) {
   if (state.role === 'admin' || state.role === 'jkam') return true;
   const a = state.access;
   if (!a || a.empty) return true;
-  if (a.regions.has(String(row.region || '').trim())) return true;
+    if (soRegionMatch(a.regions, row.region)) return true;
   const dep = String(row.department || '').toUpperCase().replace(/\s+/g, ' ').trim();
   if (!dep) return false;
   for (const x of a.cities) {
