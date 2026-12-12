@@ -124,7 +124,7 @@ body{
 .plan-card p{margin:0;color:var(--text-muted);font-size:14px;line-height:1.5;}
 
 /* ================= ВИДЫ ================= */
-#planView,#crmView,#adminView,#tasksView,#helpView,#dashboardView,#contactsView,#rpCardsView,#selloutView{
+#projectsView,#planView,#crmView,#adminView,#tasksView,#helpView,#dashboardView,#contactsView,#rpCardsView,#selloutView{
   max-width:none;margin:0 auto;padding:12px 16px 80px;}
 .plan-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:16px;}
 .btn-back{display:inline-flex;align-items:center;gap:8px;color:var(--text-muted);font-weight:600;cursor:pointer;background:none;border:none;font-size:15px;padding:8px 0;font-family:inherit;}
@@ -598,10 +598,15 @@ body.theme-violet .msf-panel{box-shadow:0 12px 30px rgba(0,0,0,.55);}
 body.theme-violet .kanban-col{background:rgba(0,0,0,.25);border-color:var(--border);}
 body.theme-violet .kanban-col-header,body.theme-violet .kanban-card{background:var(--card-bg);border-color:var(--border);color:var(--text-main);}
 body.theme-violet .modal-overlay{background:rgba(20,8,45,.78);}
+body.theme-violet tr[style*="background:#fffdf5"]{background:#2a1a5e !important;}
+body.theme-violet .task-row.overdue{background:#6f1620 !important;}
+body.theme-violet .crm-table-row.overdue{background-color:#6f1620 !important;}
+body.theme-violet .crm-table-row.overdue td{color:#fecaca;}
+body.theme-violet .crm-table-row.selected{background-color:#3c2a8c !important;}
 
 /* ==== СИРЕНЕВАЯ: светлая, карточки в тон фона — механика «Ромашек» ==== */
 body.theme-lilac{
-  --bg-body:#fbf50ff; --card-bg:#fffdfc; --card-head:#f8eefe; --tr-hover:#f9f1fd;
+  --bg-body:#fbf4ff; --card-bg:#fffdfc; --card-head:#f8eefe; --tr-hover:#f9f1fd;
   --input-bg:#ffffff; --input-border:#efd9fa;
   --text-main:#3b1f52; --text-muted:#8a6f9e; --border:#f0ddf8;
   --success-bg:#eef9ef; --error-bg:#fdecea; --warning-bg:#fff7e6;
@@ -659,6 +664,9 @@ body.theme-haki{
   .sellout-grid{grid-template-columns:1fr;}
 }
 @media (max-width:767px){
+  #mobileCardContainer.kanban-mode{display:none !important;}
+  #crmView.kanban-mode .crm-totals,
+  #crmView.kanban-mode .crm-empty{display:none !important;}
   body{font-size:14px;}
   .app-header{padding:10px 12px;gap:6px 8px;}
   .sds-logo{height:30px;max-width:90px;} .lc-logo{height:26px;max-width:78px;margin-left:4px;}
@@ -667,7 +675,7 @@ body.theme-haki{
   .header-user .btn-logout{font-size:11px;padding:5px 8px;}
   .theme-toggle-btn{font-size:11px !important;padding:5px 8px !important;}
   .theme-select{font-size:11px;padding:5px 8px;max-width:100px;}
-  #planView,#crmView,#adminView,#tasksView,#helpView,#dashboardView,#contactsView,#rpCardsView,#selloutView{padding:12px 12px 90px;}
+  #projectsView,#planView,#crmView,#adminView,#tasksView,#helpView,#dashboardView,#contactsView,#rpCardsView,#selloutView{padding:12px 12px 90px;}
   .plan-nav{margin-bottom:12px;gap:8px;}
   .dashboard-header{flex-direction:column;align-items:flex-start;gap:8px;}
   .dashboard-title h2{font-size:20px;}
@@ -729,13 +737,29 @@ body.theme-haki{
 }
 @supports (padding:max(0px)){
   .app-header{padding-top:max(10px,env(safe-area-inset-top));}
-  #planView,#crmView,#adminView,#tasksView,#helpView,#dashboardView,#contactsView,#rpCardsView,#selloutView{
+  #projectsView,#planView,#crmView,#adminView,#tasksView,#helpView,#dashboardView,#contactsView,#rpCardsView,#selloutView{
     padding-bottom:max(90px,env(safe-area-inset-bottom));}
 }
 @media print{
   .app-header,.crm-filters,.crm-toolbar-bottom,.plan-nav,.selection-bar,.btn{display:none !important;}
   body{background:#fff;}
 }
+
+/* ================= УВЕЛИЧЕНИЕ ГРАФИКА ПО КЛИКУ ================= */
+.chart-wrapper.zoomable{cursor:zoom-in;position:relative;transition:border-color .2s,box-shadow .2s;}
+.chart-wrapper.zoomable:hover{border-color:var(--primary);box-shadow:0 2px 12px rgba(0,112,192,.15);}
+.chart-wrapper.zoomable:hover::after{content:'🔍 Нажмите, чтобы увеличить';position:absolute;top:8px;right:12px;
+  font-size:11px;font-weight:600;color:var(--primary);background:#f0f7ff;border:1px solid #cfe0f3;
+  border-radius:12px;padding:2px 10px;pointer-events:none;opacity:.92;}
+.chart-zoom-overlay{position:fixed;inset:0;background:rgba(15,23,42,.78);z-index:2500;display:none;
+  align-items:center;justify-content:center;padding:24px;}
+.chart-zoom-overlay.open{display:flex;}
+.chart-zoom-box{background:var(--card-bg);border-radius:16px;width:100%;max-width:min(1400px,96vw);
+  box-shadow:0 25px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;max-height:92vh;overflow:hidden;}
+.chart-zoom-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);}
+.chart-zoom-title{font-weight:700;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.chart-zoom-body{padding:16px;overflow:auto;flex:1;-webkit-overflow-scrolling:touch;}
+.chart-zoom-body svg{width:100%;height:auto;max-height:72vh;display:block;}
 </style>
 </head>
 <body>
@@ -841,6 +865,11 @@ body.theme-haki{
         <div class="plan-logo-container"><div style="background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff;padding:12px 24px;border-radius:12px;font-size:20px;font-weight:800;">💰</div></div>
         <h3>Продажи Sell out</h3>
         <p>Импорт продаж по регионам и отделам по месяцам. ЭТМ / РС.</p>
+      </button>
+      <button class="plan-card" data-plan="projects" id="cardProjects">
+        <div class="plan-logo-container"><div class="logo-etm-card" style="background:#0f766e;font-size:26px;">📁</div></div>
+        <h3>Учет проектов</h3>
+        <p>Номер, статус, заказы и суммы по филиалам. Импорт из Excel.</p>
       </button>
       <button class="plan-card" data-plan="contacts" id="cardContacts">
         <div class="plan-logo-container"><div style="background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;padding:12px 24px;border-radius:12px;font-size:20px;font-weight:800;">👥</div></div>
@@ -954,7 +983,7 @@ body.theme-haki{
     </div>
 
     <div class="crm-filters" id="crmFiltersBar">
-      <input type="text" class="search-box" id="crmSearch" placeholder="🔍 Поиск..." oninput="renderCrmTable()">
+      <input type="text" class="search-box" id="crmSearch" placeholder="🔍 Поиск..." oninput="debouncedRender('renderCrmTable')">
       <div class="msf" data-msf="region"></div>
       <div class="msf" data-msf="city"></div>
       <div class="msf" data-msf="office"></div>
@@ -1002,6 +1031,8 @@ body.theme-haki{
 
       <!-- МОБИЛЬНЫЕ КАРТОЧКИ -->
       <div id="mobileCardContainer" class="mobile-card-container"></div>
+
+      <div id="crmPager" class="hidden" style="margin-top:14px;"></div>
 
       <div id="crmEmpty" class="crm-empty" style="display:none;">
         <div class="big-icon">📋</div>
@@ -1056,7 +1087,7 @@ body.theme-haki{
     </div>
     <div class="section-card">
       <div class="crm-filters" style="margin-bottom:20px;">
-        <input type="text" class="search-box" id="contactsSearch" placeholder="🔍 Поиск по имени или email..." oninput="renderContactsTable()">
+        <input type="text" class="search-box" id="contactsSearch" placeholder="🔍 Поиск по имени или email..." oninput="debouncedRender('renderContactsTable')">
       </div>
       <div class="table-container">
         <table style="min-width:100%;">
@@ -1157,7 +1188,7 @@ body.theme-haki{
       </select>
       <select id="taskFilterAuthor" onchange="renderTasksTable()"><option value="">Все авторы</option></select>
       <select id="taskFilterAssignee" onchange="renderTasksTable()"><option value="">Все исполнители</option></select>
-      <input type="text" id="taskSearch" placeholder="🔍 Поиск..." oninput="renderTasksTable()" style="flex:1;min-width:200px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--card-bg);color:var(--text-main);">
+      <input type="text" id="taskSearch" placeholder="🔍 Поиск..." oninput="debouncedRender('renderTasksTable')" style="flex:1;min-width:200px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--card-bg);color:var(--text-main);">
       <button class="btn btn-primary" id="newTaskBtn" onclick="openTaskModal(null)" style="display:none;">➕ Новая задача</button>
       <button class="btn btn-outline" onclick="loadTasks()">🔄 Обновить</button>
     </div>
@@ -1203,7 +1234,7 @@ body.theme-haki{
     <div class="crm-filters">
       <div class="msf" data-msf="rpDist"></div>
       <div class="msf" data-msf="rpEmail"></div>
-      <input type="text" id="rpCardSearch" placeholder="🔍 Поиск по ФИО" oninput="renderRpCards()" style="flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--card-bg);color:var(--text-main);">
+      <input type="text" id="rpCardSearch" placeholder="🔍 Поиск по ФИО" oninput="debouncedRender('renderRpCards')" style="flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--card-bg);color:var(--text-main);">
       <button class="btn btn-primary" onclick="openRpCardEditor()">➕ Заполнить карточку</button>
       <button class="btn btn-outline" onclick="exportRpCards()">📊 Excel</button>
       <button class="btn btn-outline" onclick="document.getElementById('rpCardsImportFile').click()">📥 Импорт</button>
@@ -1241,16 +1272,27 @@ body.theme-haki{
       <div class="dashboard-title"><h2>💰 Продажи Sell out</h2><p>Импорт продаж по регионам и отделам по месяцам</p></div>
       <span class="status-badge loading" id="selloutStatus">⏳ Загрузка...</span>
     </div>
-    <div class="crm-filters">
-      <div class="msf" data-msf="soDist"></div>
-      <div class="msf" data-msf="soYear"></div>
-      <div class="msf" data-msf="soMonth"></div>
-      <input type="text" id="soSearch" placeholder="🔍 Регион / отдел" oninput="renderSellout()" style="flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--card-bg);color:var(--text-main);">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+      <div class="half-tabs" id="soViewTabs" style="width:auto;">
+        <button class="half-tab active" data-view="summary" onclick="switchSoTab('summary')">📈 Сводка</button>
+        <button class="half-tab" data-view="detail" onclick="switchSoTab('detail')">📋 Детализация</button>
+        <button class="half-tab" data-view="matrix" onclick="switchSoTab('matrix')">📊 Матрица по месяцам</button>
+      </div>
+      <span style="flex:1;"></span>
       <button class="btn btn-primary" onclick="document.getElementById('soImportFile').click()">📥 Импорт файла</button>
       <button class="btn btn-outline" onclick="exportSellout()">⬇️ Скачать</button>
       <input type="file" id="soImportFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleSelloutImport(event)">
     </div>
+    <div id="soTabSummary">
+    <div class="crm-filters">
+      <div class="msf" data-msf="soDist"></div>
+      <div class="msf" data-msf="soYear"></div>
+      <div class="msf" data-msf="soMonth"></div>
+      <input type="text" id="soSearch" placeholder="🔍 Регион / отдел" oninput="debouncedRender('renderSellout')" style="flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--card-bg);color:var(--text-main);">
+    </div>
     <div id="selloutCards" class="sellout-grid" style="margin-top:16px;"></div>
+    </div>
+    <div id="soTabDetail" class="hidden">
        <div class="section-card" style="margin-top:16px;">
             <h3 class="section-title">📋 Детализация</h3>
                   <div class="crm-filters" style="margin-bottom:12px;">
@@ -1259,7 +1301,7 @@ body.theme-haki{
         <div class="msf" data-msf="soDept"></div>
         <div class="msf" data-msf="soDYear"></div>
         <div class="msf" data-msf="soDMonth"></div>
-        <input type="text" id="soDetailSearch" class="search-box" placeholder="🔍 Поиск по таблице: отдел, регион, сумма..." oninput="renderSellout()">
+        <input type="text" id="soDetailSearch" class="search-box" placeholder="🔍 Поиск по таблице: отдел, регион, сумма..." oninput="debouncedRender('renderSellout')">
       </div>
       <div class="table-container">
         <table><thead><tr>
@@ -1274,14 +1316,19 @@ body.theme-haki{
         <tbody id="selloutBody"></tbody></table>
       </div>
     </div>
+    </div>
+    <div id="soTabMatrix" class="hidden">
     <div class="section-card" style="margin-top:16px;">
             <h3 class="section-title">📊 Матрица по месяцам</h3>
       <div class="crm-filters" style="margin-bottom:12px;">
+        <div class="msf" data-msf="soMxRegion"></div>
         <div class="msf" data-msf="soMxDept"></div>
       </div>
+      <div id="soMxRegionTotals" style="margin-bottom:10px;"></div>
       <div class="table-container">
         <table style="min-width:100%;"><thead><tr id="soMatrixHead"></tr></thead><tbody id="soMatrixBody"></tbody></table>
       </div>
+    </div>
     </div>
       </div>
 
@@ -1442,6 +1489,121 @@ body.theme-haki{
   </div>
 </div>
 
+<!-- ========== УЧЕТ ПРОЕКТОВ ========== -->
+<div id="projectsView" class="hidden">
+  <header class="app-header">
+    <div class="brand-logos">
+      <svg class="sds-logo" viewBox="0 0 220 70"><text x="110" y="52" text-anchor="middle" font-family="'Arial Black',Impact,sans-serif" font-size="52" font-weight="900" font-style="italic" fill="#0070C0" letter-spacing="-1">SDS</text></svg>
+    </div>
+    <div class="header-user">
+      <span class="email" id="headerEmailProj" title=""></span>
+      <span class="role-badge" id="headerRoleProj"></span>
+      <button class="btn btn-outline btn-sm btn-logout" onclick="logout()">Выйти</button>
+    </div>
+  </header>
+  <div class="plan-nav">
+    <button class="btn-back" onclick="backToSelection()">← Назад к выбору</button>
+    <span class="status-badge loading" id="projectsStatus">⏳ Загрузка...</span>
+  </div>
+  <div class="dashboard-header">
+    <div class="dashboard-title"><h2>📁 Учет проектов</h2><p>Номер, статус, заказы и суммы по филиалам</p></div>
+  </div>
+  <div class="crm-filters" style="margin-bottom:12px;">
+    <div class="msf" data-msf="prDirection"></div>
+    <div class="msf" data-msf="prStatus"></div>
+    <div class="msf" data-msf="prBranch"></div>
+    <div class="msf" data-msf="prEmployee"></div>
+    <div class="msf" data-msf="prNumber"></div>
+    <div class="msf" data-msf="prName"></div>
+    <div class="msf" data-msf="prOrder"></div>
+    <div class="msf" data-msf="prPotential"></div>
+    <div class="msf" data-msf="prAmount"></div>
+    <div class="msf" data-msf="prDeadline"></div>
+    <div class="msf" data-msf="prClient"></div>
+    <div class="msf" data-msf="prManager"></div>
+    <div class="msf" data-msf="prComment"></div>
+    <button class="btn btn-outline btn-sm" onclick="clearPrFilters()">✖ Сбросить фильтры</button>
+    <input type="text" id="prSearch" class="search-box" placeholder="🔍 Поиск: наименование, клиент, менеджер, номер..." oninput="prPage = 1; debouncedRender('renderProjects')" style="flex:1;min-width:200px;">
+    <button class="btn btn-primary" onclick="openProjectModal()">➕ Новый проект</button>
+    <button class="btn btn-outline" onclick="document.getElementById('prImportFile').click()">📥 Импорт</button>
+    <input type="file" id="prImportFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleProjectImport(event)">
+    <button class="btn btn-outline" onclick="exportProjects()">📊 Excel</button>
+    <button class="btn btn-outline" onclick="loadProjects(true)">🔄 Обновить</button>
+    <button class="btn btn-danger" id="prClearBtn" style="display:none;" onclick="clearProjectsList()">🗑 Очистить список</button>
+  </div>
+  <div id="projectsTotals" class="crm-totals hidden" style="margin-bottom:12px;"></div>
+  <div class="section-card">
+    <div class="table-container">
+      <table style="min-width:1500px;">
+        <thead><tr>
+          <th style="text-align:left;">Сотрудник</th>
+          <th style="text-align:left;">№ проекта</th>
+          <th style="text-align:left;">Наименование проекта</th>
+          <th style="text-align:left;">Статус</th>
+          <th style="text-align:left;">№ заказа</th>
+          <th>Потенциал</th>
+          <th>Сумма заказа</th>
+          <th style="text-align:left;">Срок реализации</th>
+          <th style="text-align:left;">Клиент</th>
+          <th style="text-align:left;">Менеджер РС</th>
+          <th style="text-align:left;">Филиал</th>
+          <th style="text-align:left;">Комментарий</th>
+          <th style="text-align:right;">Действия</th>
+        </tr></thead>
+        <tbody id="projectsBody"></tbody>
+      </table>
+    </div>
+    <div id="projectsEmpty" class="crm-empty" style="display:none;">
+      <div class="big-icon">📁</div>
+      <div class="title">Проектов нет</div>
+      <div>Нажмите «➕ Новый проект» или «📥 Импорт»</div>
+    </div>
+    <div id="projectsPager" class="hidden" style="margin-top:14px;"></div>
+  </div>
+</div>
+
+<!-- МОДАЛКА ПРОЕКТА -->
+<div id="projectModal" class="modal-overlay hidden">
+  <div class="modal-card" style="max-width:920px;">
+    <div class="modal-header">
+      <h3 id="projectModalTitle">Новый проект</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeProjectModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group full-width" id="prEditBanner" style="display:none;">
+        <div class="form-edit-banner">
+          <span>✏️ Режим редактирования проекта</span>
+          <button class="btn btn-sm btn-outline" onclick="cancelProjectEdit()" style="background:var(--card-bg);">Отмена</button>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group"><label>Сотрудник *</label><input type="text" id="prEmployee" list="prEmployeeList" placeholder="ФИО или email"><div class="error-hint">Для РП поле закреплено автоматически</div></div>
+        <div class="form-group" id="prDirectionGroup"><label>Направление</label>
+          <select id="prDirection"><option value="РС">РС</option><option value="ЭТМ">ЭТМ</option></select></div>
+        <div class="form-group"><label>Наименование проекта *</label><input type="text" id="prName"></div>
+        <div class="form-group"><label>Статус</label><input type="text" id="prStatusInput" list="prStatusList"></div>
+        <div class="form-group"><label>Номер проекта</label><input type="text" id="prNumber"></div>
+        <div class="form-group"><label>Номер заказа</label><input type="text" id="prOrderNumber"></div>
+        <div class="form-group"><label>Потенциал, ₽</label><input type="number" id="prPotential" min="0" step="1"></div>
+        <div class="form-group"><label>Сумма заказа, ₽</label><input type="number" id="prAmount" min="0" step="1"></div>
+        <div class="form-group"><label>Срок реализации</label><input type="date" id="prDeadline"></div>
+        <div class="form-group"><label>Клиент</label><input type="text" id="prClient"></div>
+        <div class="form-group"><label>Менеджер РС</label><input type="text" id="prManager"></div>
+        <div class="form-group"><label>Филиал</label><input type="text" id="prBranch" list="prBranchList"></div>
+        <div class="form-group full-width"><label>Комментарий</label><textarea id="prComment" rows="3"></textarea></div>
+      </div>
+      <datalist id="prStatusList"></datalist>
+      <datalist id="prBranchList"></datalist>
+      <datalist id="prEmployeeList"></datalist>
+      <div class="auth-message" id="prMsg"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeProjectModal()">Отмена</button>
+      <button class="btn btn-primary" id="prSaveBtn" onclick="saveProjectForm()">💾 Сохранить</button>
+    </div>
+  </div>
+</div>
+
 <!-- CRM MODAL -->
 <div id="crmModal" class="modal-overlay hidden">
   <div class="modal-card" style="max-width:900px;">
@@ -1518,6 +1680,7 @@ body.theme-haki{
         <div class="form-row-2">
           <div class="form-group"><label>ФИО клиента</label><input type="text" id="crmClientFio" placeholder="Иванов Иван Иванович"></div>
           <div class="form-group"><label>Email клиента</label><input type="email" id="crmClientEmail" placeholder="client@example.com"></div>
+          <div class="form-group"><label>Телефон клиента</label><input type="tel" id="crmPhone" placeholder="Любой формат, например 8 (903) 123-76-74" inputmode="tel" autocomplete="tel"></div>
         </div>
 
         <div class="form-row-2">
@@ -1538,17 +1701,6 @@ body.theme-haki{
           </div>
         </div>
 
-        <div class="form-group" style="display:none">
-          <label>Телефон клиента</label>
-          <div class="phone-contact-row">
-            <input type="tel" id="crmPhone" placeholder="Любой формат, например 812 123-45-67" inputmode="tel" autocomplete="tel" oninput="onClientPhoneInput(this)">
-            <div class="phone-contact-actions">
-              <button type="button" class="btn btn-outline btn-sm" onclick="callClientPhone()" title="Позвонить">📞 Позвонить</button>
-              <button type="button" class="max-contact-btn hidden" id="crmPhoneMaxBtn" onclick="openMaxContact()" title="Открыть MAX"><span class="max-mark">MAX</span><span>MAX</span></button>
-            </div>
-          </div>
-          <small class="phone-help">Кнопка MAX появляется, если номер начинается с «+7» (11 цифр). Можно вводить городские номера без «+7».</small>
-        </div>
 
         <div class="form-group full-width">
           <label>📇 Контакты клиента</label>
@@ -2064,6 +2216,8 @@ let crmCache = [];
 let tasksCache = [];
 let rpCardsCache = [];
 let selloutCache = [];
+let projectsCache = [];
+let currentProjectId = null;
 let currentPhotos = [];
 let viewerPhotos = [];
 let viewerIndex = 0;
@@ -2081,12 +2235,36 @@ let taskAssigneeOptions = [];
 let currentResultTaskId = null;
 let currentReassignTaskId = null;
 let crmViewMode = 'table';
+let crmPage = 1;
+let crmFilterSignature = '';
+const CRM_PAGE_SIZE = 50;
+let prPage = 1;
+const PR_PAGE_SIZE = 30;
 let currentRpCardId = null;
 let currentRpHalf = '1';
 let currentViewRecordId = null;
 let _autoHistoryPending = null;
 const pickerWidgets = {};
 
+let _crmCacheSaveLast = 0;
+let _crmCachePending = null;
+function saveCrmCacheThrottled(data) {
+  _crmCachePending = data;
+  const now = Date.now();
+  if (now - _crmCacheSaveLast < 300000) return; /* не чаще раза в 5 минут */
+  _crmCacheSaveLast = now;
+  _crmCachePending = null;
+  try { localStorage.setItem('sds_crm_cache', JSON.stringify(data)); } catch (e) {}
+}
+if (typeof window !== 'undefined' && !window.__crmCacheFlushBound) {
+  window.__crmCacheFlushBound = true;
+  window.addEventListener('beforeunload', () => {
+    if (_crmCachePending) {
+      try { localStorage.setItem('sds_crm_cache', JSON.stringify(_crmCachePending)); } catch (e) {}
+      _crmCachePending = null;
+    }
+  });
+}
 /* ================= ЗАГРУЗКА ЛОКАЛЬНОГО КЭША ================= */
 try {
   const savedCrm = localStorage.getItem('sds_crm_cache');
@@ -2109,7 +2287,7 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 }
 function formatRub(val) { return Math.round(Number(val) || 0).toLocaleString('ru-RU') + ' ₽'; }
-function roleLabel(role) { return { admin:'Администратор', kam_etm:'KAM ЭТМ', kam_rs:'KAM РС', jkam:'jKAM', rp:'РП' }[role] || role || '—'; }
+function roleLabel(role) { return { admin:'Администратор', kam_etm:'KAM ЭТМ', kam_rs:'KAM РС', rp:'РП' }[role] || role || '—'; }
 function normalizeStatus(s) { return String(s === null || s === undefined ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); }
 function isTaskDone(s) { return normalizeStatus(s) === 'выполнена'; }
 function isTaskPending(s) { return normalizeStatus(s) === 'на согласовании'; }
@@ -2194,7 +2372,7 @@ function clientStatusBadge(status) {
 }
 
 /* ================= ЭКРАНЫ ================= */
-const ALL_VIEWS = ['#authScreen','#selectionScreen','#planView','#crmView','#adminView','#tasksView','#helpView','#dashboardView','#contactsView','#rpCardsView','#selloutView'];
+const ALL_VIEWS = ['#authScreen','#selectionScreen','#planView','#crmView','#adminView','#tasksView','#helpView','#dashboardView','#contactsView','#rpCardsView','#selloutView','#projectsView'];
 function showScreen(id) {
   ALL_VIEWS.forEach(sel => { const el = document.querySelector(sel); if (el) el.classList.add('hidden'); });
   const target = document.getElementById(id);
@@ -2219,28 +2397,28 @@ function getDisplayName() {
 }
 function showSelectionCards() {
   const dn = getDisplayName();
-  ['headerEmail','headerEmail2','headerEmail3','headerEmail4','headerEmail5','headerEmailHelp','headerEmailDash','headerEmailCont','headerEmailRpC','headerEmailSo']
+  ['headerEmail','headerEmail2','headerEmail3','headerEmail4','headerEmail5','headerEmailHelp','headerEmailDash','headerEmailCont','headerEmailRpC','headerEmailSo','headerEmailProj']
     .forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = dn; el.title = state.email || ''; } });
-  ['headerRole','headerRole2','headerRole3','headerRole4','headerRole5','headerRoleHelp','headerRoleDash','headerRoleCont','headerRoleRpC','headerRoleSo']
+  ['headerRole','headerRole2','headerRole3','headerRole4','headerRole5','headerRoleHelp','headerRoleDash','headerRoleCont','headerRoleRpC','headerRoleSo','headerRoleProj']
     .forEach(id => { const el = document.getElementById(id); if (el) el.textContent = roleLabel(state.role); });
 
   const r = state.role;
   const isAdmin = r === 'admin';
   const setDisp = (id, show) => { const el = document.getElementById(id); if (el) el.style.display = show ? '' : 'none'; };
 
-  setDisp('cardEtm', isAdmin || r === 'kam_etm' || r === 'jkam');
-  setDisp('cardRs', isAdmin || r === 'kam_rs' || r === 'jkam');
-  setDisp('cardTasks', ['admin','kam_etm','kam_rs','jkam','rp'].includes(r));
-  setDisp('cardRpCards', ['admin','kam_etm','kam_rs','jkam','rp'].includes(r));
-  setDisp('cardSellout', ['admin','kam_etm','kam_rs','jkam','rp'].includes(r));
+  setDisp('cardEtm', isAdmin || r === 'kam_etm');
+  setDisp('cardRs', isAdmin || r === 'kam_rs');
+  setDisp('cardTasks', ['admin','kam_etm','kam_rs','rp'].includes(r));
+  setDisp('cardRpCards', ['admin','kam_etm','kam_rs','rp'].includes(r));
+  setDisp('cardSellout', ['admin','kam_etm','kam_rs','rp'].includes(r));
   setDisp('cardAdmin', isAdmin);
 
   setDisp('clearJournalBtn', isAdmin);
   setDisp('checkColHeader', isAdmin);
   setDisp('reassignColHeader', isAdmin);
   setDisp('massTaskBtn', isAdmin);
-  setDisp('newTaskBtn', ['admin','kam_etm','kam_rs','jkam','rp'].includes(r));
-  setDisp('msfAuthorWrap', isAdmin || r === 'kam_etm' || r === 'kam_rs' || r === 'jkam');
+  setDisp('newTaskBtn', ['admin','kam_etm','kam_rs','rp'].includes(r));
+  setDisp('msfAuthorWrap', isAdmin || r === 'kam_etm' || r === 'kam_rs');
   const delBtn = document.getElementById('deleteSelectedBtn');
   if (delBtn) delBtn.style.display = isAdmin ? '' : 'none';
 }
@@ -2516,6 +2694,7 @@ async function enterApp() {
   showScreen('selectionScreen'); showSelectionCards();
   await updateSyncBadge();
   loadCrmData();
+  loadProjects();
   const splash = document.getElementById('splashScreen');
   if (splash) splash.classList.add('hidden');
   if (state.role === 'rp') {
@@ -2705,14 +2884,15 @@ function createPickerWidget(opts) {
 /* ================= МУЛЬТИСЕЛЕКТ-ФИЛЬТРЫ ================= */
 const msfState = { region:new Set(), city:new Set(), office:new Set(), distributor:new Set(), author:new Set(),
   clientStatus:new Set(), deadline:new Set(), rpDist:new Set(), rpEmail:new Set(), soDist:new Set(), soYear:new Set(), soMonth:new Set(),
-  soDDist:new Set(), soRegion:new Set(), soDept:new Set(), soDYear:new Set(), soDMonth:new Set(), soMxDept:new Set() };
+  soDDist:new Set(), soRegion:new Set(), soDept:new Set(), soDYear:new Set(), soDMonth:new Set(), soMxDept:new Set(), soMxRegion:new Set(), prDirection:new Set(), prStatus:new Set(), prBranch:new Set(), prEmployee:new Set(), prNumber:new Set(), prName:new Set(), prOrder:new Set(), prPotential:new Set(), prAmount:new Set(), prDeadline:new Set(), prClient:new Set(), prManager:new Set(), prComment:new Set() };
 const msfSearchQ = {};
-const MSF_SEARCH_KEYS = { soRegion:1, soDept:1, soMxDept:1 };
+const msfOptions = {};
+const MSF_SEARCH_KEYS = { soRegion:1, soDept:1, soMxRegion:1, soMxDept:1, prEmployee:1, prNumber:1, prName:1, prOrder:1, prClient:1, prManager:1, prComment:1 };
 const MONTH_NAMES_RU = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 function soMonthName(m) { const n = Number(m); return (n >= 1 && n <= 12) ? MONTH_NAMES_RU[n - 1] : String(m || ''); }
 const MSF_LABELS = { region:'Регион', city:'Город', office:'Офис продаж', distributor:'Дистрибьютор', author:'РП (автор)',
   clientStatus:'Статус клиента', deadline:'Дедлайн', rpDist:'Дистрибьютор', rpEmail:'РП', soDist:'Дистрибьютор', soYear:'Год', soMonth:'Месяц',
-  soDDist:'Дистрибьютор', soRegion:'Регион', soDept:'Отдел', soDYear:'Год', soDMonth:'Месяц', soMxDept:'Отдел' };
+  soDDist:'Дистрибьютор', soRegion:'Регион', soDept:'Отдел', soDYear:'Год', soDMonth:'Месяц', soMxDept:'Отдел', soMxRegion:'Регион', prDirection:'Направление', prStatus:'Статус', prBranch:'Филиал', prEmployee:'Сотрудник', prNumber:'№ проекта', prName:'Наименование', prOrder:'№ заказа', prPotential:'Потенциал', prAmount:'Сумма заказа', prDeadline:'Срок реализации', prClient:'Клиент', prManager:'Менеджер РС', prComment:'Комментарий' };
  const MSF_DEADLINES = [['overdue','⚠️ Просрочено'],['today','Сегодня'],['week','📅 На этой неделе'],['month','📆 В этом месяце'],['none','Без дедлайна']];
 
 function soDetailBase() {
@@ -2765,16 +2945,63 @@ function msfValues(key) {
     case 'soDMonth': return uniq(soDetailBase()
       .filter(s => msfMatch('soRegion', s.region) && msfMatch('soDept', s.department) && msfMatch('soDYear', String(s.year || '')))
       .map(s => String(s.month || ''))).sort((a,b) => Number(a) - Number(b));
-       case 'soMxDept': return uniq(soDetailBase().map(s => s.department));
+       case 'soMxRegion': return uniq(soDetailBase().map(s => s.region));
+    case 'soMxDept': {
+      const regsMx = msfState.soMxRegion;
+      return uniq(soDetailBase()
+        .filter(s => !regsMx || regsMx.size === 0 || regsMx.has(String(s.region)))
+        .map(s => s.department));
+    }
 
 
+    case 'prDirection': case 'prStatus': case 'prBranch':
+    case 'prEmployee': case 'prNumber': case 'prName': case 'prOrder':
+    case 'prPotential': case 'prAmount': case 'prDeadline': case 'prClient':
+    case 'prManager': case 'prComment':
+      return uniq(prFilterList().map(p => prFilterValue(key, p)));
     default: return [];
   }
 }
+
+function prFilterKeys() { return ['prDirection','prStatus','prBranch','prEmployee','prNumber','prName','prOrder','prPotential','prAmount','prDeadline','prClient','prManager','prComment']; }
+function prFilterList() { return projectsCache.filter(projectVisible); }
+function prFilterValue(key, p) {
+  switch (key) {
+    case 'prDirection': return String(p.direction || 'РС');
+    case 'prStatus': return String(p.status || '');
+    case 'prBranch': return String(p.branch || '');
+    case 'prEmployee': return String(p.employee || '') || '—';
+    case 'prNumber': return String(p.number || '') || '—';
+    case 'prName': return String(p.name || '') || '—';
+    case 'prOrder': return String(p.orderNumber || '') || '—';
+    case 'prPotential': return fmtProjectMoney(p.potential) || '—';
+    case 'prAmount': return fmtProjectMoney(p.amount) || '—';
+    case 'prDeadline': return String(p.deadline || '') || '—';
+    case 'prClient': return String(p.client || '') || '—';
+    case 'prManager': return String(p.manager || '') || '—';
+    case 'prComment': return String(p.comment || '') || '—';
+  }
+  return '';
+}
+function prVisibleList() {
+  const q = (document.getElementById('prSearch').value || '').toLowerCase().trim();
+  return projectsCache.filter(p => {
+    if (!projectVisible(p)) return false;
+    for (const k of prFilterKeys()) if (!msfMatch(k, prFilterValue(k, p))) return false;
+    if (q) {
+      const hay = [p.name, p.client, p.manager, p.number, p.orderNumber, p.branch, p.employee, p.status, p.comment]
+        .map(v => String(v || '')).join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
 function msfOptionLabel(key, val) {
   if (key === 'deadline') { const f = MSF_DEADLINES.find(x => x[0] === val); return f ? f[1] : val; }
   if (key === 'author' || key === 'rpEmail') return getUserDisplayName(val);
   if (key === 'soMonth' || key === 'soDMonth') return soMonthName(val);
+  if (key === 'prComment') return truncatePr(val, 60);
   return val;
 }
 function renderMsf(key) {
@@ -2784,6 +3011,7 @@ function renderMsf(key) {
   if (!host) return;
   const sel = msfState[key] || new Set();
   const values = msfValues(key);
+  msfOptions[key] = values;
   const label = MSF_LABELS[key] || key;
   const btnText = sel.size === 0 ? `Все: ${label}`
     : (sel.size === 1 && (key === 'soDMonth' || key === 'soMonth' || key === 'soDYear' || key === 'soYear')) ? `${label}: ${msfOptionLabel(key, [...sel][0])}`
@@ -2800,9 +3028,9 @@ function renderMsf(key) {
       </div>
       ${MSF_SEARCH_KEYS[key] ? `<input type="text" class="msf-search" placeholder="🔍 Поиск..." value="${escapeHtml(msfSearchQ[key] || '')}" oninput="msfSearch('${key}', this.value)">` : ''}
       <div class="msf-list">
-        ${values.length === 0 ? '<div class="msf-empty">Нет данных</div>' : values.map(v => `
+        ${values.length === 0 ? '<div class="msf-empty">Нет данных</div>' : values.map((v, i) => `
           <label class="msf-opt">
-            <input type="checkbox" ${sel.has(String(v)) ? 'checked' : ''} onchange="msfToggle('${key}','${escapeHtml(String(v))}', this.checked)">
+            <input type="checkbox" ${sel.has(String(v)) ? 'checked' : ''} onchange="msfToggleIdx('${key}',${i},this.checked)">
             <span>${escapeHtml(msfOptionLabel(key, v))}</span>
           </label>`).join('')}
       </div>
@@ -2848,6 +3076,16 @@ function msfToggle(key, val, checked) {
   renderMsf(key);
   msfAfterChange(key);
 }
+function msfToggleIdx(key, idx, checked) {
+  const v = String((msfOptions[key] || [])[idx]);
+  if (v === 'undefined' || v === 'null') return;
+  msfToggle(key, v, checked);
+}
+function clearPrFilters() {
+  prFilterKeys().forEach(k => { msfState[k] = new Set(); renderMsf(k); });
+  prPage = 1;
+  renderProjects();
+}
 function msfSelectAll(key) {
   msfState[key] = new Set(msfValues(key).map(String));
   renderMsf(key); msfAfterChange(key);
@@ -2868,6 +3106,11 @@ function msfAfterChange(key) {
       renderMsf(child);
     });
   }
+  if (key === 'soMxRegion' || key === 'soMxDept') {
+    const availMx = new Set(msfValues('soMxDept').map(String));
+    (msfState.soMxDept || new Set()).forEach(v => { if (!availMx.has(v)) msfState.soMxDept.delete(v); });
+  }
+  if (key.startsWith('pr')) { prPage = 1; renderProjects(); return; }
   if (key.startsWith('rp')) { renderRpCards(); return; }
   if (key.startsWith('so')) { renderSellout(); return; }
   if (crmViewMode === 'kanban') renderKanban(); else renderCrmTable();
@@ -2876,7 +3119,7 @@ function msfAfterChange(key) {
 function clearAllMsf() {
   Object.keys(msfState).forEach(k => { msfState[k] = new Set(); renderMsf(k); });
   if (crmViewMode === 'kanban') renderKanban(); else renderCrmTable();
-  renderRpCards(); renderSellout();
+  renderRpCards(); renderSellout(); prPage = 1; renderProjects();
 }
 function initMsfFilters() {
   document.querySelectorAll('.msf[data-msf]').forEach(el => renderMsf(el.dataset.msf));
@@ -2975,7 +3218,14 @@ function collectContacts(kind) {
 function parseContacts(raw) {
   if (!raw) return [];
   if (Array.isArray(raw)) return raw;
-  try { const a = JSON.parse(raw); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  const s = String(raw).trim();
+  if (!s || s === '[]') return [];
+  try { const a = JSON.parse(s); return Array.isArray(a) ? a : []; } catch (e) {}
+  // человекочитаемый формат из таблицы: "ФИО | телефон | email; ФИО2 | ..."
+  return s.split(';').map(part => {
+    const p = part.split('|').map(x => x.trim());
+    return { fio: p[0] || '', phone: p[1] || '', email: p[2] || '' };
+  }).filter(c => c.fio || c.phone || c.email);
 }
 
 /* ================= ТЕЛЕФОН / MAX ================= */
@@ -3125,7 +3375,7 @@ async function loadCrmData(silent) {
     const data = await apiGet({ token: state.token });
     if (Array.isArray(data)) {
       crmCache = applyAccessToRecords(data);
-      try { localStorage.setItem('sds_crm_cache', JSON.stringify(data)); } catch (e) {}
+      saveCrmCacheThrottled(data);
       setCrmStatus('online', '✅ Подключено · записей: ' + data.length);
       renderCrmTable();
     } else if (data && data.needLogin) { logout(); }
@@ -3144,7 +3394,7 @@ function startAutoRefresh() {
       const data = await apiGet({ token: state.token });
       if (Array.isArray(data)) {
         crmCache = applyAccessToRecords(data);
-        try { localStorage.setItem('sds_crm_cache', JSON.stringify(data)); } catch (e) {}
+        saveCrmCacheThrottled(data);
         renderCrmTable();
         setCrmStatus('online', '✅ Автообновление · ' + new Date().toLocaleTimeString('ru-RU'));
       }
@@ -3230,6 +3480,15 @@ function getFilteredAndSortedData() {
 }
 
 /* ================= РЕНДЕР ЖУРНАЛА ================= */
+/* ================= ДЕБАУНС ПОИСКА ================= */
+const _renderDebounceTimers = {};
+function debouncedRender(fnName, delay) {
+  clearTimeout(_renderDebounceTimers[fnName]);
+  _renderDebounceTimers[fnName] = setTimeout(() => {
+    try { (window[fnName] || function(){})(); } catch (e) {}
+  }, delay || 250);
+}
+
 function renderCrmTable() {
   ['region','city','office','distributor','author','clientStatus','deadline'].forEach(renderMsf);
   const tbody = document.getElementById('crmTableBody');
@@ -3238,7 +3497,7 @@ function renderCrmTable() {
   const banner = document.getElementById('deadlineBanner');
   if (!tbody) return;
   const isAdmin = state.role === 'admin';
-  const isKam = ['admin','kam_etm','kam_rs','jkam'].includes(state.role);
+  const isKam = ['admin','kam_etm','kam_rs'].includes(state.role);
   const myEmail = String(state.email || '').toLowerCase();
 
   if (crmCache.length > 0) {
@@ -3267,11 +3526,30 @@ function renderCrmTable() {
     empty.style.display = 'block';
     totals.classList.add('hidden');
     document.getElementById('mobileCardContainer').innerHTML = '';
+    renderCrmPager(0);
     updateSelectionBar();
     return;
   }
   empty.style.display = 'none';
   const filtered = getFilteredAndSortedData();
+
+  // ===== ПАГИНАЦИЯ: 50 записей на страницу =====
+  const sig = JSON.stringify([
+    document.getElementById('crmSearch') ? document.getElementById('crmSearch').value : '',
+    document.getElementById('crmSort') ? document.getElementById('crmSort').value : '',
+    crmViewMode,
+    Object.keys(msfState).sort().map(k => k + '=' + Array.from(msfState[k] || []).sort().join(',')).join(';')
+  ]);
+  if (sig !== crmFilterSignature) { crmPage = 1; crmFilterSignature = sig; }
+  let pageRows = filtered;
+  if (crmViewMode !== 'kanban') {
+    const totalPages = Math.ceil(filtered.length / CRM_PAGE_SIZE) || 1;
+    if (crmPage > totalPages) crmPage = totalPages;
+    if (crmPage < 1) crmPage = 1;
+    pageRows = filtered.slice((crmPage - 1) * CRM_PAGE_SIZE, crmPage * CRM_PAGE_SIZE);
+  }
+  renderCrmPager(filtered.length);
+
   const t = todayStart();
   const colCount = (isAdmin ? 1 : 0) + 15 + 1 + (isAdmin ? 1 : 0) + 1;
 
@@ -3279,7 +3557,7 @@ function renderCrmTable() {
     tbody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;padding:30px;color:var(--text-muted);">По фильтру ничего нет</td></tr>`;
     document.getElementById('mobileCardContainer').innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);">По фильтру ничего нет</div>';
   } else {
-    tbody.innerHTML = filtered.map(r => {
+    tbody.innerHTML = pageRows.map(r => {
       const d = parseDeadline(r.deadline);
       const isOverdue = d ? d <= t : false;
       const dateFmt = d ? d.toLocaleDateString('ru-RU') : '—';
@@ -3334,7 +3612,7 @@ function renderCrmTable() {
       </tr>`;
     }).join('');
 
-    document.getElementById('mobileCardContainer').innerHTML = filtered.map(r => {
+    document.getElementById('mobileCardContainer').innerHTML = pageRows.map(r => {
       const d = parseDeadline(r.deadline);
       const isOverdue = d ? d <= t : false;
       const amount = Number(r.amount) > 0 ? Number(r.amount).toLocaleString('ru-RU') + ' ₽' : '—';
@@ -3375,6 +3653,48 @@ function renderCrmTable() {
   if (crmViewMode === 'kanban') renderKanban();
 }
 
+/* ================= ПАГИНАЦИЯ ЖУРНАЛА ================= */
+function renderCrmPager(total) {
+  const pager = document.getElementById('crmPager');
+  if (!pager) return;
+  if (crmViewMode === 'kanban' || total <= CRM_PAGE_SIZE) { pager.innerHTML = ''; pager.classList.add('hidden'); return; }
+  const totalPages = Math.ceil(total / CRM_PAGE_SIZE);
+  const from = (crmPage - 1) * CRM_PAGE_SIZE + 1;
+  const to = Math.min(total, crmPage * CRM_PAGE_SIZE);
+  const seen = new Set();
+  const pages = [];
+  const push = p => { if (p >= 1 && p <= totalPages && !seen.has(p)) { seen.add(p); pages.push(p); } };
+  push(1);
+  for (let p = crmPage - 1; p <= crmPage + 1; p++) push(p);
+  push(totalPages);
+  pages.sort((a, b) => a - b);
+  const chip = (label, page, active) => active
+    ? `<span style="min-width:36px;padding:7px 10px;text-align:center;border-radius:8px;background:var(--primary);color:#fff;font-weight:700;">${label}</span>`
+    : `<span onclick="crmGoToPage(${page})" style="min-width:36px;padding:7px 10px;text-align:center;border-radius:8px;background:#f8fafc;border:1px solid var(--border);cursor:pointer;font-weight:600;color:var(--text-main);">${label}</span>`;
+  let nums = '';
+  let prev = 0;
+  pages.forEach(p => {
+    if (prev && p - prev > 1) nums += '<span style="color:#94a3b8;padding:0 2px;">…</span>';
+    nums += chip(String(p), p, p === crmPage);
+    prev = p;
+  });
+  pager.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+    <span style="font-size:13px;color:var(--text-muted);">Показаны ${from}–${to} из ${total}</span>
+    <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+      ${chip('‹', Math.max(1, crmPage - 1), false)}
+      ${nums}
+      ${chip('›', Math.min(totalPages, crmPage + 1), false)}
+    </div>
+  </div>`;
+  pager.classList.remove('hidden');
+}
+function crmGoToPage(p) {
+  crmPage = p;
+  renderCrmTable();
+  const el = document.getElementById('crmFiltersBar') || document.getElementById('crmView');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 /* ================= КАНБАН ================= */
 function switchCrmView(mode) {
   crmViewMode = mode;
@@ -3385,17 +3705,20 @@ function switchCrmView(mode) {
   const tableWrap = document.querySelector('#crmView .table-scroll-outer');
   const cards = document.getElementById('mobileCardContainer');
   const scrollNav = document.querySelector('#crmView .scroll-nav');
+  const crmRoot = document.getElementById('crmView');
   if (mode === 'kanban') {
     if (kanban) kanban.classList.remove('hidden');
     if (tableWrap) tableWrap.style.display = 'none';
-    if (cards) cards.style.display = 'none';
+    if (cards) { cards.style.display = 'none'; cards.classList.add('kanban-mode'); }
     if (scrollNav) scrollNav.style.display = 'none';
+    if (crmRoot) crmRoot.classList.add('kanban-mode');
     renderKanban();
   } else {
     if (kanban) kanban.classList.add('hidden');
     if (tableWrap) tableWrap.style.display = '';
-    if (cards) cards.style.display = '';
+    if (cards) { cards.style.display = ''; cards.classList.remove('kanban-mode'); }
     if (scrollNav) scrollNav.style.display = '';
+    if (crmRoot) crmRoot.classList.remove('kanban-mode');
     renderCrmTable();
   }
 }
@@ -3417,17 +3740,20 @@ function renderKanban() {
   });
   const keys = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'ru'));
   if (keys.length === 0) { board.innerHTML = '<div style="padding:30px;color:var(--text-muted);">Нет записей</div>'; return; }
+  const KANBAN_MAX_CARDS = 100;
   board.innerHTML = keys.map(key => {
     const items = groups[key];
     const sum = items.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-    const cards = items.map(r => {
+    const visible = items.slice(0, KANBAN_MAX_CARDS);
+    const extra = items.length - visible.length;
+    const cards = visible.map(r => {
       const amount = Number(r.amount) > 0 ? Number(r.amount).toLocaleString('ru-RU') + ' ₽' : '—';
       return `<div class="kanban-card" onclick="openViewRecord('${r.id}')">
         <div class="kc-title">${escapeHtml(r.client || '—')}</div>
         <div class="kc-sub">ИНН: ${escapeHtml(r.inn || '—')} · ${escapeHtml(r.city || '—')}</div>
         <div class="kc-row"><span>${escapeHtml(r.distributor || '—')}</span><span class="kc-amount">${amount}</span></div>
       </div>`;
-    }).join('');
+    }).join('') + (extra > 0 ? `<div class="kanban-card" style="justify-content:center;color:var(--text-muted);cursor:default;">… ещё ${extra} записей</div>` : '');
     return `<div class="kanban-col">
       <div class="kanban-col-header"><span>${escapeHtml(key)}</span><span class="count">${items.length} · ${sum.toLocaleString('ru-RU')} ₽</span></div>
       <div class="kanban-col-body">${cards}</div>
@@ -4015,7 +4341,7 @@ function renderTasksTable() {
     const isOverdue = !isDone && !isPending && d && d < t;
     const isAuthor = String(x.author || '').toLowerCase() === myEmail;
     const assigneesArr = String(x.assignee || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-    const canEdit = isAdmin || ((state.role === 'kam_etm' || state.role === 'kam_rs' || state.role === 'jkam') && isAuthor && !isDone && !isPending);
+    const canEdit = isAdmin || ((state.role === 'kam_etm' || state.role === 'kam_rs') && isAuthor && !isDone && !isPending);
     const canComplete = (isAdmin || assigneesArr.includes(myEmail)) && !isDone && !isPending;
     const deadlineFmt = d ? d.toLocaleDateString('ru-RU') : '—';
     const assigneesList = String(x.assignee || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -4040,7 +4366,7 @@ function renderTasksTable() {
     if (canEdit) actionsHTML += `<button class="btn btn-outline btn-sm" style="margin-bottom:4px;" onclick="openTaskModal(null, null, '${x.id}')">✏️ Ред.</button><br>`;
     if (isAdmin) actionsHTML += `<button class="btn btn-outline btn-sm" style="margin-bottom:4px;" onclick="openReassignTaskModal('${x.id}')">🔄 Автор</button><br>`;
     if (canOpenTaskDiscussion(x)) actionsHTML += `<button class="btn btn-outline btn-sm" style="margin-bottom:4px;" onclick="openTaskDiscussion('${x.id}')">💬 Обсуждение</button><br>`;
-    if (['admin','kam_etm','kam_rs','jkam','rp'].includes(state.role)) actionsHTML += `<button class="btn btn-outline btn-sm" onclick="duplicateTaskById('${x.id}')">📋 Дублировать</button>`;
+    if (['admin','kam_etm','kam_rs','rp'].includes(state.role)) actionsHTML += `<button class="btn btn-outline btn-sm" onclick="duplicateTaskById('${x.id}')">📋 Дублировать</button>`;
     if (!actionsHTML) actionsHTML = '<span style="color:var(--text-muted);font-size:12px;">—</span>';
     return `<tr class="task-row ${isOverdue ? 'overdue' : ''} ${isDone ? 'done' : ''}" style="${isPending ? 'background:#fffdf5;' : ''}">
       <td style="text-align:left;font-weight:400;white-space:normal;min-width:200px;">${escapeHtml(x.text)}${x.recordId ? `<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Запись: ${escapeHtml(x.recordId)}</div>` : ''}</td>
@@ -4063,13 +4389,12 @@ function canOpenTaskDiscussion(x) {
   if (String(x.observers || '').split(',').some(v => v.trim().toLowerCase() === me)) return true;
   if (state.role === 'kam_etm' && canonicalDistributor(x.distributor) === 'ЭТМ') return true;
   if (state.role === 'kam_rs' && canonicalDistributor(x.distributor) === 'РС') return true;
-  if (state.role === 'jkam' && canonicalDistributor(x.distributor)) return true;
   return false;
 }
 async function duplicateTaskById(taskId) {
   const t = tasksCache.find(x => String(x.id) === String(taskId));
   if (!t) return alert('Задача не найдена.');
-  if (!['admin','kam_etm','kam_rs','jkam','rp'].includes(state.role)) return alert('Нет прав на создание задачи.');
+  if (!['admin','kam_etm','kam_rs','rp'].includes(state.role)) return alert('Нет прав на создание задачи.');
   await openTaskModal(t.recordId || '', null);
   taskModalMode = 'create'; currentTaskId = null;
   document.getElementById('taskModalTitle').textContent = '📋 Дублирование задачи';
@@ -4079,7 +4404,7 @@ async function duplicateTaskById(taskId) {
   if (t.recordId) document.getElementById('taskText').dataset.recordId = t.recordId; else delete document.getElementById('taskText').dataset.recordId;
   if (pickerWidgets.assignees) pickerWidgets.assignees.setSelected(String(t.assignee || '').split(',').map(v => v.trim()).filter(Boolean));
   if (pickerWidgets.observers) pickerWidgets.observers.setSelected(String(t.observers || '').split(',').map(v => v.trim()).filter(Boolean));
-  if (!t.recordId && (state.role === 'admin' || state.role === 'rp' || state.role === 'jkam')) {
+  if (!t.recordId && (state.role === 'admin' || state.role === 'rp')) {
     const d = document.getElementById('taskDistributor'); if (d) d.value = t.distributor || d.value;
   }
   document.getElementById('taskDeleteBtn').style.display = 'none';
@@ -4207,7 +4532,7 @@ async function openTaskModal(recordId, clientName, editTaskId) {
     document.getElementById('taskDeadline').value = '';
     if (recordId) document.getElementById('taskText').dataset.recordId = recordId;
     else delete document.getElementById('taskText').dataset.recordId;
-    if ((state.role === 'admin' || state.role === 'rp' || state.role === 'jkam') && !recordId) {
+    if ((state.role === 'admin' || state.role === 'rp') && !recordId) {
       document.getElementById('taskDistributorGroup').style.display = '';
       document.getElementById('taskDistributor').value = 'ЭТМ';
     }
@@ -4239,7 +4564,7 @@ async function submitTask() {
       let distributor = '';
       if (state.role === 'kam_etm') distributor = 'ЭТМ';
       else if (state.role === 'kam_rs') distributor = 'РС';
-      else if ((state.role === 'admin' || state.role === 'rp' || state.role === 'jkam') && !recordId) distributor = document.getElementById('taskDistributor').value;
+      else if ((state.role === 'admin' || state.role === 'rp') && !recordId) distributor = document.getElementById('taskDistributor').value;
       const r = await apiPost({ action:'task.create', token: state.token, task: { assignee, text, result, deadline, recordId, distributor, observers } });
       if (!r.ok) throw new Error(r.error || 'Ошибка');
     } else {
@@ -4491,7 +4816,6 @@ function rpCardVisible(card) {
   const me = String(state.email || '').toLowerCase();
   if (r === 'kam_etm') return canonicalDistributor(card.distributor) === 'ЭТМ';
   if (r === 'kam_rs') return canonicalDistributor(card.distributor) === 'РС';
-  if (r === 'jkam') return true;
   if (r === 'rp') return String(card.rpEmail || '').toLowerCase() === me;
   return false;
 }
@@ -4589,6 +4913,7 @@ function renderRpCardChart(container, card) {
   const y2025 = months.map(m => Number(m.y2025) || 0);
   const y2026 = months.map(m => Number(m.y2026) || 0);
   const y2027 = months.map(m => Number(m.y2027) || 0);
+  container.classList.add('zoomable');
   renderBarChart(container, { labels, y2025, y2026, y2027 });
 }
 function openRpCardEditor(cardId) {
@@ -5001,7 +5326,11 @@ async function loadSellout(silent) {
   try {
     const r = await apiPost({ action:'sellout.list', token: state.token });
     if (!r.ok) throw new Error(r.error || 'Ошибка');
-    selloutCache = r.rows || [];
+    selloutCache = (r.rows || []).map(x => {
+      const reg = String(x.region || '');
+      if (soDeptIsFree(x.department) || reg === 'Не определено') return Object.assign({}, x, { region: SO_FREE_REGION });
+      return x;
+    });
     try { localStorage.setItem('sds_sellout_cache', JSON.stringify(selloutCache)); } catch (e) {}
     status.className = 'status-badge online'; status.textContent = '✅ Строк: ' + selloutCache.length;
     renderSellout();
@@ -5012,7 +5341,7 @@ async function loadSellout(silent) {
 }
 function selloutVisible(row) {
   const r = state.role;
-  if (r === 'admin' || r === 'jkam') return true;
+  if (r === 'admin') return true;
   if (r === 'kam_etm') return canonicalDistributor(row.distributor) === 'ЭТМ' && accessOkSellout(row);
   if (r === 'kam_rs') return canonicalDistributor(row.distributor) === 'РС' && accessOkSellout(row);
     if (r === 'rp') {
@@ -5065,8 +5394,18 @@ function exportSellout() {
   XLSX.writeFile(wb, fname);
 }
 
+function switchSoTab(view) {
+  document.querySelectorAll('#soViewTabs .half-tab').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  const tabs = { summary: 'soTabSummary', detail: 'soTabDetail', matrix: 'soTabMatrix' };
+  Object.keys(tabs).forEach(k => {
+    const el = document.getElementById(tabs[k]);
+    if (el) el.classList.toggle('hidden', k !== view);
+  });
+  if (typeof renderSellout === 'function') renderSellout();
+  window.scrollTo({ top: 0 });
+}
 function renderSellout() {
-     ['soDist','soYear','soMonth','soDDist','soRegion','soDept','soDYear','soDMonth','soMxDept'].forEach(renderMsf);
+     ['soDist','soYear','soMonth','soDDist','soRegion','soDept','soDYear','soDMonth','soMxRegion','soMxDept'].forEach(renderMsf);
   const q = (document.getElementById('soSearch').value || '').toLowerCase().trim();
   const list = selloutCache.filter(row => {
     if (!selloutVisible(row)) return false;
@@ -5088,7 +5427,7 @@ function renderSellout() {
     const total = rows.reduce((s, r) => s + (Number(r.amount) || 0), 0);
     const byRegion = {};
     rows.forEach(r => { const key = r.region || 'Не указан'; byRegion[key] = (byRegion[key] || 0) + (Number(r.amount) || 0); });
-    const regions = Object.entries(byRegion).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const regions = Object.entries(byRegion).sort((a, b) => b[1] - a[1]);
     return `<div class="so-card ${d === 'ЭТМ' ? 'etm' : 'rs'}">
       <div style="font-weight:800;font-size:16px;">${d}</div>
       <div class="so-total">${formatRub(total)}</div>
@@ -5133,7 +5472,7 @@ function renderSelloutMatrix() {
   const head = document.getElementById('soMatrixHead'), body = document.getElementById('soMatrixBody');
   if (!head || !body) return;
   const q = (document.getElementById('soSearch').value || '').toLowerCase().trim();
-     const list = selloutCache.filter(row => {
+  const base = selloutCache.filter(row => {
     if (!selloutVisible(row)) return false;
     if (!msfMatch('soDist', row.distributor)) return false;
     if (!msfMatch('soYear', String(row.year || ''))) return false;
@@ -5142,6 +5481,14 @@ function renderSelloutMatrix() {
     if (q) { const hay = [row.region, row.department, row.distributor].map(v => String(v || '')).join(' ').toLowerCase(); if (!hay.includes(q)) return false; }
     return true;
   });
+  const list = base.filter(row => msfMatch('soMxRegion', row.region));
+  const regTotalsEl = document.getElementById('soMxRegionTotals');
+  if (regTotalsEl) {
+    const byReg = {};
+    base.forEach(r => { const rg = r.region || 'Не указан'; byReg[rg] = (byReg[rg] || 0) + (Number(r.amount) || 0); });
+    regTotalsEl.innerHTML = Object.entries(byReg).sort((a, b) => b[1] - a[1]).map(([rg, sum]) =>
+      '<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;margin:0 6px 6px 0;border:1px solid var(--border);border-radius:8px;font-size:13px;"><span>' + escapeHtml(rg) + '</span><b>' + formatRub(sum) + '</b></span>').join('');
+  }
 
   const MONS = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
   const cells = {}, deps = new Set(), cols = new Set();
@@ -5159,12 +5506,19 @@ function renderSelloutMatrix() {
   head.innerHTML = '<th>Отдел</th>' + colList.map(c => '<th>' + escapeHtml(c) + '</th>').join('') + '<th>Итого</th>';
   const depList = [...deps].sort((a, b) => a.localeCompare(b, 'ru'));
   const totals = colList.map(() => 0);
-  body.innerHTML = depList.map(dep =>
-    '<tr><td><b>' + escapeHtml(dep) + '</b></td>' + colList.map((c, j) => {
-      const v = cells[dep + '|' + c] || 0; totals[j] += v;
+  body.innerHTML = depList.map(dep => {
+    let rowTotal = 0;
+    const tds = colList.map((c, j) => {
+      const v = cells[dep + '|' + c] || 0;
+      totals[j] += v; rowTotal += v;
       return '<td style="text-align:right;">' + (v ? Math.round(v).toLocaleString('ru-RU') : '—') + '</td>';
-    }).join('') + '</tr>'
-  ).join('') + '<tr style="font-weight:800;"><td>ИТОГО</td>' + totals.map(v => '<td style="text-align:right;">' + Math.round(v).toLocaleString('ru-RU') + '</td>').join('') + '</tr>';
+    }).join('')
+      + '<td style="text-align:right;font-weight:700;">' + Math.round(rowTotal).toLocaleString('ru-RU') + '</td>';
+    return '<tr><td><b>' + escapeHtml(dep) + '</b></td>' + tds + '</tr>';
+  }).join('')
+    + '<tr style="font-weight:800;background:rgba(0,112,192,.06);"><td>ИТОГО</td>'
+    + totals.map(v => '<td style="text-align:right;">' + Math.round(v).toLocaleString('ru-RU') + '</td>').join('')
+    + '<td style="text-align:right;">' + Math.round(totals.reduce((s, v) => s + v, 0)).toLocaleString('ru-RU') + '</td></tr>';
 }
 
 // ===== Регионы и города (канонические названия — по файлу «Регион РС.xlsx») =====
@@ -5175,26 +5529,27 @@ const REGION_CITIES = {
     'Троицк','Балашиха','Химки','Мытищи','Королёв','Люберцы','Красногорск','Домодедово',
     'Реутов','Долгопрудный','Жуковский','Пушкино','Наро-Фоминск','Волоколамск',
     'Электросталь','Воскресенск','Ступино','Егорьевск','Павловский Посад','Дмитров',
-    'Истра','Дубна','Лобня','Котельники','Видное','Солнечногорск','Звенигород','Можайск'
+    'Истра','Дубна','Лобня','Котельники','Видное','Солнечногорск','Звенигород','Можайск','Чехов'
   ],
   'Поволжский регион': [
     'Ижевск','Казань','Киров','Набережные Челны','Оренбург','Пенза','Самара','Саранск',
     'Саратов','Стерлитамак','Тольятти','Ульяновск','Уфа','Чебоксары','Сызрань','Энгельс',
-    'Балаково','Кузнецк','Димитровград','Новочебоксарск','Йошкар-Ола','Нефтекамск','Орск'
+    'Балаково','Кузнецк','Димитровград','Новочебоксарск','Йошкар-Ола','Нефтекамск','Орск',
+    'Альметьевск','Дзержинск','Нижнекамск'
   ],
   
 'Регион Средняя Волга': [],
-  'Поволжье': ['Самара','Тольятти','Саратов','Энгельс','Казань','Ульяновск','Пенза','Волгоград','Астрахань','Ижевск','Оренбург'],
-  'Северо-Запад': ['Санкт-Петербург','Калининград','Великий Новгород','Вологда','Череповец','Архангельск','Мурманск','Псков','Сыктывкар','Петрозаводск'],
-  'Сибирь': ['Новосибирск','Красноярск','Омск','Иркутск','Томск','Кемерово','Новокузнецк','Барнаул','Абакан','Чита'],
+  'Поволжье': ['Самара','Тольятти','Саратов','Энгельс','Казань','Ульяновск','Пенза','Волгоград','Астрахань','Ижевск','Оренбург','Альметьевск','Дзержинск','Нижнекамск'],
+  'Северо-Запад': ['Санкт-Петербург','Калининград','Великий Новгород','Вологда','Череповец','Архангельск','Мурманск','Псков','Сыктывкар','Петрозаводск','Выборг','Тосно','Сосновый Бор','Кириши'],
+  'Сибирь': ['Новосибирск','Красноярск','Омск','Иркутск','Томск','Кемерово','Новокузнецк','Барнаул','Абакан','Чита','Хабаровск'],
   'Урал ЭТМ': ['Екатеринбург','Челябинск','Пермь','Тюмень','Магнитогорск','Нижний Тагил','Сургут','Курган','Уфа'],
-  'Центр': ['Москва','Воронеж','Ярославль','Тверь','Владимир','Иваново','Кострома','Рязань','Тула','Брянск','Смоленск','Липецк','Курск','Белгород','Орёл'],
-  'Юг': ['Ростов-на-Дону','Краснодар','Ставрополь','Астрахань','Волгоград','Сочи','Новороссийск','Таганрог','Элиста','Майкоп'],
+  'Центр': ['Москва','Воронеж','Ярославль','Тверь','Владимир','Иваново','Кострома','Рязань','Тула','Брянск','Смоленск','Липецк','Курск','Белгород','Орёл','Белый Раст','Малоярославец','Чехов'],
+  'Юг': ['Ростов-на-Дону','Краснодар','Ставрополь','Астрахань','Волгоград','Сочи','Новороссийск','Таганрог','Элиста','Майкоп','Грозный','Кропоткин','Тихорецк','Волгодонск','Новочеркасск','Адлер'],
 
   'Сибирский регион': [
     'Барнаул','Владивосток','Иркутск','Кемерово','Красноярск','Новокузнецк','Новосибирск',
     'Омск','Томск','Бердск','Норильск','Северск','Прокопьевск','Ленинск-Кузнецкий','Бийск',
-    'Рубцовск','Братск','Ангарск','Чита','Улан-Удэ','Абакан','Кызыл'
+    'Рубцовск','Братск','Ангарск','Чита','Улан-Удэ','Абакан','Кызыл','Хабаровск'
   ],
   'Уральский регион': [
     'Екатеринбург','Каменск-Уральский','Курган','Магнитогорск','Миасс','Нижний Тагил',
@@ -5222,6 +5577,59 @@ const REGION_CITIES = {
 };
 const CITY_REGION = {};
 for (const reg in REGION_CITIES) REGION_CITIES[reg].forEach(c => CITY_REGION[c] = reg);
+
+/* Исключения: в файле импорта у РС и ЭТМ одни и те же города лежат в разных
+   регионах — эта таблица перекрывает CITY_REGION для конкретного дистрибьютора. */
+const CITY_REGION_DIST = {
+  'РС': {
+    'Санкт-Петербург':'Северо-Западный регион','Калининград':'Северо-Западный регион',
+    'Великий Новгород':'Северо-Западный регион','Архангельск':'Северо-Западный регион',
+    'Мурманск':'Северо-Западный регион','Псков':'Северо-Западный регион',
+    'Петрозаводск':'Северо-Западный регион','Сыктывкар':'Северо-Западный регион',
+    'Тихвин':'Северо-Западный регион','Выборг':'Северо-Западный регион','Тосно':'Северо-Западный регион',
+    'Сосновый Бор':'Северо-Западный регион','Кириши':'Северо-Западный регион',
+    'Барнаул':'Сибирский регион','Владивосток':'Сибирский регион','Иркутск':'Сибирский регион',
+    'Кемерово':'Сибирский регион','Красноярск':'Сибирский регион','Новокузнецк':'Сибирский регион',
+    'Новосибирск':'Сибирский регион','Омск':'Сибирский регион','Томск':'Сибирский регион',
+    'Хабаровск':'Сибирский регион',
+    'Екатеринбург':'Уральский регион','Челябинск':'Уральский регион','Пермь':'Уральский регион',
+    'Тюмень':'Уральский регион','Магнитогорск':'Уральский регион','Нижний Тагил':'Уральский регион',
+    'Сургут':'Уральский регион','Курган':'Уральский регион',
+    'Белгород':'Центрально-Черноземный регион','Брянск':'Центрально-Черноземный регион',
+    'Воронеж':'Центрально-Черноземный регион','Калуга':'Центрально-Черноземный регион',
+    'Курск':'Центрально-Черноземный регион','Липецк':'Центрально-Черноземный регион',
+    'Обнинск':'Центрально-Черноземный регион','Орел':'Центрально-Черноземный регион',
+    'Орёл':'Центрально-Черноземный регион','Рязань':'Центрально-Черноземный регион',
+    'Тула':'Центрально-Черноземный регион','Тульский':'Центрально-Черноземный регион',
+    'Владимир':'Центральный регион','Иваново':'Центральный регион','Кострома':'Центральный регион',
+    'Смоленск':'Центральный регион','Тверь':'Центральный регион','Ярославль':'Центральный регион',
+    'Вологда':'Центральный регион','Череповец':'Центральный регион',
+    'Краснодар':'Южный регион','Ставрополь':'Южный регион','Астрахань':'Южный регион',
+    'Волгоград':'Южный регион','Сочи':'Южный регион','Новороссийск':'Южный регион',
+    'Таганрог':'Южный регион','Элиста':'Южный регион','Майкоп':'Южный регион',
+    'Новочеркасск':'Южный регион','Волгодонск':'Южный регион','Москва':'Московский регион'
+  },
+  'ЭТМ': {
+    'Ижевск':'Поволжье','Казань':'Поволжье','Киров':'Поволжье','Набережные Челны':'Поволжье',
+    'Оренбург':'Поволжье','Пенза':'Поволжье','Самара':'Поволжье','Саранск':'Поволжье',
+    'Саратов':'Поволжье','Стерлитамак':'Поволжье','Тольятти':'Поволжье','Ульяновск':'Поволжье',
+    'Уфа':'Поволжье','Чебоксары':'Поволжье','Сызрань':'Поволжье','Энгельс':'Поволжье',
+    'Балаково':'Поволжье','Йошкар-Ола':'Поволжье','Орск':'Поволжье',
+    'Альметьевск':'Поволжье','Дзержинск':'Поволжье','Нижнекамск':'Поволжье',
+    'Сыктывкар':'Поволжье','Нижний Новгород':'Поволжье',
+    'Москва':'Центр','Жуковский':'Центр','Коломна':'Центр','Сергиев-Посад':'Центр',
+    'Сергиев Посад':'Центр','Серпухов':'Центр','Владимир':'Центр','Иваново':'Центр',
+    'Кострома':'Центр','Смоленск':'Центр','Тверь':'Центр','Ярославль':'Центр',
+    'Калуга':'Центр','Обнинск':'Центр','Рязань':'Центр','Тула':'Центр','Брянск':'Центр','Чехов':'Центр',
+    'Ростов':'Юг','Краснодар':'Юг','Астрахань':'Юг','Волгоград':'Юг','Сочи':'Юг',
+    'Новороссийск':'Юг','Таганрог':'Юг','Армавир':'Юг','Волжский':'Юг','Пятигорск':'Юг',
+    'Ессентуки':'Юг','Шахты':'Юг','Симферополь':'Юг','Ставрополь':'Юг',
+    'Елец':'Юг','Белгород':'Юг','Воронеж':'Юг','Курск':'Юг','Липецк':'Юг',
+    'Орел':'Юг','Орёл':'Юг','Старый Оскол':'Юг','Тамбов':'Юг','Владивосток':'Сибирь',
+    'Каменск-Уральский':'Урал ЭТМ','Златоуст':'Урал ЭТМ','Тобольск':'Урал ЭТМ',
+    'Нижневартовск':'Урал ЭТМ'
+  }
+};
 function normName(s) {
   return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]/g, '');
 }
@@ -5231,16 +5639,19 @@ const CITY_ALIASES = {
   'РС': {
     'спб':'Северо-Западный регион','санктпетербург':'Северо-Западный регион','питер':'Северо-Западный регион',
     'кингисепп':'Северо-Западный регион',
-    'мск':'Центральный регион','москва':'Центральный регион',
+    'мск':'Московский регион','москва':'Московский регион',
     'екб':'Уральский регион','екатеринбург':'Уральский регион',
-    'нн':'Центральный регион'
+    'нн':'Центральный регион',
+    'челны':'Поволжский регион','тагил':'Уральский регион',
+    'тульский':'Центрально-Черноземный регион'
   },
   'ЭТМ': {
     'спб':'Северо-Запад','санктпетербург':'Северо-Запад','питер':'Северо-Запад',
     'кингисепп':'Северо-Запад',
     'мск':'Центр','москва':'Центр',
     'екб':'Урал ЭТМ','екатеринбург':'Урал ЭТМ',
-    'нн':'Центр'
+    'нн':'Поволжье',
+    'челны':'Поволжье','тагил':'Урал ЭТМ','белыйраст':'Центр'
   }
 };
 
@@ -5250,6 +5661,11 @@ function normCityDict(dist) {
   for (const c in CITY_REGION) {
     const k = normName(c);
     if (k && !dict[k]) dict[k] = CITY_REGION[c];
+  }
+  const distOv = CITY_REGION_DIST[dist] || {};   // раскладка файла импорта для этого дистрибьютора
+  for (const c in distOv) {
+    const k = normName(c);
+    if (k) dict[k] = distOv[c];
   }
   for (const d in CITY_ALIASES) {
     if (d !== dist) continue;              // алиасы своего дистрибьютора имеют приоритет
@@ -5298,7 +5714,7 @@ function buildAccessString(regions, cities) {
   return regions.concat(cities.map(c => '+' + c)).join(';');
 }
 function accessOk(region, city) {
-  if (state.role === 'admin' || state.role === 'jkam') return true;
+  if (state.role === 'admin') return true;
   const a = state.access;
   if (!a || a.empty) return true;
   if (a.regions.has(String(region || '').trim())) return true;
@@ -5330,7 +5746,7 @@ function soRegionMatch(regSet, rowRegion) {
   return !!eq && [...eq].some(x => regSet.has(x));
 }
 function accessOkSellout(row) {
-  if (state.role === 'admin' || state.role === 'jkam') return true;
+  if (state.role === 'admin') return true;
   const a = state.access;
   if (!a || a.empty) return true;
     if (soRegionMatch(a.regions, row.region)) return true;
@@ -5344,7 +5760,7 @@ function accessOkSellout(row) {
 }
 
 function applyAccessToRecords(list) {
-  if (state.role === 'admin' || state.role === 'jkam' || state.role === 'rp') return list;
+  if (state.role === 'admin' || state.role === 'rp') return list;
   if (!state.access || state.access.empty) return list;
   return list.filter(r => accessOk(r.region, r.city));
 }
@@ -5362,14 +5778,66 @@ function parseSelloutMonth(v) {
 }
 
 
+// Отделы без привязки к региону: при импорте получают отдельный регион
+const SO_FREE_REGION = 'Не привязан к региону';
+const soDeptIsFree = name => {
+  const n = String(name || '').trim().toUpperCase().replace(/\s+/g, ' ');
+  return n === 'НЕ ОПРЕДЕЛЕНО' || n === 'НЕОПРЕДЕЛЕНО' || n.includes('ПОДДЕРЖКИ ПРОДАЖ');
+};
+
 async function handleSelloutImport(event) {
   const file = event.target.files[0];
   if (!file) return;
   try {
     const buf = await file.arrayBuffer();
-    const wb = XLSX.read(buf, { type: 'array' });
-    const MON = { 'янв':1,'фев':2,'мар':3,'апр':4,'май':5,'июн':6,'июл':7,'авг':8,'сен':9,'окт':10,'ноя':11,'дек':12 };
-    const monOf = s => MON[String(s || '').toLowerCase().slice(0, 3)] || 0;
+    const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+    const MON = { 'янв':1,'фев':2,'мар':3,'апр':4,'май':5,'июн':6,'июл':7,'авг':8,'сен':9,'окт':10,'ноя':11,'дек':12,
+                  'jan':1,'feb':2,'mar':3,'apr':4,'may':5,'jun':6,'jul':7,'aug':8,'sep':9,'oct':10,'nov':11,'dec':12 };
+    const DAY = 86400000;
+    // даты из Excel могут приходить с ошибкой округления (на 1 мс до полуночи) —
+    // притягиваем к ближайшей полночи, иначе «1 октября» распознаётся как «30 сентября»
+    const snapDate = d => {
+      if (!(d instanceof Date) || isNaN(d)) return d;
+      const off = ((d.getTime() % DAY) + DAY) % DAY;
+      if (off < 4 * 3600000) return new Date(d.getTime() - off);
+      if (off > DAY - 4 * 3600000) return new Date(d.getTime() - off + DAY);
+      return d;
+    };
+    const serialToDate = n => snapDate(new Date(Math.round((n - 25569) * DAY)));
+    const monOf = c => {
+      if (c instanceof Date && !isNaN(c)) return snapDate(c).getMonth() + 1;
+      const s = String(c || '').trim().toLowerCase();
+      if (!s) return 0;
+      if (/^\d+(\.\d+)?$/.test(s)) {
+        const n = Number(s);
+        if (n > 20000 && n < 80000) { const d = serialToDate(n); return isNaN(d) ? 0 : d.getMonth() + 1; }
+        return 0;
+      }
+      let m = s.match(/^(\d{1,2})\s*[/.\-]\s*\d{2,4}$/);
+      if (m) { const n = Number(m[1]); return (n >= 1 && n <= 12) ? n : 0; }
+      m = s.match(/^\d{4}\s*[/.\-]\s*(\d{1,2})$/);
+      if (m) { const n = Number(m[1]); return (n >= 1 && n <= 12) ? n : 0; }
+      return MON[s.slice(0, 3)] || 0;
+    };
+    const yearOf = c => {
+      if (c instanceof Date && !isNaN(c)) return snapDate(c).getFullYear();
+      const s = String(c || '').trim();
+      if (/^\d+(\.\d+)?$/.test(s)) {
+        const n = Number(s);
+        if (n > 20000 && n < 80000) { const d = serialToDate(n); return isNaN(d) ? 0 : d.getFullYear(); }
+        return 0;
+      }
+      let m = s.match(/(\d{4})/); if (m) return Number(m[1]);
+      m = s.match(/(\d{2})\s*\.?\s*$/);
+      if (m) { const y = Number(m[1]); return y < 100 ? 2000 + y : y; }
+      return 0;
+    };
+    const isMonthCell = c => {
+      if (c instanceof Date) return !isNaN(c);
+      const s = String(c || '').trim();
+      if (!s || !/\d/.test(s)) return false;
+      return monOf(c) > 0;
+    };
     const rows = [];
     const REGION_ALIASES = [
       ['МОСКОВСКИЙ РЕГИОН','Московский регион'],
@@ -5390,7 +5858,7 @@ async function handleSelloutImport(event) {
       ['УПРАВЛЕНИЕ ТЕНДЕРНЫХ ПРОДАЖ','Не определено'],
       ['НЕ ОПРЕДЕЛЕНО','Не определено']
     ];
-        const canonRegion = s => {
+    const canonRegion = s => {
       const t = String(s || '').trim().toUpperCase().replace(/\s+/g, ' ');
       const hit = REGION_ALIASES.find(a => a[0] === t);
       return hit ? hit[1] : '';
@@ -5398,52 +5866,133 @@ async function handleSelloutImport(event) {
     const REGION_MAP = {
       'РС': {
         'ЦЕНТРАЛЬНЫЙ РЕГИОН РЦ':            'Центральный регион',
+        'ЦЕНТРАЛЬНЫЙ РЕГИОН':               'Центральный регион',
         'МОСКОВСКИЙ РЕГИОН РЦ':             'Московский регион',
-        'ЦЕНТРАЛЬНО-ЧЕРНОЗЕМНЫЙ РЕГИОН РЦ': 'Центрально-Черноземный регион',
-        'СЗФО РЦ':                          'Северо-Западный регион',
+        'МОСКОВСКИЙ РЕГИОН':                'Московский регион',
+        'ПОВОЛЖСКИЙ РЕГИОН РЦ':             'Поволжский регион',
+        'ПОВОЛЖСКИЙ РЕГИОН':                'Поволжский регион',
+        'РЕГИОН СРЕДНЯЯ ВОЛГА РЦ':          'Регион Средняя Волга',
+        'РЕГИОН СРЕДНЯЯ ВОЛГА':             'Регион Средняя Волга',
+        'РЕГИОН СРЕДНЯЯ ВОЛГА РЦП':         'Регион Средняя Волга',
         'СРЕДНЯЯ ВОЛГА РЦ':                 'Регион Средняя Волга',
-        'ПФО РЦ':                           'Поволжский регион',
-        'УРАЛ РЦ':                          'Уральский регион',
+        'СРЕДНЯЯ ВОЛГА':                    'Регион Средняя Волга',
+        'СЕВЕРО-ЗАПАДНЫЙ РЕГИОН РЦ':        'Северо-Западный регион',
+        'СЕВЕРО-ЗАПАДНЫЙ РЕГИОН':           'Северо-Западный регион',
+        'СЗФО РЦ':                          'Северо-Западный регион',
+        'СЗФО':                             'Северо-Западный регион',
         'СИБИРСКИЙ РЕГИОН РЦ':              'Сибирский регион',
-        'ЮФО РЦ':                           'Южный регион'
+        'СИБИРСКИЙ РЕГИОН':                 'Сибирский регион',
+        'УРАЛЬСКИЙ РЕГИОН РЦ':              'Уральский регион',
+        'УРАЛЬСКИЙ РЕГИОН':                 'Уральский регион',
+        'УРАЛ РЦ':                          'Уральский регион',
+        'УРАЛ':                             'Уральский регион',
+        'ЦЕНТРАЛЬНО-ЧЕРНОЗЕМНЫЙ РЕГИОН РЦ': 'Центрально-Черноземный регион',
+        'ЦЕНТРАЛЬНО-ЧЕРНОЗЕМНЫЙ РЕГИОН':    'Центрально-Черноземный регион',
+        'ЦЕНТРАЛЬНО-ЧЕРНОЗЕМНЫЙ РЕГИОНРЦ':  'Центрально-Черноземный регион',
+        'ЦЧР РЦ':                           'Центрально-Черноземный регион',
+        'ЦЧР':                              'Центрально-Черноземный регион',
+        'ЮЖНЫЙ РЕГИОН РЦ':                  'Южный регион',
+        'ЮЖНЫЙ РЕГИОН':                     'Южный регион',
+        'ЮФО РЦ':                           'Южный регион',
+        'ЮФО':                              'Южный регион',
+        'СЕВЕРО-ЗАПАДНЫЙ РЦП':              'Северо-Западный регион',
+        'МОСКОВСКИЙ РЦП':                   'Московский регион',
+        'ПОВОЛЖСКИЙ РЦП':                   'Поволжский регион',
+        'РЕГИОН СРЕДНЯЯ ВОЛГА РЦП':         'Регион Средняя Волга',
+        'СИБИРСКИЙ РЦП':                    'Сибирский регион',
+        'ТУЛЬСКИЙ РЦП':                     'Центрально-Черноземный регион',
+        'УРАЛЬСКИЙ РЦП':                    'Уральский регион',
+        'ЮЖНЫЙ РЦП':                        'Южный регион',
       },
       'ЭТМ': {
-        'ПОВОЛЖЬЕ':     'Поволжье',
-        'СЕВЕРО-ЗАПАД': 'Северо-Запад',
-        'СИБИРЬ':       'Сибирь',
-        'УРАЛ':         'Урал ЭТМ',
-        'ЦЕНТР':        'Центр',
-        'ЮГ':           'Юг'
+        'ПОВОЛЖЬЕ':                         'Поволжье',
+        'СЕВЕРО-ЗАПАД':                     'Северо-Запад',
+        'СИБИРЬ':                           'Сибирь',
+        'УРАЛ':                             'Урал ЭТМ',
+        'ЦЕНТР':                            'Центр',
+        'ЮГ':                               'Юг',
       }
     };
+    const BRANCHLESS = ['ОТДЕЛ ПРОДАЖ БЕЛАРУСЬ','ОТДЕЛ ПРОДАЖ ВОСТОК','ОТДЕЛ ПРОДАЖ КАЗАХСТАН','ОТДЕЛ ПРОДАЖ СЕВЕР'];
 
     wb.SheetNames.forEach(sn => {
       const arr = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '' });
       if (!arr.length) return;
-      let dist = 'ЭТМ';
       const snUp = sn.toUpperCase();
-      if (snUp.includes('РС') || snUp.includes('ФСК')) dist = 'РС';
-      else if (snUp.includes('ЭТМ')) dist = 'ЭТМ';
-      if (state.role === 'kam_etm') dist = 'ЭТМ';
-      if (state.role === 'kam_rs') dist = 'РС';
-      let headerRow = -1;
+      let dist = (snUp.includes('РС') || snUp.includes('ФСК')) ? 'РС' : (snUp.includes('ЭТМ') ? 'ЭТМ' : '');
+      if (!dist) dist = (state.role === 'kam_rs') ? 'РС' : 'ЭТМ';
+      let headerRow = -1, firstIdx = 1;
       for (let i = 0; i < Math.min(arr.length, 10); i++) {
-        const hits = (arr[i] || []).slice(1).filter(c => monOf(c) && /\d{4}/.test(String(c))).length;
-        if (hits >= 3) { headerRow = i; break; }
+        const r = arr[i] || [];
+        let hits = 0, fi = -1;
+        for (let k = 0; k < r.length; k++) {
+          if (isMonthCell(r[k])) { hits++; if (fi === -1) fi = k; }
+        }
+        if (hits >= 3) { headerRow = i; firstIdx = Math.max(fi, 1); break; }
       }
       if (headerRow === -1) return;
-      const months = (arr[headerRow] || []).slice(1).map(c => ({
-        m: monOf(c), y: Number((String(c).match(/\d{4}/) || [])[0]) || 0
-      }));
-                  const map = REGION_MAP[dist] || {};
+      // месяцы привязаны к АБСОЛЮТНЫМ индексам колонок: каждый столбец данных
+      // читается со своей ячейкой шапки — сдвиг «шапка ↔ данные» невозможен
+      const colLabels = (arr[headerRow] || []).map(c => ({ m: monOf(c), y: yearOf(c) }));
+      for (let k = 0; k < colLabels.length; k++) {          // дырки между месяцами закрываем по соседям
+        if (colLabels[k].m) continue;
+        const prev = colLabels[k - 1], next = colLabels[k + 1];
+        if (!prev || !prev.m || !next || !next.m) continue;
+        if (next.y * 12 + next.m - (prev.y * 12 + prev.m) === 2)
+          colLabels[k] = { m: prev.m === 12 ? 1 : prev.m + 1, y: prev.m === 12 ? prev.y + 1 : prev.y };
+      }
+      const months = [];
+      for (let k = firstIdx; k < colLabels.length; k++) if (colLabels[k].m) months.push({ m: colLabels[k].m, y: colLabels[k].y, col: k });
+      const map = REGION_MAP[dist] || {};
+const etmRegion = up => {
+  if (up.includes('СЕВЕРО-ЗАПАД') || up.includes('СЗФО')) return 'Северо-Запад';
+  if (up.includes('ПОВОЛЖ')) return 'Поволжье';
+  if (up.includes('СИБИР')) return 'Сибирь';
+  if (up.includes('УРАЛ')) return 'Урал ЭТМ';
+  if (up.includes('ЦЕНТР') || up.includes('ЦФО')) return 'Центр';
+  if (up.includes('ЮГ') || up.includes('ЮФО')) return 'Юг';
+  return '';
+};
+
       const norm = s => String(s || '').trim().toUpperCase().replace(/\s+/g, ' ');
+      const keywordRegion = nm => {
+        const up = norm(nm);
+        if (up.includes('ЦФО')) return 'Центральный регион';
+        if (up.includes('ЮФО')) return 'Южный регион';
+        return '';
+      };
+      const num = c => {
+        const s = String(c === null || c === undefined ? '' : c).trim().replace(/\s/g, '').replace(',', '.');
+        if (!s) return 0;
+        const n = Number(s);
+        return isNaN(n) ? 0 : n;
+      };
+      const hasValues = r => r.slice(firstIdx).some(c => String(c).trim() !== '' && num(c) !== 0);
+      // «Киров/Набережные Челны → Средняя Волга» только когда у отдела нет шапки региона;
+      // при наличии шапки регион берётся из файла (иначе Поволжский терял Киров и Челны,
+      // а «Регион Средняя Волга» раздувался — должно быть 56 873,59)
+      const regFor = (nm, region) => {
+        if (soDeptIsFree(nm) || BRANCHLESS.includes(norm(nm))) return SO_FREE_REGION;
+        if (dist === 'РС' && !region) {
+          const up = norm(nm);
+          if (up.includes('КИРОВ') || up.includes('НАБЕРЕЖНЫЕ')) return 'Регион Средняя Волга';
+        }
+        if (dist === 'ЭТМ') {
+  if (region) return region;          // регион из шапки файла — приоритет
+  return etmRegion(norm(nm)) || 'Не определено';  // «Отдел продаж Сибирь» и т.п.
+}
+return keywordRegion(nm) || region || regionOf(nm, dist) || '';
+      };
+      const isSumName = nm => /^(итог|всего|общий\s+итог|итого\b)/i.test(String(nm).trim());
+      const isTwoCol = firstIdx >= 2;
       let curRegion = '';
-      let pending = [];   // отделы, у которых итоговая строка региона идёт ниже
+      let pending = [];
+      const rcTotals = new Map();        // помесячные итоги строк регионов (для «Без отдела»)
       const flush = region => {
         pending.forEach(p => {
-          const reg = region || regionOf(p.name, dist) || '';
-          months.forEach((mm, j) => {
-            const val = Number(String(p.r[j + 1] || '0').replace(/\s/g, '').replace(',', '.')) || 0;
+          const reg = regFor(p.name, region);
+          months.forEach(mm => {
+            const val = num(p.r[mm.col]);
             if (val) rows.push({ distributor: dist, region: reg, department: p.name, year: mm.y, month: mm.m, amount: val });
           });
         });
@@ -5451,46 +6000,84 @@ async function handleSelloutImport(event) {
       };
       for (let i = headerRow + 1; i < arr.length; i++) {
         const r = arr[i] || [];
-        const name = String(r[0] || '').trim();
-        if (!name) continue;
-        const regHit    = map[norm(name)];
-        const isRc      = /рц$/i.test(name);
-        const isSum     = /итог|всего/i.test(name);
-        const hasValues = r.slice(1).some(c => String(c).trim() !== '' && Number(String(c).replace(/\s/g, '').replace(',', '.')) !== 0);
-        if (regHit || isRc) {                     // строка региона закрывает блок выше
-          if (pending.length) flush(regHit);
-          else curRegion = regHit || '';          // заголовок перед отделами (старая раскладка)
-          continue;                               // цифры строки региона не импортируем
-        }
-        if (isSum) continue;
-        if (!hasValues) {
-          const reg = canonRegion(name);
-          if (reg) curRegion = reg;
+        if (isTwoCol) {
+          const regCell = String(r[0] || '').trim();
+          const dept = String(r[firstIdx - 1] || '').trim();
+          if (regCell) curRegion = map[norm(regCell)] || (dist === 'ЭТМ' ? etmRegion(norm(regCell)) : canonRegion(regCell)) || '';
+          if (!dept) continue;
+          if (!hasValues(r)) continue;
+          const reg = regFor(dept, curRegion);
+          months.forEach(mm => {
+            const val = num(r[mm.col]);
+            if (val) rows.push({ distributor: dist, region: reg, department: dept, year: mm.y, month: mm.m, amount: val });
+          });
           continue;
         }
+        const name = String(r[0] || '').trim();
+        if (!name) continue;
+        const regHit = map[norm(name)];
+        const isRc  = /рц$/i.test(name) && !/управлен/i.test(name);
+        const hasV  = hasValues(r);
+        if (/управлен/i.test(name)) {
+          if (pending.length) flush('');
+          curRegion = SO_FREE_REGION;
+        } else if (regHit || isRc) {
+          let oldLayout = false;
+          if (pending.length && hasV) {
+            const regVals = months.map(mm => num(r[mm.col]));
+            const pendSum = months.map(mm => pending.reduce((s, p) => s + num(p.r[mm.col]), 0));
+            oldLayout = regVals.some((v, j) => Math.abs(v) > 0.01) &&
+              regVals.every((v, j) => Math.abs(v) <= 0.01 || Math.abs(pendSum[j] - v) <= Math.max(1, Math.abs(v) * 0.01));
+          }
+          if (oldLayout) flush(regHit);
+          else { flush(''); curRegion = regHit || ''; }
+          if (regHit) for (const mm of months) {          // запоминаем итог строки региона
+            const v = num(r[mm.col]);
+            if (v) { const key = regHit + '|' + mm.y + '-' + mm.m; rcTotals.set(key, (rcTotals.get(key) || 0) + v); }
+          }
+          continue;
+        }
+        if (isSumName(name)) continue;
+        if (!hasV) continue;
         if (curRegion) {
-          months.forEach((mm, j) => {
-            const val = Number(String(r[j + 1] || '0').replace(/\s/g, '').replace(',', '.')) || 0;
-            if (val) rows.push({ distributor: dist, region: curRegion, department: name, year: mm.y, month: mm.m, amount: val });
+          const reg = regFor(name, curRegion);
+          months.forEach(mm => {
+            const val = num(r[mm.col]);
+            if (val) rows.push({ distributor: dist, region: reg, department: name, year: mm.y, month: mm.m, amount: val });
           });
         } else {
-          pending.push({ name, r });              // регион объявлен ниже — копим в буфер
+          pending.push({ name, r });
         }
       }
-      if (pending.length) flush('');              // блок без итоговой строки — регион по городу или пусто
-   });
+      if (pending.length) flush('');
+      // разница между итогом строки региона и суммой отделов → строка «Без отдела»
+      // (только РС, только положительная разница; для ЭТМ итоговых строк нет)
+      if (dist === 'РС') {
+        const deptSum = new Map();
+        for (const row of rows) if (row.distributor === dist) {
+          const k2 = row.region + '|' + row.year + '-' + row.month;
+          deptSum.set(k2, (deptSum.get(k2) || 0) + row.amount);
+        }
+        for (const [key, total] of rcTotals) {
+          const diff = Math.round((total - (deptSum.get(key) || 0)) * 100) / 100;
+          if (diff > 0.01) {
+            const parts = key.split('|');
+            const ys = parts[1].split('-');
+            rows.push({ distributor: dist, region: parts[0], department: 'Без отдела', year: Number(ys[0]), month: Number(ys[1]), amount: diff });
+          }
+        }
+      }
+    });
 
-    if (!rows.length) throw new Error('Данные не найдены: нужен лист, где шапка — месяцы вида «июнь 2024», а строки — отделы');
-        if (!confirm('Импорт ЗАМЕНИТ все существующие данные по дистрибьюторам из файла (' + [...new Set(rows.map(x => x.distributor))].join(', ') + '). Продолжить?')) { event.target.value = ''; return; }
+    if (!rows.length) throw new Error('Данные не найдены: нужна шапка с месяцами («июнь 2024», «Jan22», «01/2019»…) и строки отделов');
+    if (!confirm('Импорт ЗАМЕНИТ все существующие данные по дистрибьюторам из файла (' + [...new Set(rows.map(x => x.distributor))].join(', ') + '). Продолжить?')) { event.target.value = ''; return; }
     const r = await apiPost({ action: 'sellout.import', token: state.token, rows });
     if (!r.ok) throw new Error(r.error || 'Ошибка импорта');
     alert('✅ Данные заменены: удалено старых строк — ' + (r.deleted ?? 0) + ', добавлено новых — ' + (r.imported ?? 0));
-
     await loadSellout(true);
   } catch (e) { alert('Ошибка импорта: ' + e.message); }
   event.target.value = '';
 }
-
 
 /* ================= СОТРУДНИКИ ================= */
 async function loadContacts(forceReload) {
@@ -5525,7 +6112,6 @@ function renderContactsTable() {
     if (u.role === 'admin') badge = `<span style="background:#e0e7ff;color:#4338ca;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;">${role}</span>`;
     else if (u.role === 'kam_etm') badge = `<span style="background:#e0f2fe;color:#0369a1;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;">${role}</span>`;
     else if (u.role === 'kam_rs') badge = `<span style="background:#fee2e2;color:#b91c1c;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;">${role}</span>`;
-    else if (u.role === 'jkam') badge = `<span style="background:#f3e8ff;color:#7e22ce;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;">${role}</span>`;
     else badge = `<span style="background:#f1f5f9;color:#475569;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;">${role}</span>`;
     return `<tr>
       <td style="text-align:left;font-weight:600;">${escapeHtml(full)}</td>
@@ -5578,7 +6164,6 @@ function renderAdminTable(users) {
         <option value="rp" ${u.role === 'rp' ? 'selected' : ''}>РП</option>
         <option value="kam_etm" ${u.role === 'kam_etm' ? 'selected' : ''}>KAM ЭТМ</option>
         <option value="kam_rs" ${u.role === 'kam_rs' ? 'selected' : ''}>KAM РС</option>
-        <option value="jkam" ${u.role === 'jkam' ? 'selected' : ''}>jKAM</option>
         <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Администратор</option>
       </select></td>
             <td><button class="btn btn-outline btn-sm" style="max-width:240px;white-space:normal;height:auto;" onclick="openAccessModal('${escapeHtml(u.email)}')">${accessCellLabel(u)}</button></td>
@@ -6407,6 +6992,7 @@ document.querySelectorAll('.plan-card').forEach(card => {
     if (plan === 'tasks') { showScreen('tasksView'); showSelectionCards(); loadAssignees(true).then(loadTasks); return; }
     if (plan === 'rpcards') { showScreen('rpCardsView'); showSelectionCards(); loadRpCards(); return; }
     if (plan === 'sellout') { showScreen('selloutView'); showSelectionCards(); loadSellout(); return; }
+    if (plan === 'projects') { showScreen('projectsView'); showSelectionCards(); loadProjects(); return; }
     if (plan === 'help') { showScreen('helpView'); showSelectionCards(); return; }
     currentPlan = plan; currentHalf = 1;
     showScreen('planView');
@@ -6496,6 +7082,432 @@ function initThemeSelect() {
   });
 }
 window.addEventListener('DOMContentLoaded', initThemeSelect);
+
+
+/* ================= УВЕЛИЧЕНИЕ ГРАФИКА ПО КЛИКУ (лайтбокс) ================= */
+function ensureChartZoomOverlay() {
+  if (document.getElementById('chartZoomOverlay')) return;
+  const ov = document.createElement('div');
+  ov.id = 'chartZoomOverlay';
+  ov.className = 'chart-zoom-overlay';
+  ov.innerHTML = `
+    <div class="chart-zoom-box">
+      <div class="chart-zoom-head">
+        <div class="chart-zoom-title" id="chartZoomTitle"></div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeChartZoom()">✕</button>
+      </div>
+      <div class="chart-zoom-body" id="chartZoomBody"></div>
+    </div>`;
+  ov.addEventListener('click', e => { if (e.target === ov) closeChartZoom(); });
+  document.body.appendChild(ov);
+}
+function openChartZoom(src) {
+  if (!src || !src.querySelector('svg')) return;
+  ensureChartZoomOverlay();
+  const ov = document.getElementById('chartZoomOverlay');
+  const card = src.closest('.rp-card');
+  const nameEl = card ? card.querySelector('.rp-card-name') : null;
+  document.getElementById('chartZoomTitle').textContent = nameEl ? ('📈 ' + nameEl.textContent) : '📈 Предпросмотр графика';
+  const body = document.getElementById('chartZoomBody');
+  body.innerHTML = '';
+  body.appendChild(src.querySelector('svg').cloneNode(true));
+  ov.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeChartZoom() {
+  const ov = document.getElementById('chartZoomOverlay');
+  if (ov) ov.classList.remove('open');
+  const anyModalOpen = [...document.querySelectorAll('.modal-overlay')].some(m => !m.classList.contains('hidden'));
+  if (!anyModalOpen) document.body.style.overflow = '';
+}
+document.addEventListener('click', function (e) {
+  const t = e.target.closest('.zoomable');
+  if (!t || !t.querySelector('svg')) return;
+  openChartZoom(t);
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  const ov = document.getElementById('chartZoomOverlay');
+  if (ov && ov.classList.contains('open')) { e.stopPropagation(); closeChartZoom(); }
+}, true);
+/* ================= УЧЕТ ПРОЕКТОВ ================= */
+const PROJECT_STATUS_LIST = ['Не зарегистрирован','Зарегистрирован','Зарегистрирован за другим партнёром','В работе','Выигран','Проигран','Отложен','Отменён'];
+function normPrName(s) { return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim(); }
+
+async function loadProjects(silent) {
+  const status = document.getElementById('projectsStatus');
+  if (status) { status.className = 'status-badge loading'; status.textContent = '⏳ Загрузка...'; }
+  try {
+    const r = await apiPost({ action: 'project.list', token: state.token });
+    if (!r.ok) throw new Error(r.error || 'Ошибка');
+    projectsCache = r.rows || [];
+    if (status) { status.className = 'status-badge online'; status.textContent = '✅ Проектов: ' + projectsCache.length; }
+  } catch (e) {
+    if (status) { status.className = 'status-badge offline'; status.textContent = '❌ ' + e.message; }
+  }
+  renderProjects();
+}
+
+function projectVisible(p) {
+  const r = state.role;
+  if (r === 'admin') return true;
+  if (r === 'kam_etm') return String(p.direction || '').toUpperCase() === 'ЭТМ';
+  if (r === 'kam_rs') return String(p.direction || '').toUpperCase() === 'РС';
+  if (r === 'rp') {
+    const me = String(state.email || '').toLowerCase();
+    const ee = String(p.employeeEmail || '').toLowerCase();
+    if (ee) return ee === me;
+    const myName = normPrName(((state.lastName || '') + ' ' + (state.firstName || '')));
+    return !!myName && normPrName(p.employee) === myName;
+  }
+  return false;
+}
+
+function canEditProjectRow(p) {
+  const r = state.role;
+  if (r === 'admin') return true;
+  if (r === 'kam_etm') return String(p.direction || '').toUpperCase() === 'ЭТМ';
+  if (r === 'kam_rs') return String(p.direction || '').toUpperCase() === 'РС';
+  if (r === 'rp') {
+    const me = String(state.email || '').toLowerCase();
+    const ee = String(p.employeeEmail || '').toLowerCase();
+    if (ee) return ee === me;
+    const myName = normPrName(((state.lastName || '') + ' ' + (state.firstName || '')));
+    return !!myName && normPrName(p.employee) === myName;
+  }
+  return false;
+}
+
+function projectStatusBadge(s) {
+  if (!s) return '<span style="color:var(--text-muted);">—</span>';
+  const v = String(s).toLowerCase();
+  let bg = '#e2e8f0', fg = '#334155';
+  if (v.includes('выигран')) { bg = '#ecfdf5'; fg = '#047857'; }
+  else if (v.includes('проигран') || v.includes('другим партн')) { bg = '#fef2f2'; fg = '#b91c1c'; }
+  else if (v.includes('в работе')) { bg = '#fffbeb'; fg = '#92400e'; }
+  else if (v.includes('зарегистрирован') && !v.includes('другим')) { bg = '#eff6ff'; fg = '#1d4ed8'; }
+  return `<span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;background:${bg};color:${fg};white-space:nowrap;">${escapeHtml(s)}</span>`;
+}
+
+function fmtProjectMoney(n) {
+  n = Number(n) || 0;
+  return n ? n.toLocaleString('ru-RU') : '';
+}
+
+function truncatePr(s, n) {
+  s = String(s || '');
+  return s.length > n ? s.slice(0, n) + '…' : s;
+}
+
+function renderProjects() {
+  if (!document.getElementById('projectsBody')) return;
+  const clearBtn = document.getElementById('prClearBtn');
+  if (clearBtn) clearBtn.style.display = state.role === 'admin' ? '' : 'none';
+  prFilterKeys().forEach(renderMsf);
+
+  // подсказки для полей
+  const fill = (id, vals) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = vals.map(v => `<option value="${escapeHtml(v)}">`).join('');
+  };
+  fill('prStatusList', Array.from(new Set(PROJECT_STATUS_LIST.concat(projectsCache.map(p => p.status).filter(Boolean)))));
+  fill('prBranchList', Array.from(new Set(projectsCache.map(p => p.branch).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'ru')));
+  fill('prEmployeeList', Array.from(new Set(projectsCache.map(p => p.employee).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'ru')));
+
+  const list = prVisibleList();
+  list.sort((a, b) => String(b.deadline || '').localeCompare(String(a.deadline || ''), 'ru', { numeric: true }));
+
+  const sumPot = list.reduce((s, p) => s + (Number(p.potential) || 0), 0);
+  const sumAmt = list.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+
+  const totalPages = Math.max(1, Math.ceil(list.length / PR_PAGE_SIZE));
+  if (prPage > totalPages) prPage = totalPages;
+  const pageItems = list.slice((prPage - 1) * PR_PAGE_SIZE, prPage * PR_PAGE_SIZE);
+  const totals = document.getElementById('projectsTotals');
+  totals.classList.remove('hidden');
+  totals.innerHTML = `Проектов: <b>${list.length}</b> · Потенциал: <b>${fmtProjectMoney(sumPot)} ₽</b> · Сумма заказов: <b>${fmtProjectMoney(sumAmt)} ₽</b>`;
+
+  const tbody = document.getElementById('projectsBody');
+  tbody.innerHTML = pageItems.map(p => {
+    const canEdit = canEditProjectRow(p);
+    const actions = canEdit
+      ? `<button class="btn btn-outline btn-sm" onclick="openProjectModal('${escapeHtml(p.id)}')">✏️</button>
+         <button class="btn btn-danger btn-sm" onclick="deleteProjectRow('${escapeHtml(p.id)}')">🗑</button>`
+      : '';
+    const dirColor = String(p.direction).toUpperCase() === 'ЭТМ' ? 'var(--etm-color)' : 'var(--rs-color)';
+    return `<tr>
+      <td style="text-align:left;white-space:nowrap;"><span style="display:inline-block;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;background:${dirColor};color:#fff;margin-right:6px;">${escapeHtml(p.direction || 'РС')}</span>${escapeHtml(p.employee || '—')}</td>
+      <td style="text-align:left;">${escapeHtml(p.number || '')}</td>
+      <td style="text-align:left;" title="${escapeHtml(p.name)}">${escapeHtml(truncatePr(p.name, 40))}</td>
+      <td style="text-align:left;">${projectStatusBadge(p.status)}</td>
+      <td style="text-align:left;">${escapeHtml(p.orderNumber || '')}</td>
+      <td class="num">${fmtProjectMoney(p.potential)}</td>
+      <td class="num">${fmtProjectMoney(p.amount)}</td>
+      <td style="text-align:left;">${escapeHtml(p.deadline || '')}</td>
+      <td style="text-align:left;">${escapeHtml(truncatePr(p.client, 30))}</td>
+      <td style="text-align:left;">${escapeHtml(p.manager || '')}</td>
+      <td style="text-align:left;">${escapeHtml(p.branch || '')}</td>
+      <td style="text-align:left;font-size:12px;" title="${escapeHtml(p.comment)}">${escapeHtml(truncatePr(p.comment, 50))}</td>
+      <td><div class="row-actions">${actions}</div></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('projectsEmpty').style.display = pageItems.length ? 'none' : 'block';
+  renderProjectsPager(list.length);
+}
+
+/* ================= ПАГИНАЦИЯ ПРОЕКТОВ ================= */
+function renderProjectsPager(total) {
+  const pager = document.getElementById('projectsPager');
+  if (!pager) return;
+  if (total <= PR_PAGE_SIZE) { pager.innerHTML = ''; pager.classList.add('hidden'); return; }
+  const totalPages = Math.ceil(total / PR_PAGE_SIZE);
+  if (prPage > totalPages) prPage = totalPages;
+  const from = (prPage - 1) * PR_PAGE_SIZE + 1;
+  const to = Math.min(total, prPage * PR_PAGE_SIZE);
+  const seen = new Set();
+  const pages = [];
+  const push = p => { if (p >= 1 && p <= totalPages && !seen.has(p)) { seen.add(p); pages.push(p); } };
+  push(1);
+  for (let p = prPage - 1; p <= prPage + 1; p++) push(p);
+  push(totalPages);
+  pages.sort((a, b) => a - b);
+  const chip = (label, page, active) => active
+    ? `<span style="min-width:36px;padding:7px 10px;text-align:center;border-radius:8px;background:var(--primary);color:#fff;font-weight:700;">${label}</span>`
+    : `<button style="min-width:36px;padding:7px 10px;text-align:center;border-radius:8px;border:1px solid var(--border);background:var(--card-bg);cursor:pointer;font-weight:600;" onclick="prPageTo(${page})">${label}</button>`;
+  let html = `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;">
+    <span style="color:var(--text-muted);font-size:13px;margin-right:8px;">${from}–${to} из ${total}</span>
+    ${chip('‹', prPage - 1, false)}
+    ${pages.map((p, i) => {
+      const prev = pages[i - 1];
+      const gap = prev && p - prev > 1 ? '<span style="color:var(--text-muted);">…</span>' : '';
+      return gap + chip(p, p, p === prPage);
+    }).join('')}
+    ${chip('›', prPage + 1, false)}
+  </div>`;
+  pager.innerHTML = html;
+  pager.classList.remove('hidden');
+}
+function prPageTo(p) {
+  prPage = p;
+  renderProjects();
+  const el = document.querySelector('#projectsView .section-card');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function openProjectModal(id) {
+  currentProjectId = null;
+  const p = id ? projectsCache.find(x => String(x.id) === String(id)) : null;
+  document.getElementById('projectModalTitle').textContent = p ? 'Редактирование проекта' : 'Новый проект';
+  document.getElementById('prEditBanner').style.display = p ? '' : 'none';
+  if (p) currentProjectId = p.id;
+  const isRp = state.role === 'rp';
+  const empInput = document.getElementById('prEmployee');
+  empInput.value = p ? (p.employee || '') : (isRp ? ((state.lastName || '') + ' ' + (state.firstName || '')).trim() : '');
+  empInput.disabled = isRp;
+  const dirSel = document.getElementById('prDirection');
+  dirSel.value = p ? (p.direction || 'РС') : (state.role === 'kam_etm' ? 'ЭТМ' : 'РС');
+  dirSel.disabled = (state.role === 'kam_etm' || state.role === 'kam_rs');
+  document.getElementById('prName').value = p ? p.name || '' : '';
+  document.getElementById('prStatusInput').value = p ? p.status || '' : '';
+  document.getElementById('prNumber').value = p ? p.number || '' : '';
+  document.getElementById('prOrderNumber').value = p ? p.orderNumber || '' : '';
+  document.getElementById('prPotential').value = p && p.potential ? p.potential : '';
+  document.getElementById('prAmount').value = p && p.amount ? p.amount : '';
+  document.getElementById('prDeadline').value = p ? (p.deadline || '') : '';
+  document.getElementById('prClient').value = p ? p.client || '' : '';
+  document.getElementById('prManager').value = p ? p.manager || '' : '';
+  document.getElementById('prBranch').value = p ? p.branch || '' : '';
+  document.getElementById('prComment').value = p ? p.comment || '' : '';
+  const m = document.getElementById('prMsg'); m.className = 'auth-message'; m.textContent = '';
+  document.getElementById('projectModal').classList.remove('hidden');
+}
+function cancelProjectEdit() { closeProjectModal(); }
+function closeProjectModal() { document.getElementById('projectModal').classList.add('hidden'); }
+
+function collectProjectForm() {
+  return {
+    id: currentProjectId || '',
+    employee: document.getElementById('prEmployee').value.trim(),
+    direction: document.getElementById('prDirection').value,
+    number: document.getElementById('prNumber').value.trim(),
+    name: document.getElementById('prName').value.trim(),
+    status: document.getElementById('prStatusInput').value.trim(),
+    orderNumber: document.getElementById('prOrderNumber').value.trim(),
+    potential: document.getElementById('prPotential').value,
+    amount: document.getElementById('prAmount').value,
+    deadline: document.getElementById('prDeadline').value,
+    client: document.getElementById('prClient').value.trim(),
+    manager: document.getElementById('prManager').value.trim(),
+    comment: document.getElementById('prComment').value.trim(),
+    branch: document.getElementById('prBranch').value.trim()
+  };
+}
+
+async function saveProjectForm() {
+  const project = collectProjectForm();
+  const m = document.getElementById('prMsg');
+  if (!project.name) { m.className = 'auth-message error'; m.textContent = 'Введите наименование проекта'; return; }
+  const btn = document.getElementById('prSaveBtn');
+  btn.disabled = true;
+  try {
+    const r = await apiPost({ action: 'project.save', token: state.token, project });
+    if (!r.ok) throw new Error(r.error || 'Ошибка сохранения');
+    closeProjectModal();
+    await loadProjects(true);
+  } catch (e) { m.className = 'auth-message error'; m.textContent = e.message; }
+  finally { btn.disabled = false; }
+}
+
+async function deleteProjectRow(id) {
+  if (!confirm('Удалить проект?')) return;
+  try {
+    const r = await apiPost({ action: 'project.delete', token: state.token, projectId: id });
+    if (!r.ok) throw new Error(r.error || 'Ошибка');
+    await loadProjects(true);
+  } catch (e) { alert('Ошибка: ' + e.message); }
+}
+
+/* Очистка всего списка проектов (только админ) */
+async function clearProjectsList() {
+  if (state.role !== 'admin') { alert('Очистка доступна только администратору'); return; }
+  const total = projectsCache.length;
+  if (!total) { alert('Список проектов уже пуст'); return; }
+  if (!confirm(`Удалить ВСЕ проекты (${total} шт.) из таблицы? Действие необратимо.`)) return;
+  if (!confirm('Точно удаляем? Рекомендуем перед этим сохранить выгрузку кнопкой «📊 Excel».')) return;
+  const btn = document.getElementById('prClearBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const r = await apiPost({ action: 'project.clear', token: state.token });
+    if (!r.ok) throw new Error(r.error || 'Ошибка');
+    await loadProjects(true);
+  } catch (e) { alert('Ошибка: ' + e.message); }
+  finally { if (btn) btn.disabled = false; }
+}
+
+/* ---------- Импорт (Excel/CSV в структуре листа «Проекты») ---------- */
+const PROJECT_COL_MAP = {
+  'сотрудник': 'employee', 'номер проекта': 'number', 'наименование проекта': 'name', 'наименование': 'name',
+  'статус': 'status', 'номер заказ': 'orderNumber', 'номер заказа': 'orderNumber',
+  'потенциал': 'potential', 'сумма заказа': 'amount', 'срок реализации': 'deadline', 'срок': 'deadline',
+  'клиент': 'client', 'менеджер рс': 'manager', 'менеджер': 'manager', 'комментарий': 'comment',
+  'филиал': 'branch', 'направление': 'direction', 'дистрибьютор': 'direction'
+};
+// Суммирует все числа в ячейке: «298 585 198 345,75 210 228,82» — это три заказа, а не одно склеенное число.
+// Одиночное число вида «1 234 567,89» парсится как есть; при нескольких суммах числа разделяются
+// по десятичной части (запятая) или когда накопленная целая часть уже ≥ 6 цифр.
+function parseProjectMoneyFE(v) {
+  if (v === null || v === undefined || v === '') return 0;
+  if (typeof v === 'number') return Math.round(v);
+  const s = String(v).replace(/\u00A0/g, ' ').trim();
+  if (!s) return 0;
+  if (/^-?\d{1,3}( \d{3})*(,\d{1,2})?$/.test(s)) {
+    const n = parseFloat(s.replace(/ /g, '').replace(',', '.'));
+    return isNaN(n) ? 0 : Math.round(n);
+  }
+  let total = 0, cur = '';
+  const intDigits = x => String(x).replace(/[^0-9]/g, '').length;
+  const flush = () => { if (cur !== '') { const n = parseFloat(String(cur).replace(',', '.')); if (!isNaN(n)) total += n; cur = ''; } };
+  for (const t of s.split(/ +/)) {
+    const clean = String(t).replace(/[^0-9,.-]/g, '');
+    if (/^-?\d+$/.test(clean)) {
+      if (cur === '') cur = clean;
+      else if (clean.length === 3 && intDigits(cur) < 6) cur += clean;
+      else { flush(); cur = clean; }
+    } else if (/^-?\d+,\d+$/.test(clean)) {
+      if (cur === '') { const n = parseFloat(clean.replace(',', '.')); if (!isNaN(n)) total += n; }
+      else { cur += clean; flush(); }
+    } else flush();
+  }
+  flush();
+  return Math.round(total);
+}
+function parseProjectDateFE(v) {
+  if (v instanceof Date && !isNaN(v)) {
+    return ('0' + v.getDate()).slice(-2) + '.' + ('0' + (v.getMonth() + 1)).slice(-2) + '.' + v.getFullYear();
+  }
+  if (typeof v === 'number' && v > 20000 && v < 80000) {
+    const d = new Date(Math.round((v - 25569) * 86400000));
+    return ('0' + d.getUTCDate()).slice(-2) + '.' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '.' + d.getUTCFullYear();
+  }
+  const s = String(v || '').trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return m[3] + '.' + m[2] + '.' + m[1];
+  return s;
+}
+async function handleProjectImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    let wb;
+    if (/\.csv$/i.test(file.name)) wb = XLSX.read(await file.text(), { type: 'string', cellDates: true });
+    else wb = XLSX.read(await file.arrayBuffer(), { cellDates: true });
+    // Дистрибьютор берём по имени листа: «ЭТМ» → ЭТМ, «РС»/«ФСК» → РС, прочие листы → РС.
+    // Обрабатываем ВСЕ листы с данными; лист «Проекты» (штатная выгрузка) идёт первым.
+    const mapped = [];
+    const prSheetNames = wb.SheetNames.slice().sort((a, b) => {
+      const pa = String(a || '').trim().toLowerCase() === 'проекты';
+      const pb = String(b || '').trim().toLowerCase() === 'проекты';
+      return pa === pb ? 0 : (pa ? -1 : 1);
+    });
+    prSheetNames.forEach(sheetName => {
+      const sheetRows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+      if (!sheetRows.length) return;
+      const snUp = String(sheetName || '').trim().toUpperCase();
+      const sheetDist = snUp.includes('ЭТМ') ? 'ЭТМ' : 'РС';
+      sheetRows.forEach(raw => {
+        const out = {};
+        Object.keys(raw).forEach(k => {
+          const field = PROJECT_COL_MAP[String(k).toLowerCase().replace(/\s+/g, ' ').trim()];
+          if (field) out[field] = raw[k];
+        });
+        const cleanName = String(out.name || '').trim();
+        if (!cleanName) return;
+        let dir = String(out.direction || '').trim().toUpperCase();
+        if (dir.includes('ЭТМ')) dir = 'ЭТМ';
+        else if (dir.includes('РС')) dir = 'РС';
+        else dir = sheetDist;
+        mapped.push({
+          employee: String(out.employee || '').trim(),
+          number: String(out.number || '').trim(),
+          name: cleanName,
+          status: String(out.status || '').trim(),
+          orderNumber: String(out.orderNumber || '').trim(),
+          potential: parseProjectMoneyFE(out.potential),
+          amount: parseProjectMoneyFE(out.amount),
+          deadline: parseProjectDateFE(out.deadline),
+          client: String(out.client || '').trim(),
+          manager: String(out.manager || '').trim(),
+          comment: String(out.comment || '').trim(),
+          branch: String(out.branch || '').trim(),
+          direction: dir
+        });
+      });
+    });
+    if (!mapped.length) throw new Error('Не найдены строки с заполненной колонкой «Наименование проекта»');
+    const r = await apiPost({ action: 'project.import', token: state.token, rows: mapped });
+    if (!r.ok) throw new Error(r.error || 'Ошибка импорта');
+    alert(`✅ Импортировано новых: ${r.imported}${r.deleted ? ', удалено старых по направлению: ' + r.deleted : ''}`);
+    await loadProjects(true);
+  } catch (e) { alert('Ошибка импорта: ' + e.message); }
+  event.target.value = '';
+}
+
+/* ---------- Выгрузка в Excel ---------- */
+function exportProjects() {
+  const list = prVisibleList();
+  if (!list.length) { alert('Нет данных для выгрузки'); return; }
+  const esc = s => String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const head = ['Сотрудник','Номер проекта','Наименование проекта','Статус','Номер заказа','Потенциал','Сумма заказа','Срок реализации','Клиент','Менеджер РС','Комментарий','Филиал','Направление'];
+  const html = `<html><head><meta charset="utf-8"></head><body><table border="1"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>` +
+    list.map(p => `<tr><td>${esc(p.employee)}</td><td>${esc(p.number)}</td><td>${esc(p.name)}</td><td>${esc(p.status)}</td><td>${esc(p.orderNumber)}</td><td>${p.potential || ''}</td><td>${p.amount || ''}</td><td>${esc(p.deadline)}</td><td>${esc(p.client)}</td><td>${esc(p.manager)}</td><td>${esc(p.comment)}</td><td>${esc(p.branch)}</td><td>${esc(p.direction)}</td></tr>`).join('') +
+    `</table></body></html>`;
+  const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Учет_проектов_' + new Date().toISOString().slice(0, 10) + '.xls';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 
 </script>
 </body>
