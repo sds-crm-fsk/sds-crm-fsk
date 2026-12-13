@@ -1277,6 +1277,7 @@ body.theme-haki{
         <button class="half-tab active" data-view="summary" onclick="switchSoTab('summary')">📈 Сводка</button>
         <button class="half-tab" data-view="detail" onclick="switchSoTab('detail')">📋 Детализация</button>
         <button class="half-tab" data-view="matrix" onclick="switchSoTab('matrix')">📊 Матрица по месяцам</button>
+        <button class="half-tab" data-view="builder" onclick="switchSoTab('builder')">🧮 Конструктор</button>
       </div>
       <span style="flex:1;"></span>
       <button class="btn btn-primary" onclick="document.getElementById('soImportFile').click()">📥 Импорт файла</button>
@@ -1328,6 +1329,82 @@ body.theme-haki{
       <div class="table-container">
         <table style="min-width:100%;"><thead><tr id="soMatrixHead"></tr></thead><tbody id="soMatrixBody"></tbody></table>
       </div>
+    </div>
+    </div>
+        <div id="soTabBuilder" class="hidden">
+    <div class="section-card" style="margin-top:16px;">
+      <h3 class="section-title">🧮 Конструктор отчётов</h3>
+      <style>
+        .so-bf-wrap{position:relative;display:inline-flex;}
+        .so-bf-panel{position:absolute;top:calc(100% + 4px);left:0;z-index:60;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow-lg);padding:8px;max-height:280px;overflow:auto;min-width:230px;display:none;}
+        .so-bf-panel.open{display:block;}
+        .so-bf-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:13px;cursor:pointer;white-space:nowrap;}
+        .so-bf-item:hover{background:#f1f5f9;}
+        .so-bf-all{font-weight:700;border-bottom:1px solid var(--border);margin-bottom:4px;padding-bottom:6px;}
+        .so-bf-btn.active{border-color:var(--primary);color:var(--primary);background:#eff6ff;}
+      </style>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;">
+        <div class="form-group" style="margin-bottom:0;min-width:150px;"><label>Строки</label>
+          <select id="soBRow1" onchange="renderSoBuilder()">
+            <option value="region">Регион</option>
+            <option value="department">Отдел</option>
+            <option value="distributor">Дистрибьютор</option>
+            <option value="year">Год</option>
+            <option value="quarter">Квартал</option>
+            <option value="month">Месяц</option>
+            <option value="none">—</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;min-width:150px;"><label>Строки 2</label>
+          <select id="soBRow2" onchange="renderSoBuilder()">
+            <option value="none">—</option>
+            <option value="region">Регион</option>
+            <option value="department">Отдел</option>
+            <option value="distributor">Дистрибьютор</option>
+            <option value="year">Год</option>
+            <option value="quarter">Квартал</option>
+            <option value="month">Месяц</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;min-width:150px;"><label>Столбцы</label>
+          <select id="soBCol" onchange="renderSoBuilder()">
+            <option value="month">Месяц</option>
+            <option value="none">—</option>
+            <option value="region">Регион</option>
+            <option value="department">Отдел</option>
+            <option value="distributor">Дистрибьютор</option>
+            <option value="year">Год</option>
+            <option value="quarter">Квартал</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;min-width:140px;"><label>Показатель</label>
+          <select id="soBMeasure" onchange="renderSoBuilder()">
+            <option value="sum">Сумма, ₽</option>
+            <option value="count">Кол-во записей</option>
+            <option value="avg">Средняя продажа, ₽</option>
+            <option value="min">Минимум, ₽</option>
+            <option value="max">Максимум, ₽</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;min-width:140px;"><label>Сортировка</label>
+          <select id="soBSortMode" onchange="renderSoBuilder()">
+            <option value="name">По названию</option>
+            <option value="total">По итогу (убыв.)</option>
+          </select>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;user-select:none;"><input type="checkbox" id="soBYoy" onchange="renderSoBuilder()" style="accent-color:var(--primary);width:16px;height:16px;"> Δ год к году</label>
+        <button class="btn btn-outline" onclick="exportSoBuilder()">⬇️ Скачать XLSX</button>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;">
+        <input id="soBSearch" placeholder="🔍 Поиск: регион, отдел, дистрибьютор, месяц, год..." oninput="soBSearchInput()" style="flex:1 1 260px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;outline:none;">
+        <div class="so-bf-wrap" id="soBFWrap-region"><button class="btn btn-outline btn-sm so-bf-btn" onclick="soBTogglePanel(event,'region')">Регион: Все ▾</button><div class="so-bf-panel"></div></div>
+        <div class="so-bf-wrap" id="soBFWrap-department"><button class="btn btn-outline btn-sm so-bf-btn" onclick="soBTogglePanel(event,'department')">Отдел: Все ▾</button><div class="so-bf-panel"></div></div>
+        <div class="so-bf-wrap" id="soBFWrap-distributor"><button class="btn btn-outline btn-sm so-bf-btn" onclick="soBTogglePanel(event,'distributor')">Дистрибьютор: Все ▾</button><div class="so-bf-panel"></div></div>
+        <div class="so-bf-wrap" id="soBFWrap-year"><button class="btn btn-outline btn-sm so-bf-btn" onclick="soBTogglePanel(event,'year')">Год: Все ▾</button><div class="so-bf-panel"></div></div>
+        <div class="so-bf-wrap" id="soBFWrap-month"><button class="btn btn-outline btn-sm so-bf-btn" onclick="soBTogglePanel(event,'month')">Месяц: Все ▾</button><div class="so-bf-panel"></div></div>
+        <button class="btn btn-outline btn-sm" onclick="soBReset()">✕ Сбросить</button>
+      </div>
+      <div class="table-container" style="margin-top:12px;"><div id="soBuilderTable"></div></div>
     </div>
     </div>
       </div>
@@ -4913,8 +4990,16 @@ function renderRpCardChart(container, card) {
   const y2025 = months.map(m => Number(m.y2025) || 0);
   const y2026 = months.map(m => Number(m.y2026) || 0);
   const y2027 = months.map(m => Number(m.y2027) || 0);
-  container.classList.add('zoomable');
+      container.classList.add('zoomable');
   renderBarChart(container, { labels, y2025, y2026, y2027 });
+  let lineWrap = container.nextElementSibling;
+  if (!lineWrap || !lineWrap.classList.contains('rp-line-wrap')) {
+    lineWrap = document.createElement('div');
+    lineWrap.className = 'chart-wrapper rp-line-wrap zoomable';
+    lineWrap.style.marginTop = '8px';
+    container.parentNode.insertBefore(lineWrap, container.nextSibling);
+  }
+  renderLineChart(lineWrap, { labels, y2025, y2026, y2027 });
 }
 function openRpCardEditor(cardId) {
   currentRpCardId = cardId || null;
@@ -4966,7 +5051,7 @@ function addRpKpiRow(data) {
   div.className = 'kpi-row';
   div.innerHTML = `
     <input type="text" placeholder="Показатель" value="${escapeHtml(data && data.label || '')}" oninput="updateRpCardPreview()">
-    <input type="text" placeholder="Значение" value="${escapeHtml(data && data.value || '')}" oninput="markRpKpiManual(this); updateRpCardPreview()">
+    <input type="text" placeholder="Значение" value="${escapeHtml(data && data.value || '')}" oninput="markRpKpiManual(this); updateRpCardPreview()" onchange="applyRpGoalFromKpi(this)">
     <input type="text" placeholder="Подсказка" value="${escapeHtml(data && data.hint || '')}" oninput="updateRpCardPreview()">
     <button type="button" class="row-x" onclick="this.parentElement.remove(); updateRpCardPreview();">✕</button>`;
   if (data && data.value) div.dataset.manual = '1';
@@ -4977,6 +5062,11 @@ function markRpKpiManual(input) {
   const row = input.closest('.kpi-row');
   if (!row) return;
   row.dataset.manual = '1';
+}
+
+function applyRpGoalFromKpi(input) {
+  const row = input.closest('.kpi-row');
+  if (!row) return;
   const label = row.querySelector('input');
   if (label && /цель/i.test(label.value)) applyRpGoalToPlan();
 }
@@ -5018,36 +5108,19 @@ function applyRpGoalToPlan() {
   const k = 1 + parseFloat(m[0]) / 100;
 
   const factInputs = Array.from(document.querySelectorAll('#rpMonthsBlock input[placeholder="2026"]'));
- const planInputs = Array.from(document.querySelectorAll('#rpMonthsBlock input[placeholder="2027"]'));
-
+  const planInputs = Array.from(document.querySelectorAll('#rpMonthsBlock input[placeholder="2027"]'));
   if (!factInputs.length || factInputs.length !== planInputs.length) return;
 
   const f26 = factInputs.reduce((s, i) => s + (Number(i.value) || 0), 0);
   if (!f26) return;
-  const target = f26 * k;
 
   const curSum = planInputs.reduce((s, i) => s + (Number(i.value) || 0), 0);
-  const base = curSum > 0
-    ? planInputs.map(i => Number(i.value) || 0)
-    : factInputs.map(i => Number(i.value) || 0);
-  const baseSum = base.reduce((a, b) => a + b, 0);
+  if (curSum > 0 && !confirm('Пересчитать план по факту 2026? Текущие значения плана будут заменены (перераспределение по месяцам придётся править заново).')) return;
 
-  if (!baseSum) {
-    const each = Math.round(target / planInputs.length);
-    planInputs.forEach(i => { i.value = each; });
-  } else {
-    let acc = 0;
-    planInputs.forEach((inp, idx) => {
-      let v;
-      if (idx === planInputs.length - 1) {
-        v = Math.round(target - acc); // округление компенсируем в последнем месяце
-      } else {
-        v = Math.round(target * base[idx] / baseSum);
-        acc += v;
-      }
-      inp.value = v;
-    });
-  }
+  factInputs.forEach((inp, i) => {
+    const f = Number(inp.value) || 0;
+    planInputs[i].value = f ? Math.round(f * k) : '';
+  });
   autoRecalcRpKpi();
 }
 
@@ -5396,11 +5469,12 @@ function exportSellout() {
 
 function switchSoTab(view) {
   document.querySelectorAll('#soViewTabs .half-tab').forEach(b => b.classList.toggle('active', b.dataset.view === view));
-  const tabs = { summary: 'soTabSummary', detail: 'soTabDetail', matrix: 'soTabMatrix' };
+  const tabs = { summary: 'soTabSummary', detail: 'soTabDetail', matrix: 'soTabMatrix', builder: 'soTabBuilder' };
   Object.keys(tabs).forEach(k => {
     const el = document.getElementById(tabs[k]);
     if (el) el.classList.toggle('hidden', k !== view);
   });
+  if (view === 'builder' && typeof renderSoBuilder === 'function') renderSoBuilder();
   if (typeof renderSellout === 'function') renderSellout();
   window.scrollTo({ top: 0 });
 }
@@ -6661,7 +6735,7 @@ function renderPlan() {
 }
 function renderBarChart(container, data) {
   if (!container) return;
-  const W = 900, H = 320, pad = { l:70, r:20, t:20, b:40 };
+  const W = 900, H = 320, pad = { l:70, r:20, t:34, b:40 };
   const innerW = W - pad.l - pad.r, innerH = H - pad.t - pad.b;
   const allVals = [...data.y2025, ...data.y2026, ...data.y2027];
   const max = Math.max(...allVals) * 1.1 || 1;
@@ -6669,7 +6743,15 @@ function renderBarChart(container, data) {
   const barW = groupW * 0.2, gap = groupW * 0.05;
   const colors = ['#94a3b8','#0070C0','#10b981'];
   const series = [data.y2025, data.y2026, data.y2027];
+  const legendNames = ['2025', '2026', 'План 2027'];
   let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet" style="display:block;max-width:100%;height:auto;">`;
+  let lx = W - pad.r;
+  for (let s = legendNames.length - 1; s >= 0; s--) {
+    lx -= (legendNames[s].length * 7 + 16);
+    svg += `<rect x="${lx}" y="10" width="10" height="10" rx="2" fill="${colors[s]}"/>`;
+    svg += `<text x="${lx + 13}" y="19" font-size="11" fill="#475569" font-weight="600">${legendNames[s]}</text>`;
+    lx -= 14;
+  }
   for (let i = 0; i <= 4; i++) {
     const y = pad.t + (innerH * i) / 4;
     const val = max - (max * i) / 4;
@@ -6684,7 +6766,8 @@ function renderBarChart(container, data) {
       const barH = (val / max) * innerH;
       const x = startX + sIdx * (barW + gap);
       const y = pad.t + innerH - barH;
-      svg += `<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="3" fill="${colors[sIdx]}"><title>${label}: ${Math.round(val).toLocaleString('ru-RU')} ₽</title></rect>`;
+      svg += `<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="3" fill="${colors[sIdx]}"><title>${legendNames[sIdx]} · ${label}: ${Math.round(val).toLocaleString('ru-RU')} ₽</title></rect>`;
+      if (val > 0) svg += `<text x="${x + barW / 2}" y="${y - 4}" text-anchor="middle" font-size="9" font-weight="600" fill="${colors[sIdx]}" paint-order="stroke" stroke="#ffffff" stroke-width="2">${(val / 1000000).toLocaleString('ru-RU', { maximumFractionDigits:1 })}</text>`;
     });
     svg += `<text x="${groupX + groupW / 2}" y="${H - 15}" text-anchor="middle" font-size="12" fill="#475569" font-weight="500">${label}</text>`;
   });
@@ -6693,14 +6776,23 @@ function renderBarChart(container, data) {
 }
 function renderLineChart(container, data) {
   if (!container) return;
-  const W = 900, H = 320, pad = { l:70, r:30, t:30, b:40 };
+  const W = 900, H = 320, pad = { l:70, r:30, t:38, b:40 };
   const innerW = W - pad.l - pad.r, innerH = H - pad.t - pad.b;
   const allVals = [...data.y2025, ...data.y2026, ...data.y2027];
   const max = Math.max(...allVals) * 1.1 || 1;
   const stepX = innerW / (data.labels.length - 1);
   const getX = i => pad.l + i * stepX;
   const getY = v => pad.t + innerH - (v / max) * innerH;
+  const legendNames = ['2025', '2026', 'План 2027'];
+  const legendColors = ['#94a3b8', '#0070C0', '#10b981'];
   let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet" style="display:block;max-width:100%;height:auto;">`;
+  let lx = W - pad.r;
+  for (let s = legendNames.length - 1; s >= 0; s--) {
+    lx -= (legendNames[s].length * 7 + 16);
+    svg += `<rect x="${lx}" y="10" width="10" height="10" rx="2" fill="${legendColors[s]}"/>`;
+    svg += `<text x="${lx + 13}" y="19" font-size="11" fill="#475569" font-weight="600">${legendNames[s]}</text>`;
+    lx -= 14;
+  }
   for (let i = 0; i <= 4; i++) {
     const y = pad.t + (innerH * i) / 4;
     const val = max - (max * i) / 4;
@@ -6717,7 +6809,7 @@ function renderLineChart(container, data) {
   const series = [
     { data:data.y2025, color:'#94a3b8', name:'2025' },
     { data:data.y2026, color:'#0070C0', name:'2026' },
-    { data:data.y2027, color:'#10b981', name:'2027' }
+    { data:data.y2027, color:'#10b981', name:'План 2027' }
   ];
   series.forEach(sObj => {
     let pts = '';
@@ -6725,6 +6817,7 @@ function renderLineChart(container, data) {
     svg += `<polyline points="${pts.trim()}" fill="none" stroke="${sObj.color}" stroke-width="3" stroke-linejoin="round"/>`;
     for (let i = 0; i < sObj.data.length; i++) {
       svg += `<circle cx="${getX(i)}" cy="${getY(sObj.data[i])}" r="5" fill="#fff" stroke="${sObj.color}" stroke-width="2"><title>${sObj.name} · ${data.labels[i]}: ${Math.round(sObj.data[i]).toLocaleString('ru-RU')} ₽</title></circle>`;
+      if (sObj.data[i] > 0) svg += `<text x="${getX(i)}" y="${getY(sObj.data[i]) - 11}" text-anchor="middle" font-size="9" font-weight="600" fill="${sObj.color}" paint-order="stroke" stroke="#ffffff" stroke-width="3">${(sObj.data[i] / 1000000).toLocaleString('ru-RU', { maximumFractionDigits:1 })}</text>`;
     }
   });
   svg += '</svg>';
@@ -7508,6 +7601,368 @@ function exportProjects() {
   a.click();
   URL.revokeObjectURL(a.href);
 }
+
+
+/* ================= КОНСТРУКТОР ОТЧЁТОВ (OLAP) ================= */
+const SO_B_MON = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const SO_B_DIMS = [
+  { k:'region', n:'Регион' },
+  { k:'department', n:'Отдел' },
+  { k:'distributor', n:'Дистрибьютор' },
+  { k:'year', n:'Год' },
+  { k:'month', n:'Месяц' }
+];
+let soBFilters = {};
+let soBSearch = '';
+let soBOpenPanel = null;
+
+function soBDimName(dim) {
+  if (dim === 'quarter') return 'Квартал';
+  const d = SO_B_DIMS.find(x => x.k === dim);
+  return d ? d.n : '';
+}
+function soBDimValue(row, dim) {
+  if (!dim || dim === 'none') return '';
+  if (dim === 'month') return soMonthName(row.month) || '—';
+  if (dim === 'quarter') {
+    const m = Number(row.month) || 0;
+    return m ? (Math.floor((m - 1) / 3) + 1) + ' кв.' : '—';
+  }
+  if (dim === 'year') return String(row.year || '—');
+  return String(row[dim] || '—');
+}
+function soBSortValues(dim, values) {
+  if (dim === 'month') return values.slice().sort((a, b) =>
+    SO_B_MON.findIndex(m => String(a).toLowerCase().startsWith(m)) - SO_B_MON.findIndex(m => String(b).toLowerCase().startsWith(m)));
+  if (dim === 'quarter') return values.slice().sort((a, b) => parseInt(a) - parseInt(b));
+  if (dim === 'year') return values.slice().sort((a, b) => Number(a) - Number(b));
+  return values.slice().sort((a, b) => String(a).localeCompare(String(b), 'ru'));
+}
+function soBRowOk(row, excludeDim) {
+  for (const d of SO_B_DIMS) {
+    if (d.k === excludeDim) continue;
+    const f = soBFilters[d.k];
+    if (f && f.size && !f.has(soBDimValue(row, d.k))) return false;
+  }
+  if (soBSearch) {
+    const hay = SO_B_DIMS.map(d => soBDimValue(row, d.k)).join(' ').toLowerCase();
+    if (hay.indexOf(soBSearch.toLowerCase()) === -1) return false;
+  }
+  return true;
+}
+function soBVisibleRows() {
+  return selloutCache.filter(r => selloutVisible(r) && soBRowOk(r, null));
+}
+function soBSearchInput() {
+  soBSearch = (document.getElementById('soBSearch') || {}).value || '';
+  renderSoBuilder();
+}
+function soBTogglePanel(e, dim) {
+  e.stopPropagation();
+  if (soBOpenPanel === dim) { soBClosePanels(); return; }
+  soBClosePanels();
+  soBOpenPanel = dim;
+  soBRenderFilterButtons();
+  const panel = document.querySelector('#soBFWrap-' + dim + ' .so-bf-panel');
+  if (panel) panel.classList.add('open');
+}
+function soBClosePanels() {
+  document.querySelectorAll('.so-bf-panel.open').forEach(p => p.classList.remove('open'));
+  soBOpenPanel = null;
+}
+function soBAllValues(dim) {
+  return [...new Set(selloutCache.filter(r => selloutVisible(r)).map(r => soBDimValue(r, dim)))];
+}
+function soBToggleAll(dim) {
+  soBFilters[dim] = new Set();
+  soBClosePanels();
+  renderSoBuilder();
+}
+function soBToggleValue(dim, val, checked) {
+  if (checked) {
+    const f = soBFilters[dim];
+    if (f) f.delete(val);
+  } else {
+    if (!soBFilters[dim] || !soBFilters[dim].size) soBFilters[dim] = new Set(soBAllValues(dim));
+    soBFilters[dim].delete(val);
+  }
+  soBRenderFilterButtons();
+  renderSoBuilder();
+}
+function soBReset() {
+  soBFilters = {};
+  soBSearch = '';
+  const inp = document.getElementById('soBSearch');
+  if (inp) inp.value = '';
+  soBClosePanels();
+  renderSoBuilder();
+}
+function soBRenderFilterButtons() {
+  SO_B_DIMS.forEach(d => {
+    const w = document.getElementById('soBFWrap-' + d.k);
+    if (!w) return;
+    const btn = w.querySelector('.so-bf-btn');
+    const f = soBFilters[d.k];
+    const n = f ? f.size : 0;
+    if (btn) {
+      let label = 'Все';
+      if (n) {
+        const arr = [...f].sort((a, b) => a.localeCompare(b, 'ru'));
+        label = arr.length <= 2 ? arr.join(', ') : arr[0] + ' + ещё ' + (arr.length - 1);
+        if (label.length > 26) label = label.slice(0, 26).trim() + '…';
+      }
+      btn.textContent = d.n + ': ' + label + ' ▾';
+      btn.classList.toggle('active', !!n);
+    }
+    const panel = w.querySelector('.so-bf-panel');
+    if (!panel) return;
+    const rows = selloutCache.filter(r => selloutVisible(r) && soBRowOk(r, d.k));
+    const vals = soBSortValues(d.k, [...new Set(rows.map(r => soBDimValue(r, d.k)))]);
+    let html = '<div class="so-bf-item so-bf-all" onclick="soBToggleAll(\'' + d.k + '\')"><span>Все</span></div>';
+    vals.forEach(v => {
+      const checked = !n || f.has(v);
+      html += '<label class="so-bf-item"><input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="soBToggleValue(\'' + d.k + '\', this.getAttribute(\'data-v\'), this.checked)" data-v="' + escapeHtml(v) + '"><span>' + escapeHtml(v) + '</span></label>';
+    });
+    if (!vals.length) html += '<div class="so-bf-item" style="color:var(--text-muted);">Нет данных</div>';
+    panel.innerHTML = html;
+  });
+}
+function soBAggAdd(a, amount) {
+  if (!a) a = { s:0, c:0, mn:Infinity, mx:-Infinity };
+  const x = Number(amount) || 0;
+  a.s += x; a.c++;
+  if (x < a.mn) a.mn = x;
+  if (x > a.mx) a.mx = x;
+  return a;
+}
+function soBAggMerge(target, src2) {
+  if (!target) target = { s:0, c:0, mn:Infinity, mx:-Infinity };
+  if (!src2) return target;
+  target.s += src2.s; target.c += src2.c;
+  if (src2.mn < target.mn) target.mn = src2.mn;
+  if (src2.mx > target.mx) target.mx = src2.mx;
+  return target;
+}
+function soBAggVal(a, measure) {
+  if (!a || !a.c) return null;
+  if (measure === 'sum') return a.s;
+  if (measure === 'count') return a.c;
+  if (measure === 'avg') return a.s / a.c;
+  if (measure === 'min') return a.mn;
+  return a.mx;
+}
+function soBFmt(v, measure) {
+  if (v === null || v === undefined) return '—';
+  return measure === 'count' ? Number(v).toLocaleString('ru-RU') : formatRub(v);
+}
+function soBPctOk(measure) {
+  return measure === 'sum' || measure === 'count';
+}
+function renderSoBuilder() {
+  soBRenderFilterButtons();
+  const wrap = document.getElementById('soBuilderTable');
+  if (!wrap) return;
+  const d1 = document.getElementById('soBRow1').value;
+  const d2 = document.getElementById('soBRow2').value;
+  const dc = document.getElementById('soBCol').value;
+  const measure = document.getElementById('soBMeasure').value;
+  const sortMode = (document.getElementById('soBSortMode') || {}).value || 'name';
+  if (d1 === 'none' && d2 === 'none' && dc === 'none') {
+    wrap.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-muted);font-size:13px;">Выберите хотя бы одну группировку (строки или столбцы)</div>';
+    return;
+  }
+  const data = soBVisibleRows();
+  if (!data.length) {
+    wrap.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-muted);font-size:13px;">Нет данных по выбранным условиям</div>';
+    return;
+  }
+  const cells = {};          // rk|cv -> agg
+  const rowKeys = new Map(); // rk -> {v1,v2}
+  const g1Agg = {};          // v1 -> agg (все строки группы)
+  const g2Agg = {};          // v1||v2 -> agg
+  const colAgg = {};         // cv -> agg
+  const g1ColAgg = {};       // v1 -> { cv: agg }
+  let grandAgg = null;
+  const colKeys = new Set();
+  data.forEach(r => {
+    const v1 = d1 !== 'none' ? soBDimValue(r, d1) : '';
+    const v2 = d2 !== 'none' ? soBDimValue(r, d2) : '';
+    const cv = dc !== 'none' ? soBDimValue(r, dc) : '';
+    const rk = v1 + '||' + v2;
+    if (!rowKeys.has(rk)) rowKeys.set(rk, { v1, v2 });
+    if (cv) colKeys.add(cv);
+    cells[rk + '|' + cv] = soBAggAdd(cells[rk + '|' + cv], r.amount);
+    if (v1) {
+      g1Agg[v1] = soBAggAdd(g1Agg[v1], r.amount);
+      if (!g1ColAgg[v1]) g1ColAgg[v1] = {};
+      g1ColAgg[v1][cv] = soBAggAdd(g1ColAgg[v1][cv], r.amount);
+    }
+    if (v1) g2Agg[rk] = soBAggAdd(g2Agg[rk], r.amount);
+    if (cv) colAgg[cv] = soBAggAdd(colAgg[cv], r.amount);
+    grandAgg = soBAggAdd(grandAgg, r.amount);
+  });
+  const grandVal = soBAggVal(grandAgg, measure);
+  const colVals = dc !== 'none' ? soBSortValues(dc, [...colKeys]) : [''];
+  const dimSortKey = dim => (dim === 'month' || dim === 'quarter') ? 'name' : (sortMode === 'total' ? 'total' : 'name');
+  const sortVals = (dim, vals, totals) => {
+    if (dim === 'none') return vals;
+    if (sortMode === 'total' && totals) {
+      return vals.slice().sort((a, b) => (totals[b] === undefined ? -1 : (totals[b] === null ? -1 : totals[b])) - (totals[a] === undefined ? -1 : (totals[a] === null ? -1 : totals[a])));
+    }
+    return soBSortValues(dim === 'none' ? 'name' : dim, vals);
+  };
+  let g1Vals;
+  if (d1 !== 'none') {
+    const totals = {};
+    Object.keys(g1Agg).forEach(v => totals[v] = soBAggVal(g1Agg[v], measure));
+    g1Vals = sortVals(d1, Object.keys(g1Agg), totals);
+  } else if (d2 !== 'none') {
+    const totals = {};
+    Object.keys(g2Agg).forEach(rk => totals[rowKeys.get(rk).v2] = soBAggVal(g2Agg[rk], measure));
+    g1Vals = [sortVals(d2, Object.keys(g2Agg).map(rk => rowKeys.get(rk).v2), totals)];
+  } else {
+    g1Vals = [''];
+  }
+  const headName = [d1, d2].filter(x => x !== 'none').map(soBDimName).join(' / ') || soBDimName(dc) || 'Отчёт';
+  const showPct = soBPctOk(measure);
+  const yoyOn = !!(document.getElementById('soBYoy') || {}).checked;
+  const colIsYear = dc === 'year';
+  const rowIsYear = dc === 'none' && (d1 === 'year' || d2 === 'year');
+  const deltaMode = yoyOn ? (colIsYear ? 'col' : (rowIsYear ? 'row' : null)) : null;
+  const deltaCount = deltaMode === 'col' ? Math.max(0, colVals.length - 1) : 0;
+  const dataYearAgg = deltaMode === 'row' ? {} : null;
+  if (deltaMode === 'row') {
+    data.forEach(r => {
+      const y = soBDimValue(r, 'year');
+      dataYearAgg[y] = soBAggAdd(dataYearAgg[y], r.amount);
+    });
+  }
+  const yvList = dataYearAgg ? soBSortValues('year', Object.keys(dataYearAgg)) : [];
+  const prevYearOf = {};
+  for (let i = 1; i < yvList.length; i++) prevYearOf[yvList[i]] = yvList[i - 1];
+  const yoyPct = (curAgg, prevAgg) => {
+    const cur = soBAggVal(curAgg, measure);
+    const prev = soBAggVal(prevAgg, measure);
+    if (cur === null || prev === null || prev === 0) return null;
+    return (cur - prev) / Math.abs(prev) * 100;
+  };
+  const deltaTd = pct => {
+    if (pct === null) return '<td class="num" style="color:var(--text-muted);">—</td>';
+    const s = (pct > 0 ? '+' : pct < 0 ? '−' : '') + Math.abs(pct).toLocaleString('ru-RU', { maximumFractionDigits: 1 }) + '%';
+    const color = pct > 0 ? 'var(--success)' : pct < 0 ? 'var(--error)' : 'var(--text-muted)';
+    return '<td class="num" style="color:' + color + ';">' + s + '</td>';
+  };
+  let html = '<table style="min-width:100%;"><thead><tr><th style="text-align:left;">' + escapeHtml(headName) + '</th>'
+    + (dc !== 'none' ? colVals.map((c, i) => '<th>' + escapeHtml(c) + '</th>' + (deltaMode === 'col' && i > 0 ? '<th style="color:var(--text-muted);">Δ ' + escapeHtml(c) + '/' + escapeHtml(colVals[i - 1]) + '</th>' : '')).join('') : '')
+    + '<th>Итого</th>' + (deltaMode === 'row' ? '<th style="color:var(--text-muted);">Δ к пред. году</th>' : '')
+    + (showPct ? '<th>% от общего</th>' : '') + '</tr></thead><tbody>';
+  if (yoyOn && !deltaMode) {
+    html = '<div style="margin:0 0 10px;color:var(--text-muted);font-size:12px;">Δ год к году доступна, когда по оси «Столбцы» выбран «Год» либо «Год» выбран в строках.</div>' + html;
+  }
+  const cellTd = (agg, isBold) => {
+    const val = soBAggVal(agg, measure);
+    const cls = 'num' + (isBold ? '" style="font-weight:700;' : '');
+    return '<td class="' + cls + '">' + soBFmt(val, measure) + '</td>';
+  };
+  const pctTd = val => {
+    if (!showPct) return '';
+    if (val === null || !grandVal) return '<td class="num" style="color:var(--text-muted);">—</td>';
+    return '<td class="num">' + (val / grandVal * 100).toLocaleString('ru-RU', { maximumFractionDigits:1 }) + '%</td>';
+  };
+  const renderRow = (label, aggForCells, aggTotal, isGroupTotal, prevTotalAgg) => {
+    const tds = [];
+    colVals.forEach((c, i) => {
+      tds.push(cellTd(aggForCells ? aggForCells[c] : null, isGroupTotal));
+      if (deltaMode === 'col' && i > 0) tds.push(deltaTd(yoyPct(aggForCells ? aggForCells[c] : null, aggForCells ? aggForCells[colVals[i - 1]] : null)));
+    });
+    const tot = soBAggVal(aggTotal, measure);
+    const rowStyle = isGroupTotal ? 'font-weight:700;background:#f8fafc;' : '';
+    return '<tr' + (isGroupTotal ? ' style="' + rowStyle + '"' : '') + '><td style="text-align:left;' + (isGroupTotal ? 'font-weight:700;' : '') + '">' + escapeHtml(label) + '</td>'
+      + tds.join('') + '<td class="num" style="font-weight:700;">' + soBFmt(tot, measure) + '</td>'
+      + (deltaMode === 'row' ? deltaTd(yoyPct(aggTotal, prevTotalAgg)) : '')
+      + pctTd(tot) + '</tr>';
+  };
+  if (d1 !== 'none') {
+    g1Vals.forEach(v1 => {
+      const rowsMap = {};
+      [...rowKeys.values()].filter(x => x.v1 === v1).forEach(x => rowsMap[x.v2] = true);
+      let v2Vals = Object.keys(rowsMap);
+      if (d2 !== 'none') {
+        const totals = {};
+        v2Vals.forEach(v2 => totals[v2] = soBAggVal(g2Agg[v1 + '||' + v2], measure));
+        v2Vals = sortVals(d2, v2Vals, totals);
+        html += '<tr><td colspan="' + (colVals.length + 1 + deltaCount + (deltaMode === 'row' ? 1 : 0) + (showPct ? 1 : 0)) + '" style="text-align:left;font-weight:700;background:#f8fafc;">' + escapeHtml(v1) + '</td></tr>';
+        const prevV1 = deltaMode === 'row' ? prevYearOf[v1] : undefined;
+        v2Vals.forEach(v2 => {
+          const rk = v1 + '||' + v2;
+          const aggForCells = {};
+          colVals.forEach(c => aggForCells[c] = cells[rk + '|' + c] || null);
+          html += renderRow(v2 || '—', aggForCells, g2Agg[rk], false, deltaMode === 'row' && prevV1 !== undefined ? g2Agg[prevV1 + '||' + v2] : null);
+        });
+        const gCells = {};
+        colVals.forEach(c => gCells[c] = (g1ColAgg[v1] && g1ColAgg[v1][c]) || null);
+        html += renderRow('Итого: ' + v1, gCells, g1Agg[v1], true, deltaMode === 'row' && prevV1 !== undefined ? g1Agg[prevV1] : null);
+      } else {
+        const aggForCells = {};
+        colVals.forEach(c => aggForCells[c] = cells[v1 + '|||' + c] || null);
+        html += renderRow(v1, aggForCells, g1Agg[v1], false, deltaMode === 'row' && prevYearOf[v1] !== undefined ? g1Agg[prevYearOf[v1]] : null);
+      }
+    });
+  } else {
+    const v2Vals = g1Vals[0];
+    v2Vals.forEach(v2 => {
+      const rk = '||' + v2;
+      const aggForCells = {};
+      colVals.forEach(c => aggForCells[c] = cells[rk + '|' + c] || null);
+      html += renderRow(v2 || '—', aggForCells, g2Agg[rk], false, deltaMode === 'row' && d2 === 'year' && prevYearOf[v2] !== undefined ? g2Agg['||' + prevYearOf[v2]] : null);
+    });
+  }
+  let grandTds = colVals.map(c => cellTd(colAgg[c] || null, true)).join('');
+  if (deltaMode === 'col') {
+    grandTds = '';
+    colVals.forEach((c, i) => {
+      grandTds += cellTd(colAgg[c] || null, true);
+      if (i > 0) grandTds += deltaTd(yoyPct(colAgg[c] || null, colAgg[colVals[i - 1]] || null));
+    });
+  }
+  let grandPrev = null;
+  if (deltaMode === 'row') {
+    const lastY = yvList.length ? yvList[yvList.length - 1] : null;
+    const prevY = lastY !== null ? prevYearOf[lastY] : undefined;
+    grandPrev = prevY !== undefined && dataYearAgg[prevY] ? dataYearAgg[prevY] : null;
+  }
+  html += '<tr style="font-weight:700;background:#f8fafc;"><td style="text-align:left;">ОБЩИЙ ИТОГ</td>'
+    + grandTds
+    + '<td class="num" style="font-weight:700;">' + soBFmt(grandVal, measure) + '</td>'
+    + (deltaMode === 'row' ? deltaTd(yoyPct(grandAgg, grandPrev)) : '')
+    + (showPct ? '<td class="num">100%</td>' : '') + '</tr></tbody></table>';
+  wrap.innerHTML = html;
+}
+function exportSoBuilder() {
+  const wrap = document.getElementById('soBuilderTable');
+  if (!wrap || !wrap.querySelector('table')) { alert('Сначала постройте отчёт'); return; }
+  if (typeof XLSX === 'undefined') { alert('Библиотека XLSX не загружена'); return; }
+  const table = wrap.querySelector('table');
+  const aoa = [];
+  table.querySelectorAll('tr').forEach(tr => {
+    const row = [];
+    tr.querySelectorAll('th,td').forEach(td => {
+      const txt = td.textContent.trim().replace(/\u00a0/g, ' ');
+      const n = txt.replace(/\s/g, '').replace(',', '.');
+      row.push(txt.match(/^-?\d+(\.\d+)?$/) ? Number(n) : txt);
+    });
+    aoa.push(row);
+  });
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Отчёт');
+  XLSX.writeFile(wb, 'so_builder_report.xlsx');
+}
+document.addEventListener('click', e => {
+  if (soBOpenPanel !== null && !e.target.closest('.so-bf-wrap')) soBClosePanels();
+});
+
+
 
 </script>
 </body>
