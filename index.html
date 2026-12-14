@@ -1393,6 +1393,10 @@ body.theme-haki{
           </select>
         </div>
         <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;user-select:none;"><input type="checkbox" id="soBYoy" onchange="renderSoBuilder()" style="accent-color:var(--primary);width:16px;height:16px;"> Δ год к году</label>
+        <span style="width:1px;height:26px;background:var(--border);margin:0 2px;"></span>
+        <select id="soBSaved" onchange="soBSavedApply()" title="Сохранённые отчёты" style="max-width:230px;font-size:13px;padding:7px 10px;"></select>
+        <button class="btn btn-outline" onclick="soBSavedSave()" title="Сохранить текущие настройки отчёта">💾 Сохранить</button>
+        <button class="btn btn-outline" onclick="soBSavedDelete()" title="Удалить выбранный сохранённый отчёт">🗑</button>
         <button class="btn btn-outline" onclick="exportSoBuilder()">⬇️ Скачать XLSX</button>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;">
@@ -1622,7 +1626,7 @@ body.theme-haki{
           <th>Сумма заказа</th>
           <th style="text-align:left;">Срок реализации</th>
           <th style="text-align:left;">Клиент</th>
-          <th style="text-align:left;">Менеджер РС</th>
+          <th style="text-align:left;">Менеджер дистрибьютора</th>
           <th style="text-align:left;">Филиал</th>
           <th style="text-align:left;">Комментарий</th>
           <th style="text-align:right;">Действия</th>
@@ -1665,7 +1669,7 @@ body.theme-haki{
         <div class="form-group"><label>Сумма заказа, ₽</label><input type="number" id="prAmount" min="0" step="1"></div>
         <div class="form-group"><label>Срок реализации</label><input type="date" id="prDeadline"></div>
         <div class="form-group"><label>Клиент</label><input type="text" id="prClient"></div>
-        <div class="form-group"><label>Менеджер РС</label><input type="text" id="prManager"></div>
+        <div class="form-group"><label>Менеджер дистрибьютора</label><input type="text" id="prManager"></div>
         <div class="form-group"><label>Филиал</label><input type="text" id="prBranch" list="prBranchList"></div>
         <div class="form-group full-width"><label>Комментарий</label><textarea id="prComment" rows="3"></textarea></div>
       </div>
@@ -2243,7 +2247,7 @@ const EMAIL_RECIPIENT = '79188954824@yandex.ru';
 const MAX_FILE_SIZE_KB = 2048;
 const AUTOREFRESH_MS = 15000;
 const SYNC_POLL_MS = 30000;
-const REGIONS = ['Московский регион','Поволжский регион','Регион Средняя Волга','Северо-Западный регион','Сибирский регион','Уральский регион','Центрально-Черноземный регион','Центральный регион','Южный регион','Поволжье','Северо-Запад','Сибирь','Урал ЭТМ','Центр','Юг'];
+const REGIONS = ['Московский регион','Поволжский регион','Нижегородский регион','Регион Верхняя Волга','Регион Средняя Волга','Северо-Западный регион','Сибирский регион','Уральский регион','Центрально-Черноземный регион','Центральный регион','Южный регион','Поволжье','Северо-Запад','Сибирь','Урал ЭТМ','Центр','Юг'];
 const CLIENT_STATUSES = ['Новый','В работе','Переговоры','Клиент','Отказ','Неактивен'];
 const CLIENT_STATUS_VIEW = {
   'Новый':['🆕 Новый','#eff6ff','#1d4ed8'],
@@ -2969,7 +2973,7 @@ const MONTH_NAMES_RU = ['Январь','Февраль','Март','Апрель
 function soMonthName(m) { const n = Number(m); return (n >= 1 && n <= 12) ? MONTH_NAMES_RU[n - 1] : String(m || ''); }
 const MSF_LABELS = { region:'Регион', city:'Город', office:'Офис продаж', distributor:'Дистрибьютор', author:'РП (автор)',
   clientStatus:'Статус клиента', deadline:'Дедлайн', rpDist:'Дистрибьютор', rpEmail:'РП', soDist:'Дистрибьютор', soYear:'Год', soMonth:'Месяц',
-  soDDist:'Дистрибьютор', soRegion:'Регион', soDept:'Отдел', soDYear:'Год', soDMonth:'Месяц', soMxDept:'Отдел', soMxRegion:'Регион', prDirection:'Направление', prStatus:'Статус', prBranch:'Филиал', prEmployee:'Сотрудник', prNumber:'№ проекта', prName:'Наименование', prOrder:'№ заказа', prPotential:'Потенциал', prAmount:'Сумма заказа', prDeadline:'Срок реализации', prClient:'Клиент', prManager:'Менеджер РС', prComment:'Комментарий' };
+  soDDist:'Дистрибьютор', soRegion:'Регион', soDept:'Отдел', soDYear:'Год', soDMonth:'Месяц', soMxDept:'Отдел', soMxRegion:'Регион', prDirection:'Направление', prStatus:'Статус', prBranch:'Филиал', prEmployee:'Сотрудник', prNumber:'№ проекта', prName:'Наименование', prOrder:'№ заказа', prPotential:'Потенциал', prAmount:'Сумма заказа', prDeadline:'Срок реализации', prClient:'Клиент', prManager:'Менеджер дистрибьютора', prComment:'Комментарий' };
  const MSF_DEADLINES = [['overdue','⚠️ Просрочено'],['today','Сегодня'],['week','📅 На этой неделе'],['month','📆 В этом месяце'],['none','Без дедлайна']];
 
 function soDetailBase() {
@@ -5611,6 +5615,10 @@ const REGION_CITIES = {
     'Балаково','Кузнецк','Димитровград','Новочебоксарск','Йошкар-Ола','Нефтекамск','Орск',
     'Альметьевск','Дзержинск','Нижнекамск'
   ],
+  'Нижегородский регион': [
+    'Дзержинск','Арзамас','Бор','Кстово','Выкса','Саров','Балахна','Семёнов','Павлово','Шахунья'
+  ],
+  'Регион Верхняя Волга': [],
   
 'Регион Средняя Волга': [],
   'Поволжье': ['Самара','Тольятти','Саратов','Энгельс','Казань','Ульяновск','Пенза','Волгоград','Астрахань','Ижевск','Оренбург','Альметьевск','Дзержинск','Нижнекамск'],
@@ -5798,7 +5806,7 @@ function accessOk(region, city) {
 }
 /* ==== Sell out: автосопоставление названий регионов ЭТМ и РС ==== */
 const SO_REGION_ALIASES = {
-  'Поволжье':                        ['Поволжский регион', 'Регион Средняя Волга'],
+  'Поволжье':                        ['Поволжский регион', 'Регион Средняя Волга', 'Нижегородский регион', 'Регион Верхняя Волга'],
   'Северо-Запад':                    ['Северо-Западный регион'],
   'Сибирь':                          ['Сибирский регион'],
   'Урал ЭТМ':                        ['Уральский регион'],
@@ -5918,6 +5926,9 @@ async function handleSelloutImport(event) {
       ['ПОВОЛЖСКИЙ РЕГИОН','Поволжский регион'],
       ['РЕГИОН СРЕДНЯЯ ВОЛГА','Регион Средняя Волга'],
       ['СРЕДНЯЯ ВОЛГА','Регион Средняя Волга'],
+      ['НИЖЕГОРОДСКИЙ РЕГИОН','Нижегородский регион'],
+      ['РЕГИОН ВЕРХНЯЯ ВОЛГА','Регион Верхняя Волга'],
+      ['ВЕРХНЯЯ ВОЛГА','Регион Верхняя Волга'],
       ['СЕВЕРО-ЗАПАДНЫЙ РЕГИОН','Северо-Западный регион'],
       ['СЗФО','Северо-Западный регион'],
       ['СИБИРСКИЙ РЕГИОН','Сибирский регион'],
@@ -5950,6 +5961,14 @@ async function handleSelloutImport(event) {
         'РЕГИОН СРЕДНЯЯ ВОЛГА РЦП':         'Регион Средняя Волга',
         'СРЕДНЯЯ ВОЛГА РЦ':                 'Регион Средняя Волга',
         'СРЕДНЯЯ ВОЛГА':                    'Регион Средняя Волга',
+        'НИЖЕГОРОДСКИЙ РЕГИОН РЦ':          'Нижегородский регион',
+        'НИЖЕГОРОДСКИЙ РЕГИОН':             'Нижегородский регион',
+        'НИЖЕГОРОДСКИЙ РЦП':                'Нижегородский регион',
+        'РЕГИОН ВЕРХНЯЯ ВОЛГА РЦ':          'Регион Верхняя Волга',
+        'РЕГИОН ВЕРХНЯЯ ВОЛГА РЦП':         'Регион Верхняя Волга',
+        'РЕГИОН ВЕРХНЯЯ ВОЛГА':             'Регион Верхняя Волга',
+        'ВЕРХНЯЯ ВОЛГА РЦ':                 'Регион Верхняя Волга',
+        'ВЕРХНЯЯ ВОЛГА':                    'Регион Верхняя Волга',
         'СЕВЕРО-ЗАПАДНЫЙ РЕГИОН РЦ':        'Северо-Западный регион',
         'СЕВЕРО-ЗАПАДНЫЙ РЕГИОН':           'Северо-Западный регион',
         'СЗФО РЦ':                          'Северо-Западный регион',
@@ -6050,6 +6069,10 @@ const etmRegion = up => {
         if (dist === 'РС' && !region) {
           const up = norm(nm);
           if (up.includes('КИРОВ') || up.includes('НАБЕРЕЖНЫЕ')) return 'Регион Средняя Волга';
+          if (up.includes('ТОЛЕДО')) return 'Нижегородский регион';
+          if (/САМАРА[-_ ]?3/.test(up)) return 'Регион Верхняя Волга';
+          if (up.includes('ВЕРХНЯЯ ВОЛГА')) return 'Регион Верхняя Волга';
+          if (/КАЗАНЬ[-_ ]?2|КИРОВ[-_ ]?2|ЧЕБОКСАРЫ[-_ ]?2/.test(up)) return 'Регион Средняя Волга';
         }
         if (dist === 'ЭТМ') {
   if (region) return region;          // регион из шапки файла — приоритет
@@ -6058,12 +6081,19 @@ const etmRegion = up => {
 return keywordRegion(nm) || region || regionOf(nm, dist) || '';
       };
       const isSumName = nm => /^(итог|всего|общий\s+итог|итого\b)/i.test(String(nm).trim());
+      // служебные строки-группировки: их суммы НЕ импортируются (они дублируют суммы
+      // отделов ниже), сама строка «Управление…» остаётся маркером свободной зоны
+      const isSkipRow = nm => {
+        const n = norm(nm);
+        return n === 'УПРАВЛЕНИЕ РЕГИОНАЛЬНОГО СБЫТА' || n === 'НЕ ОПРЕДЕЛЕНО' || n === 'НЕОПРЕДЕЛЕНО';
+      };
       const isTwoCol = firstIdx >= 2;
       let curRegion = '';
       let pending = [];
       const rcTotals = new Map();        // помесячные итоги строк регионов (для «Без отдела»)
       const flush = region => {
         pending.forEach(p => {
+          if (isSkipRow(p.name)) return;
           const reg = regFor(p.name, region);
           months.forEach(mm => {
             const val = num(p.r[mm.col]);
@@ -6080,6 +6110,7 @@ return keywordRegion(nm) || region || regionOf(nm, dist) || '';
           if (regCell) curRegion = map[norm(regCell)] || (dist === 'ЭТМ' ? etmRegion(norm(regCell)) : canonRegion(regCell)) || '';
           if (!dept) continue;
           if (!hasValues(r)) continue;
+          if (isSkipRow(dept)) continue;
           const reg = regFor(dept, curRegion);
           months.forEach(mm => {
             const val = num(r[mm.col]);
@@ -6095,6 +6126,7 @@ return keywordRegion(nm) || region || regionOf(nm, dist) || '';
         if (/управлен/i.test(name)) {
           if (pending.length) flush('');
           curRegion = SO_FREE_REGION;
+          if (isSkipRow(name)) continue;   // «Управление РС» — только маркер зоны, без сумм
         } else if (regHit || isRc) {
           let oldLayout = false;
           if (pending.length && hasV) {
@@ -6113,13 +6145,14 @@ return keywordRegion(nm) || region || regionOf(nm, dist) || '';
         }
         if (isSumName(name)) continue;
         if (!hasV) continue;
+        if (isSkipRow(name)) continue;     // «Не определено» и т.п. — не импортируются
         if (curRegion) {
           const reg = regFor(name, curRegion);
           months.forEach(mm => {
             const val = num(r[mm.col]);
             if (val) rows.push({ distributor: dist, region: reg, department: name, year: mm.y, month: mm.m, amount: val });
           });
-        } else {
+        } else if (!isSkipRow(name)) {
           pending.push({ name, r });
         }
       }
@@ -6143,6 +6176,14 @@ return keywordRegion(nm) || region || regionOf(nm, dist) || '';
       }
     });
 
+    // защита от дублей в файле: одинаковые дистрибьютор+регион+отдел+месяц+сумма —
+    // вторая копия пропускается (повторные строки отделов в шаблоне задваивали суммы)
+    const seenRow = new Set();
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const rw = rows[i];
+      const k = rw.distributor + '|' + rw.region + '|' + rw.department + '|' + rw.year + '|' + rw.month + '|' + rw.amount;
+      if (seenRow.has(k)) rows.splice(i, 1); else seenRow.add(k);
+    }
     if (!rows.length) throw new Error('Данные не найдены: нужна шапка с месяцами («июнь 2024», «Jan22», «01/2019»…) и строки отделов');
     if (!confirm('Импорт ЗАМЕНИТ все существующие данные по дистрибьюторам из файла (' + [...new Set(rows.map(x => x.distributor))].join(', ') + '). Продолжить?')) { event.target.value = ''; return; }
     const r = await apiPost({ action: 'sellout.import', token: state.token, rows });
@@ -7482,7 +7523,7 @@ const PROJECT_COL_MAP = {
   'сотрудник': 'employee', 'номер проекта': 'number', 'наименование проекта': 'name', 'наименование': 'name',
   'статус': 'status', 'номер заказ': 'orderNumber', 'номер заказа': 'orderNumber',
   'потенциал': 'potential', 'сумма заказа': 'amount', 'срок реализации': 'deadline', 'срок': 'deadline',
-  'клиент': 'client', 'менеджер рс': 'manager', 'менеджер': 'manager', 'комментарий': 'comment',
+  'клиент': 'client', 'менеджер рс': 'manager', 'менеджер дистрибьютора': 'manager', 'менеджер дистрибутора': 'manager', 'менеджер': 'manager', 'комментарий': 'comment',
   'филиал': 'branch', 'направление': 'direction', 'дистрибьютор': 'direction'
 };
 // Суммирует все числа в ячейке: «298 585 198 345,75 210 228,82» — это три заказа, а не одно склеенное число.
@@ -7590,7 +7631,7 @@ function exportProjects() {
   const list = prVisibleList();
   if (!list.length) { alert('Нет данных для выгрузки'); return; }
   const esc = s => String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const head = ['Сотрудник','Номер проекта','Наименование проекта','Статус','Номер заказа','Потенциал','Сумма заказа','Срок реализации','Клиент','Менеджер РС','Комментарий','Филиал','Направление'];
+  const head = ['Сотрудник','Номер проекта','Наименование проекта','Статус','Номер заказа','Потенциал','Сумма заказа','Срок реализации','Клиент','Менеджер дистрибьютора','Комментарий','Филиал','Направление'];
   const html = `<html><head><meta charset="utf-8"></head><body><table border="1"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>` +
     list.map(p => `<tr><td>${esc(p.employee)}</td><td>${esc(p.number)}</td><td>${esc(p.name)}</td><td>${esc(p.status)}</td><td>${esc(p.orderNumber)}</td><td>${p.potential || ''}</td><td>${p.amount || ''}</td><td>${esc(p.deadline)}</td><td>${esc(p.client)}</td><td>${esc(p.manager)}</td><td>${esc(p.comment)}</td><td>${esc(p.branch)}</td><td>${esc(p.direction)}</td></tr>`).join('') +
     `</table></body></html>`;
@@ -7759,6 +7800,7 @@ function soBPctOk(measure) {
   return measure === 'sum' || measure === 'count';
 }
 function renderSoBuilder() {
+  soBSavedRefresh();
   soBRenderFilterButtons();
   const wrap = document.getElementById('soBuilderTable');
   if (!wrap) return;
@@ -7956,7 +7998,94 @@ function exportSoBuilder() {
   const ws = XLSX.utils.aoa_to_sheet(aoa);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Отчёт');
-  XLSX.writeFile(wb, 'so_builder_report.xlsx');
+  const safeName = (soBCurrentName || '').replace(/[\\/:*?"<>|]+/g, '').trim().replace(/\s+/g, '_');
+  XLSX.writeFile(wb, 'so_builder' + (safeName ? '_' + safeName : '') + '.xlsx');
+}
+/* ==== Сохраняемые конфигурации отчётов конструктора ==== */
+const SO_B_SAVED_KEY = 'sds_so_builder_saved_v1';
+let soBCurrentName = '';
+const SO_B_DIM_KEYS = ['none','region','department','distributor','year','month','quarter'];
+function soBSavedAll() {
+  try { return JSON.parse(localStorage.getItem(SO_B_SAVED_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+function soBSavedStore(obj) {
+  try { localStorage.setItem(SO_B_SAVED_KEY, JSON.stringify(obj)); } catch (e) { alert('Не удалось сохранить: хранилище браузера недоступно'); }
+}
+function soBSavedRefresh(sel) {
+  const el = document.getElementById('soBSaved');
+  if (!el) return;
+  const all = soBSavedAll();
+  const names = Object.keys(all).sort((a, b) => a.localeCompare(b, 'ru'));
+  const cur = sel !== undefined ? sel : el.value;
+  el.innerHTML = '<option value="">— сохранённые отчёты —</option>' +
+    names.map(n => '<option value="' + escapeHtml(n) + '"' + (n === cur ? ' selected' : '') + '>' + escapeHtml(n) + '</option>').join('');
+}
+function soBSavedConfig() {
+  const read = (id, keys) => {
+    const v = (document.getElementById(id) || {}).value;
+    return keys.includes(v) ? v : keys[0];
+  };
+  const filters = {};
+  Object.keys(soBFilters).forEach(k => {
+    const f = soBFilters[k];
+    if (f && f.size) filters[k] = [...f];
+  });
+  return {
+    rows1: read('soBRow1', SO_B_DIM_KEYS),
+    rows2: read('soBRow2', SO_B_DIM_KEYS),
+    col: read('soBCol', SO_B_DIM_KEYS),
+    measure: read('soBMeasure', ['sum','count','avg','min','max']),
+    sort: read('soBSortMode', ['name','total']),
+    yoy: !!(document.getElementById('soBYoy') || {}).checked,
+    filters: filters,
+    search: String(soBSearch || '')
+  };
+}
+function soBSavedSave() {
+  const name = (prompt('Название отчёта:', soBCurrentName || '') || '').trim();
+  if (!name) return;
+  const all = soBSavedAll();
+  all[name] = soBSavedConfig();
+  soBSavedStore(all);
+  soBCurrentName = name;
+  soBSavedRefresh(name);
+}
+function soBSavedApply() {
+  const el = document.getElementById('soBSaved');
+  const name = el ? el.value : '';
+  if (!name) return;
+  const cfg = soBSavedAll()[name];
+  if (!cfg) { soBSavedRefresh(); return; }
+  const set = (id, v) => { const e2 = document.getElementById(id); if (e2) e2.value = v; };
+  set('soBRow1', cfg.rows1 || 'none');
+  set('soBRow2', cfg.rows2 || 'none');
+  set('soBCol', cfg.col || 'none');
+  set('soBMeasure', cfg.measure || 'sum');
+  set('soBSortMode', cfg.sort || 'name');
+  const yoy = document.getElementById('soBYoy'); if (yoy) yoy.checked = !!cfg.yoy;
+  soBFilters = {};
+  Object.keys(cfg.filters || {}).forEach(k => {
+    if (!SO_B_DIM_KEYS.includes(k)) return;
+    const arr = cfg.filters[k];
+    if (Array.isArray(arr) && arr.length) soBFilters[k] = new Set(arr.map(v => String(v)));
+  });
+  soBSearch = String(cfg.search || '');
+  const inp = document.getElementById('soBSearch');
+  if (inp) inp.value = soBSearch;
+  soBClosePanels();
+  soBCurrentName = name;
+  renderSoBuilder();
+}
+function soBSavedDelete() {
+  const el = document.getElementById('soBSaved');
+  const name = el ? el.value : '';
+  if (!name) { alert('Выберите сохранённый отчёт для удаления.'); return; }
+  if (!confirm('Удалить сохранённый отчёт «' + name + '»?')) return;
+  const all = soBSavedAll();
+  delete all[name];
+  soBSavedStore(all);
+  if (soBCurrentName === name) soBCurrentName = '';
+  soBSavedRefresh();
 }
 document.addEventListener('click', e => {
   if (soBOpenPanel !== null && !e.target.closest('.so-bf-wrap')) soBClosePanels();
