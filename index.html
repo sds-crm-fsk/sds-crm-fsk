@@ -5998,16 +5998,12 @@ function accessOk(region, city, distributor) {
   if (state.role === 'admin') return true;
   const a = state.access;
   if (!a || a.empty) return true;
-  const r = String(region || '').trim();
-  // сопоставление с учётом алиасов ЭТМ/РС: «Юг» ↔ «Южный регион», «Поволжье» ↔ «Поволжский регион» и т.д.
-  const regHit = name => {
-    if (!name) return false;
-    if (a.regions.has(name)) return true;
-    const eq = SO_REGION_EQ[name];
-    if (eq) for (const x of eq) if (a.regions.has(x)) return true;
-    return false;
-  };
-  if (regHit(r)) return true;
+  const rl = String(region || '').trim().toLowerCase();
+  if (rl) {
+    for (const x of a.regions) if (String(x).trim().toLowerCase() === rl) return true;
+    const key = Object.keys(SO_REGION_EQ).find(k => k.toLowerCase() === rl);
+    if (key) for (const x of SO_REGION_EQ[key]) if (a.regions.has(x)) return true;
+  }
   const c = String(city || '').trim().toLowerCase();
   if (c) for (const x of a.cities) if (x.toLowerCase() === c) return true;
   return false;
@@ -6018,7 +6014,7 @@ const SO_REGION_ALIASES = {
   'Северо-Запад':                    ['Северо-Западный регион'],
   'Сибирь':                          ['Сибирский регион'],
   'Урал ЭТМ':                        ['Уральский регион'],
-  'Центр':                           ['Центральный регион'],
+  'Центр':                           ['Центральный регион', 'Московский регион', 'Центрально-Черноземный регион'],
   'Юг':                              ['Южный регион']
 };
 const SO_REGION_EQ = {};
@@ -6029,11 +6025,12 @@ Object.entries(SO_REGION_ALIASES).forEach(([base, list]) => {
   });
 });
 function soRegionMatch(regSet, rowRegion) {
-  const r = String(rowRegion || '').trim();
+  const r = String(rowRegion || '').trim().toLowerCase();
   if (!r || !regSet || regSet.size === 0) return false;
-  if (regSet.has(r)) return true;
-  const eq = SO_REGION_EQ[r];
-  return !!eq && [...eq].some(x => regSet.has(x));
+  for (const x of regSet) if (String(x).trim().toLowerCase() === r) return true;
+  const key = Object.keys(SO_REGION_EQ).find(k => k.toLowerCase() === r);
+  if (key) for (const x of SO_REGION_EQ[key]) if (regSet.has(x)) return true;
+  return false;
 }
 function accessOkSellout(row) {
   if (state.role === 'admin') return true;
