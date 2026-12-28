@@ -1,9 +1,10 @@
-const VERSION = 'v84'; // <-- МЕНЯЙТЕ ПРИ КАЖДОМ ОБНОВЛЕНИИ HTML!
+const VERSION = 'v86'; // <-- МЕНЯЙТЕ ПРИ КАЖДОМ ОБНОВЛЕНИИ HTML!
 const CACHE_NAME = `sds-crm-${VERSION}`;
 
 const APP_STATIC_RESOURCES = [
   './',
   './index.html',
+  './xlsx.full.min.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
