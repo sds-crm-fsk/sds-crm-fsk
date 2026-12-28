@@ -8,12 +8,7 @@
 <meta name="theme-color" content="#0070C0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="./xlsx.full.min.js"></script>
-<script>
-if (typeof XLSX === 'undefined') {
-  document.write('<scr' + 'ipt src="https://cdn.sheetjs.com/xlsx-0.18.5/package/dist/xlsx.full.min.js"><\/scr' + 'ipt>');
-}
-</script>
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 
 /* ================= ПЕРЕМЕННЫЕ ================= */
@@ -5551,7 +5546,7 @@ for (const mc of monthCols) {
     if (!r.ok) throw new Error(r.error || 'Ошибка импорта');
     uiAlert('✅ Сохранено карточек: ' + (r.imported ?? 0) + ' из ' + cards.length);
     await loadRpCards(true);
-  } catch (e) { uiAlert('Ошибка импорта: ' + (typeof XLSX === 'undefined' ? 'Библиотека Excel не загрузилась — обновите страницу (Ctrl+Shift+R) и повторите импорт' : e.message)); }
+  } catch (e) { uiAlert('Ошибка импорта: ' + e.message); }
   event.target.value = '';
 }
 
@@ -5994,16 +5989,11 @@ function parseAccess(raw) {
 function buildAccessString(regions, cities) {
   return regions.concat(cities.map(c => '+' + c)).join(';');
 }
-function accessOk(region, city, distributor) {
+function accessOk(region, city) {
   if (state.role === 'admin') return true;
   const a = state.access;
   if (!a || a.empty) return true;
-  const rl = String(region || '').trim().toLowerCase();
-  if (rl) {
-    for (const x of a.regions) if (String(x).trim().toLowerCase() === rl) return true;
-    const key = Object.keys(SO_REGION_EQ).find(k => k.toLowerCase() === rl);
-    if (key) for (const x of SO_REGION_EQ[key]) if (a.regions.has(x)) return true;
-  }
+  if (a.regions.has(String(region || '').trim())) return true;
   const c = String(city || '').trim().toLowerCase();
   if (c) for (const x of a.cities) if (x.toLowerCase() === c) return true;
   return false;
@@ -6014,7 +6004,7 @@ const SO_REGION_ALIASES = {
   'Северо-Запад':                    ['Северо-Западный регион'],
   'Сибирь':                          ['Сибирский регион'],
   'Урал ЭТМ':                        ['Уральский регион'],
-  'Центр':                           ['Центральный регион', 'Московский регион', 'Центрально-Черноземный регион'],
+  'Центр':                           ['Центральный регион'],
   'Юг':                              ['Южный регион']
 };
 const SO_REGION_EQ = {};
@@ -6025,12 +6015,11 @@ Object.entries(SO_REGION_ALIASES).forEach(([base, list]) => {
   });
 });
 function soRegionMatch(regSet, rowRegion) {
-  const r = String(rowRegion || '').trim().toLowerCase();
+  const r = String(rowRegion || '').trim();
   if (!r || !regSet || regSet.size === 0) return false;
-  for (const x of regSet) if (String(x).trim().toLowerCase() === r) return true;
-  const key = Object.keys(SO_REGION_EQ).find(k => k.toLowerCase() === r);
-  if (key) for (const x of SO_REGION_EQ[key]) if (regSet.has(x)) return true;
-  return false;
+  if (regSet.has(r)) return true;
+  const eq = SO_REGION_EQ[r];
+  return !!eq && [...eq].some(x => regSet.has(x));
 }
 function accessOkSellout(row) {
   if (state.role === 'admin') return true;
@@ -6045,13 +6034,11 @@ function accessOkSellout(row) {
   }
   return false;
 }
+
 function applyAccessToRecords(list) {
   if (state.role === 'admin' || state.role === 'rp') return list;
-  let out = list;
-  if (state.role === 'kam_etm') out = out.filter(r => canonicalDistributor(r.distributor) === 'ЭТМ');
-  if (state.role === 'kam_rs')  out = out.filter(r => canonicalDistributor(r.distributor) === 'РС');
-  if (!state.access || state.access.empty) return out;
-  return out.filter(r => accessOk(r.region, r.city, r.distributor));
+  if (!state.access || state.access.empty) return list;
+  return list.filter(r => accessOk(r.region, r.city));
 }
 
 function parseSelloutMonth(v) {
@@ -6077,7 +6064,6 @@ const soDeptIsFree = name => {
 async function handleSelloutImport(event) {
   const file = event.target.files[0];
   if (!file) return;
-    if (typeof XLSX === 'undefined') { uiAlert('Библиотека Excel не загрузилась — обновите страницу (Ctrl+Shift+R) и повторите импорт.'); event.target.value = ''; return; }
   try {
     const buf = await file.arrayBuffer();
     const wb = XLSX.read(buf, { type: 'array', cellDates: true });
@@ -6398,7 +6384,7 @@ return keywordRegion(nm) || region || regionOf(nm, dist) || '';
     if (!r.ok) throw new Error(r.error || 'Ошибка импорта');
     uiAlert('✅ Данные заменены: удалено старых строк — ' + (r.deleted ?? 0) + ', добавлено новых — ' + (r.imported ?? 0));
     await loadSellout(true);
-  } catch (e) { uiAlert('Ошибка импорта: ' + (typeof XLSX === 'undefined' ? 'Библиотека Excel не загрузилась — обновите страницу (Ctrl+Shift+R) и повторите импорт' : e.message)); }
+  } catch (e) { uiAlert('Ошибка импорта: ' + e.message); }
   event.target.value = '';
 }
 
@@ -6838,7 +6824,7 @@ async function handleImport(event) {
       }
       showImportPreview(rowsToRecords(rows));
     }
-  } catch (err) { uiAlert('Ошибка импорта: ' + (typeof XLSX === 'undefined' ? 'Библиотека Excel не загрузилась — обновите страницу (Ctrl+Shift+R) и повторите импорт' : err.message)); }
+  } catch (err) { uiAlert('Ошибка импорта: ' + err.message); }
   event.target.value = '';
 }
 async function sendCRMToEmail() {
@@ -7923,7 +7909,7 @@ async function handleProjectImport(event) {
     if (!r.ok) throw new Error(r.error || 'Ошибка импорта');
     uiAlert(`✅ Импортировано новых: ${r.imported}${r.deleted ? ', удалено старых по направлению: ' + r.deleted : ''}`);
     await loadProjects(true);
-  } catch (e) { uiAlert('Ошибка импорта: ' + (typeof XLSX === 'undefined' ? 'Библиотека Excel не загрузилась — обновите страницу (Ctrl+Shift+R) и повторите импорт' : e.message)); }
+  } catch (e) { uiAlert('Ошибка импорта: ' + e.message); }
   event.target.value = '';
 }
 
