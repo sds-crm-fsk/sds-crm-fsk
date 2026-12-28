@@ -5994,11 +5994,20 @@ function parseAccess(raw) {
 function buildAccessString(regions, cities) {
   return regions.concat(cities.map(c => '+' + c)).join(';');
 }
-function accessOk(region, city) {
+function accessOk(region, city, distributor) {
   if (state.role === 'admin') return true;
   const a = state.access;
   if (!a || a.empty) return true;
-  if (a.regions.has(String(region || '').trim())) return true;
+  const r = String(region || '').trim();
+  // сопоставление с учётом алиасов ЭТМ/РС: «Юг» ↔ «Южный регион», «Поволжье» ↔ «Поволжский регион» и т.д.
+  const regHit = name => {
+    if (!name) return false;
+    if (a.regions.has(name)) return true;
+    const eq = SO_REGION_EQ[name];
+    if (eq) for (const x of eq) if (a.regions.has(x)) return true;
+    return false;
+  };
+  if (regHit(r)) return true;
   const c = String(city || '').trim().toLowerCase();
   if (c) for (const x of a.cities) if (x.toLowerCase() === c) return true;
   return false;
@@ -6039,11 +6048,13 @@ function accessOkSellout(row) {
   }
   return false;
 }
-
 function applyAccessToRecords(list) {
   if (state.role === 'admin' || state.role === 'rp') return list;
-  if (!state.access || state.access.empty) return list;
-  return list.filter(r => accessOk(r.region, r.city));
+  let out = list;
+  if (state.role === 'kam_etm') out = out.filter(r => canonicalDistributor(r.distributor) === 'ЭТМ');
+  if (state.role === 'kam_rs')  out = out.filter(r => canonicalDistributor(r.distributor) === 'РС');
+  if (!state.access || state.access.empty) return out;
+  return out.filter(r => accessOk(r.region, r.city, r.distributor));
 }
 
 function parseSelloutMonth(v) {
