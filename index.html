@@ -8,7 +8,31 @@
 <meta name="theme-color" content="#0070C0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+  window.__loadXlsxScript = function (src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error('xlsx load failed: ' + src)); };
+      document.head.appendChild(s);
+    });
+  };
+  window.ensureXLSX = function () {
+    if (window.XLSX) return Promise.resolve();
+    if (!window.__xlsxLoadPromise) {
+      window.__xlsxLoadPromise = window.__loadXlsxScript('./xlsx.full.min.js').then(function () {
+        if (!window.XLSX) throw new Error('Библиотека Excel не загрузилась');
+      });
+    }
+    return window.__xlsxLoadPromise;
+  };
+  window.loadLocalXlsxFallback = function () { window.ensureXLSX().catch(function(){}); };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" onerror="loadLocalXlsxFallback()"></script>
+<script>
+  setTimeout(function () { if (!window.XLSX) window.loadLocalXlsxFallback(); }, 4000);
+</script>
 <style>
 
 /* ================= ПЕРЕМЕННЫЕ ================= */
@@ -5473,6 +5497,7 @@ function exportRpCards() {
 async function handleRpCardsImport(event) {
   const file = event.target.files[0];
   if (!file) return;
+  if (typeof XLSX === 'undefined') { await window.ensureXLSX().catch(function(){}); }
   try {
     const buf = await file.arrayBuffer();
 let rows;
@@ -5628,8 +5653,9 @@ function selloutVisible(row) {
   return false;
 }
 
-function exportSellout() {
+async function exportSellout() {
   if (!selloutCache || !selloutCache.length) { uiAlert('Нет данных для выгрузки'); return; }
+  if (typeof XLSX === 'undefined') { try { await window.ensureXLSX(); } catch (eX) { uiAlert('Библиотека Excel не загрузилась'); return; } }
   const q = (document.getElementById('soSearch').value || '').toLowerCase().trim();
   const list = selloutCache.filter(row => {
     if (!selloutVisible(row)) return false;
@@ -5977,12 +6003,53 @@ function regionOf(name, dist) {
 
 /* ================= ДОСТУП ПО РЕГИОНАМ/ГОРОДАМ ================= */
 const PROTECTED_ADMIN = '79188954824@yandex.ru';
+// Нормализация названия: без ё, в нижнем регистре, без лишних пробелов
+function normRegionName(s) {
+  return String(s || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
+}
+// Группы эквивалентности: любые названия из одной группы означают один регион/зону.
+// Нужно, чтобы галочки доступа («Поволжье», «Урал ЭТМ», «Центр»…) совпадали
+// с названиями регионов в записях журнала («Поволжский регион», «Уральский регион», «Центральный регион»…).
+const REGION_EQUIV_GROUPS = [
+  ['московский регион', 'москва', 'мо', 'московская область'],
+  ['пфо', 'поволжье', 'поволжский регион', 'средняя волга', 'регион средняя волга', 'нижегородский регион', 'регион верхняя волга'],
+  ['сзфо', 'северо-запад', 'северо-западный регион'],
+  ['сибирский регион', 'сибирь'],
+  ['урал', 'урал этм', 'уральский регион'],
+  ['центральный регион', 'центр', 'цфо'],
+  ['центрально-черноземный регион', 'черноземье', 'цчр'],
+  ['юфо', 'южный регион', 'юг']
+];
+const REGION_EQ_MAP = {};
+REGION_EQUIV_GROUPS.forEach(group => {
+  group.forEach(name => {
+    REGION_EQ_MAP[name] = (REGION_EQ_MAP[name] || []).concat(group.filter(x => x !== name));
+  });
+});
+// Совпадение двух названий региона с учётом групп эквивалентности
+function regionEquivMatch(a, b) {
+  const x = normRegionName(a), y = normRegionName(b);
+  if (!x || !y) return false;
+  if (x === y) return true;
+  return (REGION_EQ_MAP[x] || []).indexOf(y) !== -1;
+}
+// Совпадает ли название региона записи с одним из разрешённых в доступе
+function accessRegionMatchList(regionsList, regionValue) {
+  const reg = normRegionName(regionValue);
+  if (!reg) return false;
+  if (regionsList.indexOf(reg) !== -1) return true;
+  return regionsList.some(r => regionEquivMatch(r, reg));
+}
 function parseAccess(raw) {
-  const acc = { regions: new Set(), cities: new Set(), empty: true };
-  String(raw || '').trim().split(';').forEach(part => {
+  const acc = { regions: new Set(), cities: new Set(), all: false, empty: true };
+  String(raw || '').trim().split(/[;,]/).forEach(part => {
     const p = part.trim(); if (!p) return;
-    if (p.startsWith('+')) { const c = p.slice(1).trim(); if (c) { acc.cities.add(c); acc.empty = false; } }
-    else { acc.regions.add(p); acc.empty = false; }
+    if (p.charAt(0) === '+') { const c = p.slice(1).trim(); if (c) { acc.cities.add(c); acc.empty = false; } }
+    else {
+      const n = normRegionName(p);
+      if (n === 'все' || n === '*' || n === 'all') { acc.all = true; acc.empty = false; }
+      else { acc.regions.add(p); acc.empty = false; }
+    }
   });
   return acc;
 }
@@ -5993,9 +6060,10 @@ function accessOk(region, city) {
   if (state.role === 'admin') return true;
   const a = state.access;
   if (!a || a.empty) return true;
-  if (a.regions.has(String(region || '').trim())) return true;
-  const c = String(city || '').trim().toLowerCase();
-  if (c) for (const x of a.cities) if (x.toLowerCase() === c) return true;
+  if (a.all) return true;
+  if (accessRegionMatchList(Array.from(a.regions), region)) return true;
+  const c = normRegionName(city);
+  if (c) for (const x of a.cities) if (normRegionName(x) === c) return true;
   return false;
 }
 /* ==== Sell out: автосопоставление названий регионов ЭТМ и РС ==== */
@@ -6015,11 +6083,7 @@ Object.entries(SO_REGION_ALIASES).forEach(([base, list]) => {
   });
 });
 function soRegionMatch(regSet, rowRegion) {
-  const r = String(rowRegion || '').trim();
-  if (!r || !regSet || regSet.size === 0) return false;
-  if (regSet.has(r)) return true;
-  const eq = SO_REGION_EQ[r];
-  return !!eq && [...eq].some(x => regSet.has(x));
+  return accessRegionMatchList(regSet ? Array.from(regSet) : [], rowRegion);
 }
 function accessOkSellout(row) {
   if (state.role === 'admin') return true;
@@ -6065,6 +6129,7 @@ async function handleSelloutImport(event) {
   const file = event.target.files[0];
   if (!file) return;
   try {
+    if (typeof XLSX === 'undefined') await window.ensureXLSX();
     const buf = await file.arrayBuffer();
     const wb = XLSX.read(buf, { type: 'array', cellDates: true });
     const MON = { 'янв':1,'фев':2,'мар':3,'апр':4,'май':5,'июн':6,'июл':7,'авг':8,'сен':9,'окт':10,'ноя':11,'дек':12,
@@ -6535,7 +6600,10 @@ function ensureAccessModal() {
     <input id="accCitySearch" type="text" placeholder="🔍 Поиск города…" oninput="renderAccessCityList()" style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;font-size:13px;background:var(--card-bg);color:var(--text-main);">
     <div id="accCityList" style="max-height:260px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:8px;"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px;">
-      <button class="btn btn-outline btn-sm" onclick="accessClearAll()">Снять всё</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="accessSelectAll()">Выбрать всё</button>
+        <button class="btn btn-outline btn-sm" onclick="accessClearAll()">Снять всё</button>
+      </div>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-outline btn-sm" onclick="closeAccessModal()">Отмена</button>
         <button class="btn btn-primary btn-sm" onclick="saveAccess()">💾 Сохранить</button>
@@ -6555,6 +6623,12 @@ function toggleAccCity(city, on) {
 function accessClearAll() {
   accessModalState.regions.clear(); accessModalState.cities.clear();
   document.getElementById('accCitySearch').value = '';
+  renderAccessModal();
+}
+function accessSelectAll() {
+  if (!accessModalState) return;
+  REGIONS.forEach(r => accessModalState.regions.add(r));
+  ETM_ACCESS_REGIONS.forEach(r => accessModalState.regions.add(r));
   renderAccessModal();
 }
 const ETM_ACCESS_REGIONS = ['Поволжье','Северо-Запад','Сибирь','Урал ЭТМ','Центр','Юг'];
@@ -6806,7 +6880,7 @@ async function handleImport(event) {
       const buf = await file.arrayBuffer();
       let rows;
       try {
-        if (typeof XLSX === 'undefined') throw new Error('Библиотека Excel не загружена');
+        if (typeof XLSX === 'undefined') { try { await window.ensureXLSX(); } catch (eX) {} if (typeof XLSX === 'undefined') throw new Error('Библиотека Excel не загружена'); }
         const wb = XLSX.read(new Uint8Array(buf), { type:'array', cellDates:true });
         const sheet = wb.Sheets[wb.SheetNames[0]];
         rows = XLSX.utils.sheet_to_json(sheet, { header:1, raw:true, defval:'' });
@@ -7859,6 +7933,7 @@ async function handleProjectImport(event) {
   const file = event.target.files[0];
   if (!file) return;
   try {
+    if (typeof XLSX === 'undefined') await window.ensureXLSX();
     let wb;
     if (/\.csv$/i.test(file.name)) wb = XLSX.read(await file.text(), { type: 'string', cellDates: true });
     else wb = XLSX.read(await file.arrayBuffer(), { cellDates: true });
@@ -8267,10 +8342,10 @@ function renderSoBuilder() {
     + (showPct ? '<td class="num">100%</td>' : '') + '</tr></tbody></table>';
   wrap.innerHTML = html;
 }
-function exportSoBuilder() {
+async function exportSoBuilder() {
   const wrap = document.getElementById('soBuilderTable');
   if (!wrap || !wrap.querySelector('table')) { uiAlert('Сначала постройте отчёт'); return; }
-  if (typeof XLSX === 'undefined') { uiAlert('Библиотека XLSX не загружена'); return; }
+  if (typeof XLSX === 'undefined') { try { await window.ensureXLSX(); } catch (eX) { uiAlert('Библиотека Excel не загрузилась'); return; } }
   const table = wrap.querySelector('table');
   const aoa = [];
   table.querySelectorAll('tr').forEach(tr => {

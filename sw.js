@@ -1,9 +1,10 @@
-const VERSION = 'v90'; // <-- МЕНЯЙТЕ ПРИ КАЖДОМ ОБНОВЛЕНИИ HTML!
+const VERSION = 'v95'; // <-- МЕНЯЙТЕ ПРИ КАЖДОМ ОБНОВЛЕНИИ HTML!
 const CACHE_NAME = `sds-crm-${VERSION}`;
 
 const APP_STATIC_RESOURCES = [
   './',
   './index.html',
+  './xlsx.full.min.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -36,7 +37,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = event.request.url;
-  
+
+  // 0. Не-GET запросы в кэш не попадают
+  if (event.request.method !== 'GET') return;
+
   // 1. Google Apps Script (API) — НЕ КЭШИРУЕМ, данные всегда берём из сети (или из IndexedDB через JS)
   if (url.includes('script.google.com')) return;
   
