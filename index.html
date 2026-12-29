@@ -9,47 +9,28 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
-  window.__loadXlsxScript = function (src) {
-    return new Promise(function (resolve, reject) {
-      var s = document.createElement('script');
-      s.src = src;
-      s.onload = function () { resolve(); };
-      s.onerror = function () { reject(new Error('xlsx load failed: ' + src)); };
-      document.head.appendChild(s);
-    });
-  };
-  window.ensureXLSX = function () {
-    if (window.XLSX) return Promise.resolve();
-    if (!window.__xlsxLoadPromise) {
-      window.__xlsxLoadPromise = window.__loadXlsxScript('./xlsx.full.min.js').then(function () {
-        if (!window.XLSX) throw new Error('Библиотека Excel не загрузилась');
+  window.loadLocalXlsxFallback = function () {
+    if (!window.__xlsxLocalLoading) {
+      window.__xlsxLocalLoading = new Promise(function (resolve) {
+        var s = document.createElement('script');
+        s.src = './xlsx.full.min.js';
+        s.onload = function () { resolve(true); };
+        s.onerror = function () { resolve(false); };
+        document.head.appendChild(s);
       });
     }
-    return window.__xlsxLoadPromise;
+    return window.__xlsxLocalLoading;
   };
-  window.loadLocalXlsxFallback = function () { window.ensureXLSX().catch(function(){}); };
+  window.ensureXLSX = async function () {
+    if (window.XLSX) return true;
+    await loadLocalXlsxFallback();
+    if (!window.XLSX) throw new Error('Библиотека Excel не загрузилась');
+    return true;
+  };
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" onerror="loadLocalXlsxFallback()"></script>
 <script>
-  function loadLocalXlsxFallback() {
-    if (window.__xlsxLocalLoading) return window.__xlsxLocalLoading;
-    window.__xlsxLocalLoading = new Promise(function (resolve) {
-      var s = document.createElement('script');
-      s.src = './xlsx.full.min.js';
-      s.onload = function () { resolve(true); };
-      s.onerror = function () { resolve(false); };
-      document.head.appendChild(s);
-    });
-    return window.__xlsxLocalLoading;
-  }
-  function ensureXLSX() {
-    if (window.XLSX) return Promise.resolve(true);
-    return loadLocalXlsxFallback();
-  }
   setTimeout(function () { if (!window.XLSX) loadLocalXlsxFallback(); }, 4000);
-</script>
-<script>
-  setTimeout(function () { if (!window.XLSX) window.loadLocalXlsxFallback(); }, 4000);
 </script>
 <style>
 
@@ -826,8 +807,11 @@ body.theme-haki{
 </style>
 </head>
 <body>
-<!-- Глобальное определение градиента логотипа LC (одно на весь документ) -->
-<svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true" focusable="false"><defs><linearGradient id="lcGradSel" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs></svg>
+<!-- Глобальные градиенты логотипов: определения вне display:none, чтобы заливка рисовалась на всех экранах -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="lcGradSel" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+<linearGradient id="sdsGradSel" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0070C0"/><stop offset="100%" stop-color="#004A99"/></linearGradient>
+</defs></svg>
 <!-- ==================== SPLASH ==================== -->
 <div id="splashScreen">
   <img src="icon-512.png" alt="SDS" class="splash-logo">
@@ -2338,7 +2322,7 @@ body.theme-haki{
 const API_URL = 'https://script.google.com/macros/s/AKfycbyXJtbZTrE5Z1eO63vdXJBpujPNbsNHAw_-ow6VOTn3i_ZsUrXjuNeGW3JEK5KaFEPm/exec';
 const EMAIL_RECIPIENT = '79188954824@yandex.ru';
 const MAX_FILE_SIZE_KB = 2048;
-const APP_VERSION = 'v19';
+const APP_VERSION = 'v20';
 const AUTOREFRESH_MS = 30000;
 
 // Политика паролей — зеркальна серверной validatePassword (минимум 8 символов + цифра)
@@ -2586,9 +2570,10 @@ function applyHeaderBranding() {
   document.querySelectorAll('.app-header .brand-logos').forEach(el => {
     if (!el.dataset.origHtml) el.dataset.origHtml = el.innerHTML;
     if (!LC_HEADER_HTML) { const m = el.dataset.origHtml.match(/<svg class="lc-logo[\s\S]*?<\/svg>/); LC_HEADER_HTML = m ? m[0] : ''; }
+    const base = el.dataset.origHtml.replace(/<svg class="lc-logo[\s\S]*?<\/svg>/, '');
     if (role === 'kam_etm') el.innerHTML = '<div class="header-emblem etm">ЭТМ</div>' + LC_HEADER_HTML;
     else if (role === 'kam_rs') el.innerHTML = RS_HEADER_SVG + LC_HEADER_HTML;
-    else el.innerHTML = el.dataset.origHtml;
+    else el.innerHTML = base + LC_HEADER_HTML;
   });
 }
 function showSelectionCards() {
@@ -6033,14 +6018,14 @@ function normRegionName(s) {
 // Нужно, чтобы галочки доступа («Поволжье», «Урал ЭТМ», «Центр»…) совпадали
 // с названиями регионов в записях журнала («Поволжский регион», «Уральский регион», «Центральный регион»…).
 const REGION_EQUIV_GROUPS = [
-  ['московский регион', 'москва', 'мо', 'московская область'],
-  ['пфо', 'поволжье', 'поволжский регион', 'средняя волга', 'регион средняя волга', 'нижегородский регион', 'регион верхняя волга'],
-  ['сзфо', 'северо-запад', 'северо-западный регион'],
-  ['сибирский регион', 'сибирь'],
-  ['урал', 'урал этм', 'уральский регион'],
-  ['центральный регион', 'центр', 'цфо'],
-  ['центрально-черноземный регион', 'черноземье', 'цчр'],
-  ['юфо', 'южный регион', 'юг']
+  ['московский регион', 'москва', 'мо', 'московская область', 'подмосковье', 'московский'],
+  ['пфо', 'поволжье', 'поволжский регион', 'поволжский', 'средняя волга', 'регион средняя волга', 'нижегородский регион', 'регион верхняя волга'],
+  ['сзфо', 'северо-запад', 'северо-западный регион', 'северо-западный'],
+  ['сибирский регион', 'сибирь', 'сибирский'],
+  ['урал', 'урал этм', 'уральский регион', 'уральский'],
+  ['центральный регион', 'центр', 'цфо', 'центральный'],
+  ['центрально-черноземный регион', 'черноземье', 'цчр', 'центрально-черноземный'],
+  ['юфо', 'южный регион', 'юг', 'южный']
 ];
 const REGION_EQ_MAP = {};
 REGION_EQUIV_GROUPS.forEach(group => {
@@ -7972,13 +7957,9 @@ function soBToggleAll(dim) {
   renderSoBuilder();
 }
 function soBToggleValue(dim, val, checked) {
-  if (checked) {
-    const f = soBFilters[dim];
-    if (f) f.delete(val);
-  } else {
-    if (!soBFilters[dim] || !soBFilters[dim].size) soBFilters[dim] = new Set(soBAllValues(dim));
-    soBFilters[dim].delete(val);
-  }
+  if (!soBFilters[dim] || !soBFilters[dim].size) soBFilters[dim] = new Set(soBAllValues(dim));
+  if (checked) soBFilters[dim].add(val); else soBFilters[dim].delete(val);
+  if (soBFilters[dim].size >= soBAllValues(dim).length) soBFilters[dim] = new Set();
   soBRenderFilterButtons();
   renderSoBuilder();
 }
