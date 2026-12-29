@@ -9,6 +9,28 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
+  window.__loadXlsxScript = function (src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error('xlsx load failed: ' + src)); };
+      document.head.appendChild(s);
+    });
+  };
+  window.ensureXLSX = function () {
+    if (window.XLSX) return Promise.resolve();
+    if (!window.__xlsxLoadPromise) {
+      window.__xlsxLoadPromise = window.__loadXlsxScript('./xlsx.full.min.js').then(function () {
+        if (!window.XLSX) throw new Error('Библиотека Excel не загрузилась');
+      });
+    }
+    return window.__xlsxLoadPromise;
+  };
+  window.loadLocalXlsxFallback = function () { window.ensureXLSX().catch(function(){}); };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" onerror="loadLocalXlsxFallback()"></script>
+<script>
   function loadLocalXlsxFallback() {
     if (window.__xlsxLocalLoading) return window.__xlsxLocalLoading;
     window.__xlsxLocalLoading = new Promise(function (resolve) {
@@ -24,10 +46,10 @@
     if (window.XLSX) return Promise.resolve(true);
     return loadLocalXlsxFallback();
   }
-</script>
-<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" onerror="loadLocalXlsxFallback()"></script>
-<script>
   setTimeout(function () { if (!window.XLSX) loadLocalXlsxFallback(); }, 4000);
+</script>
+<script>
+  setTimeout(function () { if (!window.XLSX) window.loadLocalXlsxFallback(); }, 4000);
 </script>
 <style>
 
@@ -804,6 +826,8 @@ body.theme-haki{
 </style>
 </head>
 <body>
+<!-- Глобальное определение градиента логотипа LC (одно на весь документ) -->
+<svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true" focusable="false"><defs><linearGradient id="lcGradSel" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs></svg>
 <!-- ==================== SPLASH ==================== -->
 <div id="splashScreen">
   <img src="icon-512.png" alt="SDS" class="splash-logo">
@@ -2314,7 +2338,7 @@ body.theme-haki{
 const API_URL = 'https://script.google.com/macros/s/AKfycbyXJtbZTrE5Z1eO63vdXJBpujPNbsNHAw_-ow6VOTn3i_ZsUrXjuNeGW3JEK5KaFEPm/exec';
 const EMAIL_RECIPIENT = '79188954824@yandex.ru';
 const MAX_FILE_SIZE_KB = 2048;
-const APP_VERSION = 'v18';
+const APP_VERSION = 'v19';
 const AUTOREFRESH_MS = 30000;
 
 // Политика паролей — зеркальна серверной validatePassword (минимум 8 символов + цифра)
@@ -6009,14 +6033,14 @@ function normRegionName(s) {
 // Нужно, чтобы галочки доступа («Поволжье», «Урал ЭТМ», «Центр»…) совпадали
 // с названиями регионов в записях журнала («Поволжский регион», «Уральский регион», «Центральный регион»…).
 const REGION_EQUIV_GROUPS = [
-  ['московский регион', 'москва', 'мо', 'московская область', 'подмосковье', 'московский'],
-  ['пфо', 'поволжье', 'поволжский регион', 'поволжский', 'средняя волга', 'регион средняя волга', 'нижегородский регион', 'регион верхняя волга'],
-  ['сзфо', 'северо-запад', 'северо-западный регион', 'северо-западный'],
-  ['сибирский регион', 'сибирь', 'сибирский'],
-  ['урал', 'урал этм', 'уральский регион', 'уральский'],
-  ['центральный регион', 'центр', 'цфо', 'центральный'],
-  ['центрально-черноземный регион', 'черноземье', 'цчр', 'центрально-черноземный'],
-  ['юфо', 'южный регион', 'юг', 'южный']
+  ['московский регион', 'москва', 'мо', 'московская область'],
+  ['пфо', 'поволжье', 'поволжский регион', 'средняя волга', 'регион средняя волга', 'нижегородский регион', 'регион верхняя волга'],
+  ['сзфо', 'северо-запад', 'северо-западный регион'],
+  ['сибирский регион', 'сибирь'],
+  ['урал', 'урал этм', 'уральский регион'],
+  ['центральный регион', 'центр', 'цфо'],
+  ['центрально-черноземный регион', 'черноземье', 'цчр'],
+  ['юфо', 'южный регион', 'юг']
 ];
 const REGION_EQ_MAP = {};
 REGION_EQUIV_GROUPS.forEach(group => {
