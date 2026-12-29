@@ -9,29 +9,25 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
-  window.__loadXlsxScript = function (src) {
-    return new Promise(function (resolve, reject) {
+  function loadLocalXlsxFallback() {
+    if (window.__xlsxLocalLoading) return window.__xlsxLocalLoading;
+    window.__xlsxLocalLoading = new Promise(function (resolve) {
       var s = document.createElement('script');
-      s.src = src;
-      s.onload = function () { resolve(); };
-      s.onerror = function () { reject(new Error('xlsx load failed: ' + src)); };
+      s.src = './xlsx.full.min.js';
+      s.onload = function () { resolve(true); };
+      s.onerror = function () { resolve(false); };
       document.head.appendChild(s);
     });
-  };
-  window.ensureXLSX = function () {
-    if (window.XLSX) return Promise.resolve();
-    if (!window.__xlsxLoadPromise) {
-      window.__xlsxLoadPromise = window.__loadXlsxScript('./xlsx.full.min.js').then(function () {
-        if (!window.XLSX) throw new Error('Библиотека Excel не загрузилась');
-      });
-    }
-    return window.__xlsxLoadPromise;
-  };
-  window.loadLocalXlsxFallback = function () { window.ensureXLSX().catch(function(){}); };
+    return window.__xlsxLocalLoading;
+  }
+  function ensureXLSX() {
+    if (window.XLSX) return Promise.resolve(true);
+    return loadLocalXlsxFallback();
+  }
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" onerror="loadLocalXlsxFallback()"></script>
 <script>
-  setTimeout(function () { if (!window.XLSX) window.loadLocalXlsxFallback(); }, 4000);
+  setTimeout(function () { if (!window.XLSX) loadLocalXlsxFallback(); }, 4000);
 </script>
 <style>
 
@@ -148,7 +144,7 @@ body{
 .plan-card p{margin:0;color:var(--text-muted);font-size:14px;line-height:1.5;}
 
 /* ================= ВИДЫ ================= */
-#projectsView,#planView,#crmView,#adminView,#tasksView,#helpView,#dashboardView,#contactsView,#rpCardsView,#selloutView{
+#projectsView,#crmView,#adminView,#tasksView,#helpView,#dashboardView,#contactsView,#rpCardsView,#selloutView{
   max-width:none;margin:0 auto;padding:12px 16px 80px;}
 .plan-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:16px;}
 .btn-back{display:inline-flex;align-items:center;gap:8px;color:var(--text-muted);font-weight:600;cursor:pointer;background:none;border:none;font-size:15px;padding:8px 0;font-family:inherit;}
@@ -699,7 +695,7 @@ body.theme-haki{
   .header-user .btn-logout{font-size:11px;padding:5px 8px;}
   .theme-toggle-btn{font-size:11px !important;padding:5px 8px !important;}
   .theme-select{font-size:11px;padding:5px 8px;max-width:100px;}
-  #projectsView,#planView,#crmView,#adminView,#tasksView,#helpView,#dashboardView,#contactsView,#rpCardsView,#selloutView{padding:12px 12px 90px;}
+  #projectsView,#crmView,#adminView,#tasksView,#helpView,#dashboardView,#contactsView,#rpCardsView,#selloutView{padding:12px 12px 90px;}
   .plan-nav{margin-bottom:12px;gap:8px;}
   .dashboard-header{flex-direction:column;align-items:flex-start;gap:8px;}
   .dashboard-title h2{font-size:20px;}
@@ -761,7 +757,7 @@ body.theme-haki{
 }
 @supports (padding:max(0px)){
   .app-header{padding-top:max(10px,env(safe-area-inset-top));}
-  #projectsView,#planView,#crmView,#adminView,#tasksView,#helpView,#dashboardView,#contactsView,#rpCardsView,#selloutView{
+  #projectsView,#crmView,#adminView,#tasksView,#helpView,#dashboardView,#contactsView,#rpCardsView,#selloutView{
     padding-bottom:max(90px,env(safe-area-inset-bottom));}
 }
 @media print{
@@ -785,6 +781,10 @@ body.theme-haki{
 .chart-zoom-body{padding:16px;overflow:auto;flex:1;-webkit-overflow-scrolling:touch;}
 .chart-zoom-body svg{width:100%;height:auto;max-height:72vh;display:block;}
 
+/* ================= ЭМБЛЕМА ДИСТРИБЬЮТОРА В ШАПКЕ ================= */
+.header-emblem{height:44px;display:inline-flex;align-items:center;justify-content:center;flex:none;}
+.header-emblem.etm{background:#0033A0;color:#fff;border-radius:8px;padding:0 22px;font-family:Arial,sans-serif;font-weight:800;font-size:20px;letter-spacing:.5px;}
+.header-emblem.rs{width:120px;}
 /* ================= БАННЕР ОБНОВЛЕНИЯ PWA ================= */
 #pwaUpdateBanner{position:fixed;top:0;left:0;right:0;z-index:10001;background:var(--primary);color:#fff;
   padding:10px 16px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:14px;font-weight:600;
@@ -870,24 +870,7 @@ body.theme-haki{
     </header>
     <h1 class="selection-title">Выберите раздел</h1>
     <p class="selection-subtitle">Планы развития и совместный журнал</p>
-    <div class="plans-grid">
-      <button class="plan-card" data-plan="etm" id="cardEtm">
-        <div class="plan-logo-container"><div class="logo-etm-card">ЭТМ</div></div>
-        <h3>ЭТМ</h3>
-        <p>Работа по каналам продаж, совместные выезды, обучающие презентации и мотивационные программы.</p>
-      </button>
-      <button class="plan-card" data-plan="rs" id="cardRs">
-        <div class="plan-logo-container">
-          <svg class="logo-rs-card" viewBox="0 0 300 120">
-            <path d="M 150 10 C 205 10 235 32 235 55 C 235 78 205 100 150 100 C 95 100 65 78 65 55 C 65 32 95 10 150 10 Z M 150 20 C 108 20 82 37 82 55 C 82 73 108 90 150 90 C 192 90 218 73 218 55 C 218 37 192 20 150 20 Z" fill="#E31837"/>
-            <path d="M 138 82 L 138 25 Q 138 18 158 18 L 158 72 C 158 78 148 82 138 82 Z" fill="#004A99"/>
-            <text x="150" y="115" font-family="Arial,sans-serif" font-size="22" font-weight="900" fill="#004A99" text-anchor="middle">Русский Свет</text>
-          </svg>
-        </div>
-        <h3>Русский Свет</h3>
-        <p>Детальный план по филиалам, работа с ключевыми клиентами, ввод новых позиций в матрицу.</p>
-      </button>
-      <button class="plan-card" data-plan="crm">
+    <div class="plans-grid">      <button class="plan-card" data-plan="crm">
         <div class="plan-logo-container"><div style="background:linear-gradient(135deg,#10b981,#047857);color:#fff;padding:12px 24px;border-radius:12px;font-size:20px;font-weight:800;">CRM</div></div>
         <h3>База клиентов и действий</h3>
         <p>Совместный журнал через Google Sheets: данные и файлы с установленным ТО и мероприятий.</p>
@@ -934,29 +917,6 @@ body.theme-haki{
       </button>
     </div>
   </div>
-  <!-- ========== PLAN VIEW (ЭТМ / РС) ========== -->
-  <div id="planView" class="hidden">
-    <header class="app-header">
-      <div class="brand-logos">
-        <svg class="sds-logo" viewBox="0 0 220 70"><text x="110" y="52" text-anchor="middle" font-family="'Arial Black',Impact,sans-serif" font-size="52" font-weight="900" font-style="italic" fill="#0070C0" letter-spacing="-1">SDS</text></svg>
-      </div>
-      <div class="header-user">
-        <button class="btn btn-primary install-btn hidden" onclick="installPWA()" style="margin-right:8px;">📲 Установить</button>
-        <span class="email" id="headerEmail2" title=""></span>
-        <span class="role-badge" id="headerRole2"></span>
-        <button class="btn btn-outline btn-logout" onclick="logout()">Выйти</button>
-      </div>
-    </header>
-    <div class="plan-nav">
-      <button class="btn-back" onclick="backToSelection()">← Назад к выбору</button>
-      <div class="half-tabs" id="halfTabs">
-        <button class="half-tab active" data-half="1">1-е полугодие</button>
-        <button class="half-tab" data-half="2">2-е полугодие</button>
-      </div>
-    </div>
-    <div id="planContent"></div>
-  </div>
-
   <!-- ========== CRM VIEW ========== -->
   <div id="crmView" class="hidden">
     <header class="app-header">
@@ -2323,11 +2283,38 @@ body.theme-haki{
   </div>
 </div>
 <script>
+/* ================= СТРАХОВКА СПЛЭША ================= */
+/* Экран загрузки убирается независимо от остального кода приложения:
+   по таймеру 3 с и по любой необработанной ошибке скрипта — чтобы
+   страница никогда не оставалась «висеть» на логотипе. */
+(function () {
+  function hideSplashSafe() {
+    try {
+      const s = document.getElementById('splashScreen');
+      if (s) s.classList.add('hidden');
+    } catch (e) {}
+    try {
+      const a = document.getElementById('authScreen');
+      const p = document.getElementById('app');
+      const sel = document.getElementById('selectionScreen');
+      if (a && p && a.classList.contains('hidden') && p.classList.contains('hidden') &&
+          !(sel && !sel.classList.contains('hidden'))) {
+        if (typeof showScreen === 'function' && typeof switchAuthTab === 'function') {
+          showScreen('authScreen'); switchAuthTab('login');
+        }
+      }
+    } catch (e) {}
+  }
+  setTimeout(hideSplashSafe, 3000);
+  window.addEventListener('error', hideSplashSafe);
+  window.addEventListener('unhandledrejection', hideSplashSafe);
+})();
+
 /* ================= КОНСТАНТЫ ================= */
 const API_URL = 'https://script.google.com/macros/s/AKfycbyXJtbZTrE5Z1eO63vdXJBpujPNbsNHAw_-ow6VOTn3i_ZsUrXjuNeGW3JEK5KaFEPm/exec';
 const EMAIL_RECIPIENT = '79188954824@yandex.ru';
 const MAX_FILE_SIZE_KB = 2048;
-const APP_VERSION = 'v17';
+const APP_VERSION = 'v18';
 const AUTOREFRESH_MS = 30000;
 
 // Политика паролей — зеркальна серверной validatePassword (минимум 8 символов + цифра)
@@ -2393,8 +2380,6 @@ let currentProjectId = null;
 let currentPhotos = [];
 let viewerPhotos = [];
 let viewerIndex = 0;
-let currentPlan = 'etm';
-let currentHalf = 1;
 let autoRefreshTimer = null;
 let resetPasswordTarget = null;
 let currentHistoryRecordId = null;
@@ -2545,7 +2530,7 @@ function clientStatusBadge(status) {
 }
 
 /* ================= ЭКРАНЫ ================= */
-const ALL_VIEWS = ['#authScreen','#selectionScreen','#planView','#crmView','#adminView','#tasksView','#helpView','#dashboardView','#contactsView','#rpCardsView','#selloutView','#projectsView'];
+const ALL_VIEWS = ['#authScreen','#selectionScreen','#crmView','#adminView','#tasksView','#helpView','#dashboardView','#contactsView','#rpCardsView','#selloutView','#projectsView'];
 function showScreen(id) {
   ALL_VIEWS.forEach(sel => { const el = document.querySelector(sel); if (el) el.classList.add('hidden'); });
   const target = document.getElementById(id);
@@ -2568,7 +2553,22 @@ function getDisplayName() {
   const full = ((state.firstName || '') + ' ' + (state.lastName || '')).trim();
   return full || state.email || '';
 }
+
+/* ================= ЭМБЛЕМА ДИСТРИБЬЮТОРА В ШАПКЕ (по роли) ================= */
+const RS_HEADER_SVG = '<svg class="header-emblem rs" viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"><path d="M 150 10 C 205 10 235 32 235 55 C 235 78 205 100 150 100 C 95 100 65 78 65 55 C 65 32 95 10 150 10 Z M 150 20 C 108 20 82 37 82 55 C 82 73 108 90 150 90 C 192 90 218 73 218 55 C 218 37 192 20 150 20 Z" fill="#E31837"/><path d="M 138 82 L 138 25 Q 138 18 158 18 L 158 72 C 158 78 148 82 138 82 Z" fill="#004A99"/><text x="150" y="115" font-family="Arial,sans-serif" font-size="22" font-weight="900" fill="#004A99" text-anchor="middle">Русский Свет</text></svg>';
+let LC_HEADER_HTML = '';
+function applyHeaderBranding() {
+  const role = (typeof state !== 'undefined' && state) ? state.role : '';
+  document.querySelectorAll('.app-header .brand-logos').forEach(el => {
+    if (!el.dataset.origHtml) el.dataset.origHtml = el.innerHTML;
+    if (!LC_HEADER_HTML) { const m = el.dataset.origHtml.match(/<svg class="lc-logo[\s\S]*?<\/svg>/); LC_HEADER_HTML = m ? m[0] : ''; }
+    if (role === 'kam_etm') el.innerHTML = '<div class="header-emblem etm">ЭТМ</div>' + LC_HEADER_HTML;
+    else if (role === 'kam_rs') el.innerHTML = RS_HEADER_SVG + LC_HEADER_HTML;
+    else el.innerHTML = el.dataset.origHtml;
+  });
+}
 function showSelectionCards() {
+  applyHeaderBranding();
   const dn = getDisplayName();
   ['headerEmail','headerEmail2','headerEmail3','headerEmail4','headerEmail5','headerEmailHelp','headerEmailDash','headerEmailCont','headerEmailRpC','headerEmailSo','headerEmailProj']
     .forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = dn; el.title = state.email || ''; } });
@@ -2579,8 +2579,6 @@ function showSelectionCards() {
   const isAdmin = r === 'admin';
   const setDisp = (id, show) => { const el = document.getElementById(id); if (el) el.style.display = show ? '' : 'none'; };
 
-  setDisp('cardEtm', isAdmin || r === 'kam_etm');
-  setDisp('cardRs', isAdmin || r === 'kam_rs');
   setDisp('cardTasks', ['admin','kam_etm','kam_rs','rp'].includes(r));
   setDisp('cardRpCards', ['admin','kam_etm','kam_rs','rp'].includes(r));
   setDisp('cardSellout', ['admin','kam_etm','kam_rs','rp'].includes(r));
@@ -6011,14 +6009,14 @@ function normRegionName(s) {
 // Нужно, чтобы галочки доступа («Поволжье», «Урал ЭТМ», «Центр»…) совпадали
 // с названиями регионов в записях журнала («Поволжский регион», «Уральский регион», «Центральный регион»…).
 const REGION_EQUIV_GROUPS = [
-  ['московский регион', 'москва', 'мо', 'московская область'],
-  ['пфо', 'поволжье', 'поволжский регион', 'средняя волга', 'регион средняя волга', 'нижегородский регион', 'регион верхняя волга'],
-  ['сзфо', 'северо-запад', 'северо-западный регион'],
-  ['сибирский регион', 'сибирь'],
-  ['урал', 'урал этм', 'уральский регион'],
-  ['центральный регион', 'центр', 'цфо'],
-  ['центрально-черноземный регион', 'черноземье', 'цчр'],
-  ['юфо', 'южный регион', 'юг']
+  ['московский регион', 'москва', 'мо', 'московская область', 'подмосковье', 'московский'],
+  ['пфо', 'поволжье', 'поволжский регион', 'поволжский', 'средняя волга', 'регион средняя волга', 'нижегородский регион', 'регион верхняя волга'],
+  ['сзфо', 'северо-запад', 'северо-западный регион', 'северо-западный'],
+  ['сибирский регион', 'сибирь', 'сибирский'],
+  ['урал', 'урал этм', 'уральский регион', 'уральский'],
+  ['центральный регион', 'центр', 'цфо', 'центральный'],
+  ['центрально-черноземный регион', 'черноземье', 'цчр', 'центрально-черноземный'],
+  ['юфо', 'южный регион', 'юг', 'южный']
 ];
 const REGION_EQ_MAP = {};
 REGION_EQUIV_GROUPS.forEach(group => {
@@ -6917,131 +6915,10 @@ async function sendCRMToEmail() {
   reader.readAsDataURL(blob);
 }
 
-/* ================= ПЛАНЫ ЭТМ / РС ================= */
-const plansData = {
-  etm: { name:'ЭТМ', halves: {
-    1: { title:'ЭТМ — план развития на 1-е полугодие', period:'Январь–июнь 2027 · территория СЗФО', goal:'+10%',
-      kpis:[{label:'📊 План 2027, 6 мес.',value:'57,82 млн ₽',hint:'57 823 939,97 ₽'},{label:'📈 Факт 2026, 6 мес.',value:'52,57 млн ₽',hint:'52 567 218,15 ₽'},{label:'🚀 Прирост 2026/2025',value:'+32,85%',hint:'за 6 месяцев'},{label:'🎯 Цель 2027/2026',value:'+10,00%',hint:'к факту 2026'}],
-      actions:['Цель по приросту продаж: <strong>10% к прошлому году</strong>.','Работа по каналам продаж ЭТМ: КУ / ОП / СМО.','Совместные выезды на переговоры и презентации к ключевым клиентам.','Проведение обучающих презентаций.','Встречи с КУ для постановки целей для ОП — ежеквартально.','Совместный менеджмент с руководителями ОП.'],
-      note:null,
-      tableHeaders:['Месяц','2025','2026','2027 план','Прирост 26/25','Прогноз 27/26'],
-      tableRows:[['Январь','4 765 129,44','6 327 397,89','6 960 137,68','32,79%','10,00%'],['Февраль','6 844 812,19','9 895 153,13','10 884 668,45','44,56%','10,00%'],['Март','6 623 436,66','9 233 236,69','10 156 560,36','39,40%','10,00%'],['Апрель','8 460 981,07','8 978 903,85','9 876 794,24','6,12%','10,00%'],['Май','6 577 928,10','8 450 878,53','9 295 966,38','28,47%','10,00%'],['Июнь','6 295 600,19','9 681 648,05','10 649 812,85','53,78%','10,00%']],
-      tableFooter:['Итого за 6 мес.','39 567 887,65','52 567 218,15','57 823 939,97','32,85%','10,00%'],
-      chartData:{ labels:['Янв','Фев','Мар','Апр','Май','Июн'], y2025:[4765129.44,6844812.19,6623436.66,8460981.07,6577928.10,6295600.19], y2026:[6327397.89,9895153.13,9233236.69,8978903.85,8450878.53,9681648.05], y2027:[6960137.68,10884668.45,10156560.36,9876794.24,9295966.38,10649812.85] },
-      clients:{ title:'Ключевые клиенты (ЭТМ)', headers:['Клиент','Плановая сумма отгрузки, ₽'], rows:[['А-Ритейл','300 000'],['Энергия','1 000 000'],['ВЭСК','2 000 000'],['ВКК','1 000 000'],['ЦСК Карелия','500 000'],['Тетрис','500 000'],['ПОСМ СЗ','1 000 000'],['Проекты Администраций','5 000 000'],['Филлипов','500 000'],['Электрикофф','500 000'],['ЛСР','5 000 000']] }
-    },
-    2: { title:'ЭТМ — план развития на 2-е полугодие', period:'Июль–декабрь 2027 · территория СЗФО', goal:'+13%',
-      kpis:[{label:'📊 План 2027, 6 мес.',value:'68,58 млн ₽',hint:'68 575 096,55 ₽'},{label:'📈 Прогноз 2026, 6 мес.',value:'60,69 млн ₽',hint:'60 685 926,15 ₽'},{label:'🚀 Прирост 2026/2025',value:'+5,73%',hint:'с учётом прогноза'},{label:'🎯 Цель 2027/2026',value:'+13,00%',hint:'к прогнозу 2026'}],
-      actions:['Цель по приросту продаж: <strong>13% к прошлому году</strong>.','Работа по каналам продаж ЭТМ: КУ / ОП / СМО.','Совместные выезды на переговоры и презентации.','Проведение встреч с КУ для постановки целей для ОП.'],
-      note:'Прогноз на октябрь–декабрь 2026 г. рассчитан как факт 2025 г. × (1 + средний прирост июля–сентября 2026 г.).',
-      tableHeaders:['Месяц','2025','2026 / прогноз','2027 план','Прирост 26/25','Прогноз 27/26'],
-      tableRows:[['Июль','8 443 165,09','9 217 504,12','10 415 779,66','9,17%','13,00%'],['Август','7 188 744,08','7 070 080,80','7 989 191,30','-1,65%','13,00%'],['Сентябрь','9 131 954,53','9 960 882,23','11 255 796,92','9,08%','13,00%'],['Октябрь','9 750 383,16','10 289 833,00','11 627 511,29','5,53%','13,00%'],['Ноябрь','9 636 150,20','10 169 280,00','11 491 286,40','5,53%','13,00%'],['Декабрь','13 245 524,33','13 978 346,00','15 795 530,98','5,53%','13,00%']],
-      tableFooter:['Итого за 6 мес.','57 395 921,40','60 685 926,15','68 575 096,55','5,73%','13,00%'],
-      chartData:{ labels:['Июл','Авг','Сен','Окт','Ноя','Дек'], y2025:[8443165.09,7188744.08,9131954.53,9750383.16,9636150.20,13245524.33], y2026:[9217504.12,7070080.80,9960882.23,10289833.00,10169280.00,13978346.00], y2027:[10415779.66,7989191.30,11255796.92,11627511.29,11491286.40,15795530.98] },
-      clients:{ title:'Ключевые клиенты (ЭТМ)', headers:['Клиент','Плановая сумма отгрузки, ₽'], rows:[['А-Ритейл','300 000'],['Энергия','1 000 000'],['ВЭСК','2 000 000'],['ВКК','1 000 000'],['ЦСК Карелия','500 000'],['Тетрис','500 000'],['ПОСМ СЗ','1 000 000'],['Проекты Администраций','5 000 000'],['Филлипов','500 000'],['Электрикофф','500 000'],['ЛСР','5 000 000']] }
-    }
-  } },
-  rs: { name:'Русский Свет', halves: {
-    1: { title:'Русский Свет — план на 1-е полугодие', period:'Январь–июнь 2027 · СЗФО (кроме Калининграда)', goal:'+10%',
-      kpis:[{label:'📊 План 2027, 6 мес.',value:'41,27 млн ₽',hint:'41 269 821,56 ₽'},{label:'📈 Факт 2026, 6 мес.',value:'37,52 млн ₽',hint:'37 518 019,60 ₽'},{label:'🚀 Прирост 2026/2025',value:'+61,04%',hint:'за 6 месяцев'},{label:'🎯 Цель 2027/2026',value:'+10,00%',hint:'к факту 2026'}],
-      actions:['План по приросту продаж: <strong>10% к предыдущему году</strong>.','Проведение обучений: сезонный ассортимент, климат, инструмент/оснастка.','Основные точки роста: строительные компании, СМО, производства.','<strong>Ввод в матрицу сетей Вимос и СтройУдача:</strong> тут 1 м, изоляция, климат.','<strong>Ежеквартальное проведение круглых столов с НС на филиалах</strong>.','<strong>Проведение маркетинговых мероприятий</strong>.'],
-      note:null,
-      tableHeaders:['Месяц','2025','2026','2027 план','Прирост 26/25','Прогноз 27/26'],
-      tableRows:[['Январь','3 598 786,29','3 711 061,44','4 082 167,58','3,12%','10,00%'],['Февраль','3 220 806,71','6 299 605,72','6 929 566,29','95,59%','10,00%'],['Март','3 233 544,67','6 057 692,65','6 663 461,92','87,34%','10,00%'],['Апрель','4 829 204,50','7 510 474,16','8 261 521,57','55,52%','10,00%'],['Май','3 735 709,81','5 991 825,19','6 591 007,71','60,39%','10,00%'],['Июнь','4 679 301,62','7 947 360,45','8 742 096,50','69,84%','10,00%']],
-      tableFooter:['Итого за 6 мес.','23 297 353,61','37 518 019,60','41 269 821,56','61,04%','10,00%'],
-      chartData:{ labels:['Янв','Фев','Мар','Апр','Май','Июн'], y2025:[3598786.29,3220806.71,3233544.67,4829204.50,3735709.81,4679301.62], y2026:[3711061.44,6299605.72,6057692.65,7510474.16,5991825.19,7947360.45], y2027:[4082167.58,6929566.29,6663461.92,8261521.57,6591007.71,8742096.50] },
-      clients:{ title:'Ключевые клиенты (РС)', headers:['Клиент','Плановая сумма отгрузки, ₽'], rows:[['Вимос','30 000 000'],['СтройУдача','7 000 000'],['ЭлектронТелеком','3 000 000'],['Тетрис','500 000'],['ЦСК Карелия','500 000'],['Проекты Администраций','10 000 000']] }
-    },
-    2: { title:'Русский Свет — план на 2-е полугодие', period:'Июль–декабрь 2027 · СЗФО', goal:'+15%',
-      kpis:[{label:'📊 План 2027, 6 мес.',value:'53,77 млн ₽',hint:'53 771 242,32 ₽'},{label:'📈 Прогноз 2026, 6 мес.',value:'46,76 млн ₽',hint:'46 757 602,01 ₽'},{label:'🚀 Прирост 2026/2025',value:'+2,92%',hint:'с учётом прогноза'},{label:'🎯 Цель 2027/2026',value:'+15,00%',hint:'к прогнозу 2026'}],
-      actions:['Цель по приросту продаж: <strong>+15% к предыдущему году</strong>.','Проведение обучений: ЭУ Miele, климат, инструмент, СКС, НГ.','<strong>Ввод в матрицу сетей Вимос и СтройУдача</strong>.','<strong>Круглые столы с НС на филиалах</strong>.','<strong>Маркетинговые мероприятия</strong>.','Совместный менеджмент с руководителями ОП.'],
-      note:'Прогноз на октябрь–декабрь 2026 г. рассчитан по аналогии с ЭТМ.',
-      tableHeaders:['Месяц','2025','2026 / прогноз','2027 план','Прирост 26/25','Прогноз 27/26'],
-      tableRows:[['Июль','5 939 960,49','6 653 224,86','7 651 208,59','12,01%','15,00%'],['Август','5 559 715,58','6 029 948,02','6 934 440,22','8,46%','15,00%'],['Сентябрь','6 325 013,22','5 616 576,93','6 459 063,47','-11,20%','15,00%'],['Октябрь','12 438 826,73','12 822 988,40','14 746 436,66','3,09%','15,00%'],['Ноябрь','7 369 650,61','7 597 254,90','8 736 843,14','3,09%','15,00%'],['Декабрь','7 796 812,10','8 037 608,90','9 243 250,24','3,09%','15,00%']],
-      tableFooter:['Итого за 6 мес.','45 429 978,73','46 757 602,01','53 771 242,32','2,92%','15,00%'],
-      chartData:{ labels:['Июл','Авг','Сен','Окт','Ноя','Дек'], y2025:[5939960.49,5559715.58,6325013.22,12438826.73,7369650.61,7796812.10], y2026:[6653224.86,6029948.02,5616576.93,12822988.40,7597254.90,8037608.90], y2027:[7651208.59,6934440.22,6459063.47,14746436.66,8736843.14,9243250.24] },
-      clients:{ title:'Ключевые клиенты (РС)', headers:['Клиент','Плановая сумма отгрузки, ₽'], rows:[['Вимос','30 000 000'],['СтройУдача','7 000 000'],['ЭлектронТелеком','3 000 000'],['Тетрис','500 000'],['ЦСК Карелия','500 000'],['Проекты Администраций','10 000 000']] }
-    }
-  } }
-};
-function parseSum(str) { return parseFloat(String(str).replace(/\s/g,'').replace(',','.')); }
+  /* ================= ОБЩИЕ ФУНКЦИИ ГРАФИКОВ (используются в карточках РП) ================= */
+  function parseSum(str) { return parseFloat(String(str).replace(/\s/g,'').replace(',','.')); }
 function formatMln(val) { return (val / 1000000).toLocaleString('ru-RU', { maximumFractionDigits:1 }) + ' млн ₽'; }
 function formatShortMln(val) { return (val / 1000000).toLocaleString('ru-RU', { maximumFractionDigits:1 }) + ' млн'; }
-function renderProgressBars(data) {
-  const base = parseSum(data.tableFooter[2]);
-  const plan = parseSum(data.tableFooter[3]);
-  const basePct = Math.min(100, (base / plan) * 100);
-  const growthPct = 100 - basePct;
-  const growthAmount = Math.max(0, plan - base);
-  return `<div class="progress-bars-wrapper">
-    <div class="progress-bar-text"><span>🎯 Структура плана: База + Рост = 100%</span><span class="label-value">${basePct.toFixed(1)}% + ${growthPct.toFixed(1)}%</span></div>
-    <div style="height:18px;background:#e2e8f0;display:flex;overflow:hidden;border-radius:9px;">
-      <div style="width:${basePct}%;background:#94a3b8;"></div>
-      <div style="width:${growthPct}%;background:var(--success);"></div>
-    </div>
-    <div class="progress-deficit" style="margin-top:6px;">
-      <span>⬛ База (факт 2026): <strong>${formatMln(base)}</strong> — ${basePct.toFixed(1)}% плана</span>
-      <span style="color:var(--success);font-weight:700;">🟩 Рост: +${formatMln(growthAmount)} (${growthPct.toFixed(1)}%)</span>
-    </div>
-  </div>`;
-}
-function renderPlan() {
-  const data = plansData[currentPlan].halves[currentHalf];
-  const container = document.getElementById('planContent');
-  let html = `<div class="dashboard-header"><div class="dashboard-title"><h2>${data.title}</h2><p>${data.period}</p></div><div class="goal-badge">Цель: ${data.goal}</div></div>
-    <div class="kpi-grid">${data.kpis.map(k => `<div class="kpi-card"><div class="kpi-label">${k.label}</div><div class="kpi-value">${k.value}</div><div class="kpi-hint">${k.hint}</div></div>`).join('')}</div>
-    ${renderProgressBars(data)}
-    <div class="section-card"><h3 class="section-title">🎯 Цель и действия</h3><ul class="actions-list">${data.actions.map(a => `<li>${a}</li>`).join('')}</ul>${data.note ? `<div class="note-box">${data.note}</div>` : ''}</div>
-    <div class="section-card"><h3 class="section-title">📅 Продажи по месяцам, ₽</h3>
-      <div class="table-container"><table><thead><tr>${data.tableHeaders.map(h => `<th>${h}</th>`).join('')}</tr></thead>
-        <tbody>${data.tableRows.map(row => `<tr>${row.map((c, i) => `<td class="${i > 0 ? 'num' : ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody>
-        <tfoot><tr>${data.tableFooter.map((c, i) => `<td class="${i > 0 ? 'num' : ''}">${c}</td>`).join('')}</tr></tfoot></table></div>
-    </div>
-    <div class="section-card"><h3 class="section-title">📈 Графики</h3>
-      <button class="btn-chart" id="toggleBarBtn">📊 Показать столбчатый график</button>
-      <div id="barChartWrapper" class="chart-wrapper hidden">
-        <div class="legend"><div class="legend-item"><div class="dot" style="background:#94a3b8;"></div>2025</div><div class="legend-item"><div class="dot" style="background:#0070C0;"></div>2026</div><div class="legend-item"><div class="dot" style="background:#10b981;"></div>2027</div></div>
-        <div id="barChartContainer"></div>
-      </div>
-      <button class="btn-chart" id="toggleLineBtn" style="margin-top:12px;">📈 Показать график динамики (кривые)</button>
-      <div id="lineChartWrapper" class="chart-wrapper hidden">
-        <div class="legend"><div class="legend-item"><div class="dot" style="background:#94a3b8;"></div>2025</div><div class="legend-item"><div class="dot" style="background:#0070C0;"></div>2026</div><div class="legend-item"><div class="dot" style="background:#10b981;"></div>2027</div></div>
-        <div id="lineChartContainer"></div>
-      </div>
-    </div>`;
-  if (data.clients) {
-    html += `<div class="section-card"><h3 class="section-title">🤝 ${data.clients.title}</h3>
-      <button class="btn-chart" id="toggleClientsBtn">👥 Показать таблицу клиентов</button>
-      <div id="clientsWrapper" class="chart-wrapper hidden" style="margin-top:16px;">
-        <div class="table-container" style="border:none;"><table style="min-width:400px;margin-top:8px;">
-          <thead><tr>${data.clients.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
-          <tbody>${data.clients.rows.map(row => `<tr>${row.map((c, i) => `<td class="${i > 0 ? 'num' : ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody>
-          <tfoot><tr><td>Итого</td><td class="num">${data.clients.rows.reduce((s, r) => s + parseSum(r[1]), 0).toLocaleString('ru-RU')} ₽</td></tr></tfoot>
-        </table></div>
-      </div></div>`;
-  }
-  container.innerHTML = html;
-  document.getElementById('toggleBarBtn').addEventListener('click', function () {
-    const w = document.getElementById('barChartWrapper');
-    const willShow = w.classList.contains('hidden');
-    w.classList.toggle('hidden');
-    this.textContent = w.classList.contains('hidden') ? '📊 Показать столбчатый график' : '📉 Скрыть столбчатый график';
-    if (willShow) renderBarChart(document.getElementById('barChartContainer'), data.chartData);
-  });
-  document.getElementById('toggleLineBtn').addEventListener('click', function () {
-    const w = document.getElementById('lineChartWrapper');
-    const willShow = w.classList.contains('hidden');
-    w.classList.toggle('hidden');
-    this.textContent = w.classList.contains('hidden') ? '📈 Показать график динамики (кривые)' : '📉 Скрыть график динамики';
-    if (willShow) renderLineChart(document.getElementById('lineChartContainer'), data.chartData);
-  });
-  const cl = document.getElementById('toggleClientsBtn');
-  if (cl) cl.addEventListener('click', function () {
-    const w = document.getElementById('clientsWrapper');
-    w.classList.toggle('hidden');
-    this.textContent = w.classList.contains('hidden') ? '👥 Показать таблицу клиентов' : '📉 Скрыть таблицу клиентов';
-  });
-}
 function renderBarChart(container, data) {
   if (!container) return;
   const W = 900, H = 320, pad = { l:70, r:20, t:34, b:40 };
@@ -7131,9 +7008,6 @@ function renderLineChart(container, data) {
   });
   svg += '</svg>';
   container.innerHTML = svg;
-}
-function updateTabs() {
-  document.querySelectorAll('#halfTabs .half-tab').forEach(b => b.classList.toggle('active', Number(b.dataset.half) === currentHalf));
 }
 
 /* ================= ПРОЧЕЕ ================= */
@@ -7489,17 +7363,9 @@ document.querySelectorAll('.plan-card').forEach(card => {
     if (plan === 'sellout') { showScreen('selloutView'); showSelectionCards(); loadSellout(); return; }
     if (plan === 'projects') { showScreen('projectsView'); showSelectionCards(); loadProjects(); return; }
     if (plan === 'help') { showScreen('helpView'); showSelectionCards(); return; }
-    currentPlan = plan; currentHalf = 1;
-    showScreen('planView');
-    const ht = document.getElementById('halfTabs');
-    if (ht) ht.style.display = 'flex';
-    updateTabs(); renderPlan(); window.scrollTo(0, 0);
   });
 });
 
-document.querySelectorAll('#halfTabs .half-tab').forEach(btn => {
-  btn.addEventListener('click', () => { currentHalf = Number(btn.dataset.half); updateTabs(); renderPlan(); });
-});
 
 /* ================= КНОПКИ ЗАКРЫТИЯ МОДАЛОК ПО КЛИКУ НА ФОН ================= */
 document.querySelectorAll('.modal-overlay').forEach(overlay => {
