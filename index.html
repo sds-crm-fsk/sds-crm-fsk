@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>CRM РП ФСК — SDS</title>
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#0070C0">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="theme-color" content="#3d6b35">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
@@ -543,6 +545,19 @@ body.dark-theme .voice-input-btn.is-listening{background:#7f1d1d;color:#fecaca;b
 @keyframes spin3d{from{transform:rotateY(0);}to{transform:rotateY(360deg);}}
 .splash-text{margin-top:24px;font-size:18px;font-weight:700;color:#0070C0;animation:pulse 1.5s ease-in-out infinite;}
 @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+
+/* ================= ИНТРО-РОЛИК ================= */
+#introVideoWrap{position:fixed;inset:0;background:linear-gradient(135deg,#f0f7ff 0%,#fff 100%);
+  display:none;align-items:center;justify-content:center;z-index:9998;}
+#introVideoWrap.show{display:flex;animation:introFadeIn .4s;}
+@keyframes introFadeIn{from{opacity:0;}to{opacity:1;}}
+#introVideoWrap.hide{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s;}
+#introVideoWrap video{width:100%;height:100%;object-fit:contain;background:transparent;}
+#introSoundBtn{position:fixed;bottom:7%;left:50%;transform:translateX(-50%);background:rgba(0,112,192,.88);
+  color:#fff;border:none;padding:12px 26px;border-radius:26px;font:600 15px/1 'Inter',system-ui,sans-serif;
+  cursor:pointer;z-index:10001;box-shadow:0 4px 14px rgba(0,0,0,.25);}
+#introSkipHint{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;
+  color:#94a3b8;font:500 12px/1 'Inter',system-ui,sans-serif;z-index:10001;}
 .history-block{font-size:11px;color:var(--text-muted);line-height:1.4;}
 .history-block b{color:var(--text-main);font-weight:600;}
 .admin-table th{background:#f8fafc;font-size:12px;}
@@ -717,7 +732,9 @@ body.theme-haki{
   .form-row-2{grid-template-columns:1fr !important;}
   .form-group input,.form-group select,.form-group textarea{font-size:16px;}
   .crm-filters{flex-direction:column;align-items:stretch;padding:10px;gap:8px;}
-  .crm-filters input,.crm-filters select{font-size:16px;width:100%;}
+  .crm-filters input:not([type="checkbox"]),.crm-filters select{font-size:16px;width:100%;}
+  .msf-opt input{width:16px !important;height:16px !important;flex:0 0 auto !important;}
+  .so-bf-item input{width:16px !important;height:16px !important;flex:0 0 auto !important;}
   .msf{min-width:100%;} .msf-panel{min-width:100%;}
   .crm-toolbar-bottom{flex-direction:column;}
   .crm-toolbar-bottom .btn{width:100%;}
@@ -752,6 +769,19 @@ body.theme-haki{
   .photo-viewer .nav-btn{width:40px;height:40px;font-size:18px;}
   .photo-viewer .download-btn{font-size:11px;padding:8px 12px;}
   .rp-kpis{grid-template-columns:1fr;}
+  /* --- мобильные кнопки: крупнее и заметнее --- */
+  .btn{-webkit-tap-highlight-color:rgba(0,112,192,.22);}
+  .btn:active,.half-tab:active,.msf-btn:active{transform:scale(.97);filter:brightness(.93);}
+  .btn-outline,.btn-ghost{border:1.5px solid var(--primary);color:var(--primary);background:var(--card-bg);font-weight:700;}
+  #selloutView .btn,#selloutView .msf-panel .btn{min-height:46px;padding:12px 18px;font-size:15px;border-radius:10px;}
+  #selloutView .half-tabs{gap:6px;padding:6px;}
+  #selloutView .half-tab{min-height:46px;padding:12px 12px;font-size:14px;border:1.5px solid transparent;}
+  #selloutView .half-tab.active{border-color:var(--primary);color:var(--primary);}
+  #selloutView .msf-btn{min-height:48px;font-size:16px;border:1.5px solid var(--border);}
+  #selloutView .msf-btn.active{border-color:var(--primary);border-width:2px;background:#f0f7ff;}
+  #selloutView .msf-opt{min-height:44px;padding:10px 10px;font-size:15px;}
+  #selloutView .msf-opt:active{background:#f0f7ff;}
+  #selloutView .so-bf-item{min-height:44px;font-size:14px;}
 }
 @media (max-width:420px){
   .kpi-grid{grid-template-columns:1fr;}
@@ -816,6 +846,15 @@ body.theme-haki{
 <div id="splashScreen">
   <img src="icon-512.png" alt="SDS" class="splash-logo">
   <div class="splash-text">Загрузка SDS CRM...</div>
+</div>
+
+<!-- ==================== ИНТРО-РОЛИК ==================== -->
+<div id="introVideoWrap">
+  <video id="introVideo" playsinline preload="auto">
+    <source src="intro.mp4" type="video/mp4">
+  </video>
+  <button id="introSoundBtn" style="display:none;">🔊 Включить звук</button>
+  <div id="introSkipHint">тап — пропустить</div>
 </div>
 
 <!-- ==================== AUTH ==================== -->
@@ -2297,6 +2336,80 @@ body.theme-haki{
   </div>
 </div>
 <script>
+/* ================= ИНТРО-РОЛИК ================= */
+/* Показывается один раз за сессию сразу после скрытия сплэша.
+   Пытаемся запустить сразу СО ЗВУКОМ; если политика браузера
+   запрещает автовоспроизведение со звуком — переходим на беззвучный
+   режим: кнопка «Включить звук» или тап по ролику включают звук.
+   Тап при уже включённом звуке — пропустить ролик. Если intro.mp4
+   недоступен — слой убирается, интерфейс не блокируется. */
+window.showIntroOnce = function () {
+  var wrap = document.getElementById('introVideoWrap');
+  if (!wrap || wrap.dataset.started) return;
+  var seen = false;
+  try { seen = sessionStorage.getItem('sds_intro_shown') === '1'; } catch (e) {}
+  if (seen) return;
+  try { sessionStorage.setItem('sds_intro_shown', '1'); } catch (e2) {}
+  wrap.dataset.started = '1';
+  var v = document.getElementById('introVideo');
+  var btn = document.getElementById('introSoundBtn');
+  var hint = document.getElementById('introSkipHint');
+  var done = false;
+  var lastTap = 0;
+  function hideIntro() {
+    if (done) return;
+    done = true;
+    wrap.classList.add('hide');
+    setTimeout(function () { wrap.style.display = 'none'; }, 450);
+  }
+  if (!v) { hideIntro(); return; }
+  var srcEl = v.querySelector('source');
+  if (srcEl) srcEl.addEventListener('error', hideIntro);
+  v.addEventListener('error', hideIntro);
+  v.addEventListener('ended', hideIntro);
+  function unmuteNow() {
+    if (done || !v.muted) return false;
+    v.muted = false;
+    v.volume = 1;
+    var p = v.play();
+    if (p && p.catch) p.catch(function () {});
+    if (btn) btn.style.display = 'none';
+    if (hint) hint.textContent = 'тап — пропустить';
+    return true;
+  }
+  function handleTap(e) {
+    if (e && e.target === btn) return;
+    var now = Date.now();
+    if (now - lastTap < 700) return; /* touchstart + click от одного тапа */
+    lastTap = now;
+    if (unmuteNow()) return;
+    hideIntro();
+  }
+  wrap.addEventListener('click', handleTap);
+  wrap.addEventListener('touchstart', handleTap, { passive: true });
+  setTimeout(hideIntro, 8000);
+  if (btn) btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    unmuteNow();
+  });
+  wrap.classList.add('show');
+  /* Шаг 1: пробуем играть СО ЗВУКОМ */
+  v.muted = false;
+  var p2 = v.play();
+  if (p2 && p2.then) {
+    p2.then(function () {
+      if (btn) btn.style.display = 'none';
+    }).catch(function () {
+      /* Шаг 2: звук запрещён — беззвучный fallback */
+      v.muted = true;
+      var p3 = v.play();
+      if (p3 && p3.catch) p3.catch(function () { hideIntro(); });
+      if (btn) btn.style.display = 'block';
+      if (hint) hint.textContent = 'тап — включить звук';
+    });
+  }
+};
+
 /* ================= СТРАХОВКА СПЛЭША ================= */
 /* Экран загрузки убирается независимо от остального кода приложения:
    по таймеру 3 с и по любой необработанной ошибке скрипта — чтобы
@@ -2306,6 +2419,7 @@ body.theme-haki{
     try {
       const s = document.getElementById('splashScreen');
       if (s) s.classList.add('hidden');
+      try { window.showIntroOnce(); } catch (e) {}
     } catch (e) {}
     try {
       const a = document.getElementById('authScreen');
@@ -2953,6 +3067,7 @@ async function enterApp() {
   loadProjects();
   const splash = document.getElementById('splashScreen');
   if (splash) splash.classList.add('hidden');
+  try { window.showIntroOnce(); } catch (e) {}
   if (state.role === 'rp') {
     document.querySelectorAll('#selloutView button').forEach(b => {
       const oc = b.getAttribute('onclick') || '';
@@ -3148,7 +3263,7 @@ const MONTH_NAMES_RU = ['Январь','Февраль','Март','Апрель
 function soMonthName(m) { const n = Number(m); return (n >= 1 && n <= 12) ? MONTH_NAMES_RU[n - 1] : String(m || ''); }
 const MSF_LABELS = { region:'Регион', city:'Город', office:'Офис продаж', distributor:'Дистрибьютор', author:'РП (автор)',
   clientStatus:'Статус клиента', deadline:'Дедлайн', rpDist:'Дистрибьютор', rpEmail:'РП', soDist:'Дистрибьютор', soYear:'Год', soMonth:'Месяц',
-  soDDist:'Дистрибьютор', soRegion:'Регион', soDept:'Отдел', soDYear:'Год', soDMonth:'Месяц', soMxDept:'Отдел', soMxRegion:'Регион', pfDist:'Дистрибьютор', pfRegion:'Регион', fcDist:'Дистрибьютор', fcRegion:'Регион', fcDept:'Отдел', prDirection:'Направление', prStatus:'Статус', prBranch:'Филиал', prEmployee:'Сотрудник', prNumber:'№ проекта', prName:'Наименование', prOrder:'№ заказа', prPotential:'Потенциал', prAmount:'Сумма заказа', prDeadline:'Срок реализации', prClient:'Клиент', prManager:'Менеджер дистрибьютора', prComment:'Комментарий' };
+  soDDist:'Дистрибьютор', soRegion:'Регион', soDept:'Отдел', soDYear:'Год', soDMonth:'Месяц', soMxDept:'Отдел', soMxRegion:'Регион', pfDist:'Дистрибьютор', pfRegion:'Регион', fcDist:'Дистрибьютор', fcRegion:'Регион', fcDept:'Отдел', fcMonth:'Месяц', prDirection:'Направление', prStatus:'Статус', prBranch:'Филиал', prEmployee:'Сотрудник', prNumber:'№ проекта', prName:'Наименование', prOrder:'№ заказа', prPotential:'Потенциал', prAmount:'Сумма заказа', prDeadline:'Срок реализации', prClient:'Клиент', prManager:'Менеджер дистрибьютора', prComment:'Комментарий' };
  const MSF_DEADLINES = [['overdue','⚠️ Просрочено'],['today','Сегодня'],['week','📅 На этой неделе'],['month','📆 В этом месяце'],['none','Без дедлайна']];
 
 function soDetailBase() {
@@ -3177,6 +3292,7 @@ function msfValues(key) {
       .filter(s => msfMatch('fcDist', s.distributor) && msfMatch('fcRegion', s.region))
       .map(s => s.department));
 
+    case 'fcMonth': return MONTH_NAMES_RU.map((_, i) => String(i + 1));
     case 'region': return uniq(crmCache.map(r => r.region));
     case 'city': return uniq(crmCache.map(r => r.city));
     case 'office': return uniq(crmCache.map(r => r.office));
@@ -3263,7 +3379,7 @@ function prVisibleList() {
 function msfOptionLabel(key, val) {
   if (key === 'deadline') { const f = MSF_DEADLINES.find(x => x[0] === val); return f ? f[1] : val; }
   if (key === 'author' || key === 'rpEmail') return getUserDisplayName(val);
-  if (key === 'soMonth' || key === 'soDMonth') return soMonthName(val);
+  if (key === 'soMonth' || key === 'soDMonth' || key === 'fcMonth') return soMonthName(val);
   if (key === 'prComment') return truncatePr(val, 60);
   return val;
 }
@@ -3277,7 +3393,7 @@ function renderMsf(key) {
   msfOptions[key] = values;
   const label = MSF_LABELS[key] || key;
   const btnText = sel.size === 0 ? `Все: ${label}`
-    : (sel.size === 1 && (key === 'soDMonth' || key === 'soMonth' || key === 'soDYear' || key === 'soYear')) ? `${label}: ${msfOptionLabel(key, [...sel][0])}`
+    : (sel.size === 1 && (key === 'soDMonth' || key === 'soMonth' || key === 'soDYear' || key === 'soYear' || key === 'fcMonth')) ? `${label}: ${msfOptionLabel(key, [...sel][0])}`
     : `${label}: ${sel.size}`;
   host.innerHTML = `
     <button type="button" class="msf-btn ${sel.size ? 'active' : ''}" onclick="toggleMsfPanel('${key}', event)">
@@ -3373,7 +3489,7 @@ function msfAfterChange(key) {
     if (window.renderPlanFact) window.renderPlanFact();
     return;
   }
-  if (key === 'fcDist' || key === 'fcRegion' || key === 'fcDept') {
+  if (key === 'fcDist' || key === 'fcRegion' || key === 'fcDept' || key === 'fcMonth') {
     const availR2 = new Set(msfValues('fcRegion').map(String));
     (msfState.fcRegion || new Set()).forEach(v => { if (!availR2.has(v)) msfState.fcRegion.delete(v); });
     renderMsf('fcRegion');
@@ -5687,8 +5803,12 @@ async function loadSellout(silent) {
 function selloutVisible(row) {
   const r = state.role;
   if (r === 'admin') return true;
-  if (r === 'kam_etm') return canonicalDistributor(row.distributor) === 'ЭТМ' && accessOkSellout(row);
-  if (r === 'kam_rs') return canonicalDistributor(row.distributor) === 'РС' && accessOkSellout(row);
+  if (r === 'kam_etm' || r === 'kam_rs') {
+    // КАМ — свой дистрибутор; если в доступе настроены регионы, ограничен ими
+    const a = state.access;
+    if (a && !a.empty && !accessOkSellout(row)) return false;
+    return canonicalDistributor(row.distributor) === (r === 'kam_etm' ? 'ЭТМ' : 'РС');
+  }
     if (r === 'rp') {
     const a = state.access;
     if (a && !a.empty) {
@@ -7345,6 +7465,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     const splash = document.getElementById('splashScreen');
     if (splash && !splash.classList.contains('hidden')) {
       splash.classList.add('hidden');
+      try { window.showIntroOnce(); } catch (e) {}
       if (document.getElementById('authScreen').classList.contains('hidden') && document.getElementById('app').classList.contains('hidden')) {
         showScreen('authScreen'); switchAuthTab('login');
       }
@@ -7400,6 +7521,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   showScreen('authScreen'); switchAuthTab('login');
   const splash = document.getElementById('splashScreen');
   if (splash) splash.classList.add('hidden');
+  try { window.showIntroOnce(); } catch (e) {}
 });
 
 /* ================= НАВИГАЦИЯ ПО КАРТОЧКАМ ================= */
@@ -8260,7 +8382,7 @@ function renderSoBuilder() {
     + (showPct ? '<td class="num">100%</td>' : '') + '</tr></tbody></table>';
   wrap.innerHTML = html;
 }
-async function sdsTableToAoa(table) {
+function sdsTableToAoa(table) {
   const aoa = [];
   const grid = {};
   let maxC = 0, r = 0;
@@ -8414,7 +8536,8 @@ var SDS_PF_MONTHS = ['Янв','Фев','Мар','Апр','Май','Июн','Ию
 var css = document.createElement('style');
 css.textContent = [
 '.sds-bell{font-size:14px;line-height:1;padding:8px 10px !important;position:relative;white-space:nowrap;}',
-'.sds-bell-off{opacity:.45;}',
+'.sds-bell.on{color:#059669;border-color:#6ee7b7;background:#ecfdf5;}',
+'.sds-bell.off{color:#b45309;border-color:#fcd34d;background:#fffbeb;}',
 '.pf-cell{white-space:nowrap;text-align:right;}','.pf-cell .pf-p{color:#94a3b8;font-size:11px;}',
 '.pf-cell .pf-pct{font-weight:700;margin-left:4px;}',
 '.pf-cell.ok .pf-pct{color:#10b981;}','.pf-cell.mid .pf-pct{color:#d97706;}','.pf-cell.bad .pf-pct{color:#ef4444;}',
@@ -8503,12 +8626,12 @@ async function sdsPushToggle() {
   if (reg) {
     var sub = await reg.pushManager.getSubscription();
     if (sub) {
-      if (confirm('Отключить уведомления на телефоне?')) { await sdsUnsubscribePush(); alert('Уведомления отключены'); }
+      if (confirm('Отключить уведомления на телефоне?')) { await sdsUnsubscribePush(); sdsRefreshBellState(); }
       return;
     }
   }
   var p = await Notification.requestPermission();
-  if (p === 'granted') { await sdsSubscribePush(); alert('Уведомления включены'); }
+  if (p === 'granted') { await sdsSubscribePush(); sdsRefreshBellState(); }
 }
 window.sdsPushToggle = sdsPushToggle;
 
@@ -8516,15 +8639,67 @@ window.sdsPushToggle = sdsPushToggle;
 function sdsAddBells() {
   document.querySelectorAll('.app-header .install-btn').forEach(function (b) {
     if (b.previousElementSibling && b.previousElementSibling.getAttribute('data-sds-bell')) return;
-    var btn = document.createElement('button');
-    btn.setAttribute('data-sds-bell', '1');
-    btn.className = 'btn btn-outline btn-sm sds-bell';
-    btn.title = 'Уведомления на телефон';
-    btn.textContent = '\uD83D\uDD14 Получать уведомления';
-    btn.onclick = function () { sdsPushToggle(); };
-    b.parentNode.insertBefore(btn, b);
+    var bell = document.createElement('button');
+    bell.setAttribute('data-sds-bell', '1');
+    bell.className = 'btn btn-outline btn-sm sds-bell off';
+    bell.title = 'Пуш-уведомления выключены (нажмите, чтобы включить)';
+    bell.textContent = '\uD83D\uDD14';
+    bell.onclick = function () { sdsPushToggle(); };
+    b.parentNode.insertBefore(bell, b);
+    var dup = document.createElement('button');
+    dup.setAttribute('data-sds-dup', '1');
+    dup.className = 'btn btn-outline btn-sm sds-bell off';
+    dup.title = 'Дублирование писем пушами выключено (нажмите, чтобы включить)';
+    dup.textContent = '\u2709\uFE0F';
+    dup.onclick = function () { sdsDupToggle(); };
+    bell.parentNode.insertBefore(dup, bell);
+  });
+  sdsRefreshBellState();
+  sdsRefreshDupState();
+}
+// Состояние колокольчика: зелёный — пуш включён, жёлтый — выключен
+async function sdsRefreshBellState() {
+  try {
+    var reg = await navigator.serviceWorker.getRegistration();
+    var sub = reg ? await reg.pushManager.getSubscription() : null;
+    document.querySelectorAll('[data-sds-bell]').forEach(function (btn) {
+      btn.classList.remove('on', 'off');
+      btn.classList.add(sub ? 'on' : 'off');
+      btn.title = sub ? 'Пуш-уведомления включены (нажмите, чтобы отключить)' : 'Пуш-уведомления выключены (нажмите, чтобы включить)';
+    });
+  } catch (e) {}
+}
+// Состояние кнопки дублей: зелёная — дублирование включено, жёлтая — нет
+function sdsSetDupButtons(enabled) {
+  document.querySelectorAll('[data-sds-dup]').forEach(function (btn) {
+    btn.classList.remove('on', 'off');
+    btn.classList.add(enabled ? 'on' : 'off');
+    btn.title = enabled ? 'Дублирование писем пушами включено (нажмите, чтобы отключить)' : 'Дублирование писем пушами выключено (нажмите, чтобы включить)';
   });
 }
+async function sdsRefreshDupState() {
+  try {
+    var token = (typeof localStorage !== 'undefined') ? localStorage.getItem('sds_token') : null;
+    if (!token) return;
+    var res = await apiPost({ action: 'push.settings', token: token });
+    if (res && res.ok) sdsSetDupButtons(!!res.dupEnabled);
+  } catch (e) {}
+}
+async function sdsDupToggle() {
+  var token = (typeof localStorage !== 'undefined') ? localStorage.getItem('sds_token') : null;
+  if (!token) { if (typeof uiAlert === 'function') uiAlert('Войдите в систему, чтобы управлять дублированием'); else alert('Войдите в систему, чтобы управлять дублированием'); return; }
+  var res;
+  try { res = await apiPost({ action: 'push.settings', token: token }); } catch (e) { return; }
+  if (!res || !res.ok) return;
+  var enable = !res.dupEnabled;
+  try { res = await apiPost({ action: 'push.setDup', token: token, enabled: enable }); } catch (e) { return; }
+  if (res && res.ok) {
+    sdsSetDupButtons(!!res.dupEnabled);
+    var msg = res.dupEnabled ? 'Дублирование писем пушами включено' : 'Дублирование писем пушами отключено';
+    if (typeof uiAlert === 'function') uiAlert(msg); else alert(msg);
+  }
+}
+window.sdsDupToggle = sdsDupToggle;
 sdsAddBells();
 
 /* ---------- обёртки входа/выхода ---------- */
@@ -8533,7 +8708,7 @@ try {
     var _enter = window.enterApp;
     var wrappedEnter = function () {
       var r = _enter.apply(this, arguments);
-      try { setTimeout(function () { sdsSubscribePush(); }, 2000); } catch (e) {}
+      try { setTimeout(function () { sdsSubscribePush(); sdsRefreshBellState(); sdsRefreshDupState(); }, 2000); } catch (e) {}
       return r;
     };
     wrappedEnter.__sdsWrapped = true;
@@ -8542,7 +8717,7 @@ try {
   if (typeof window.logout === 'function' && !window.logout.__sdsWrapped) {
     var _logout = window.logout;
     var wrappedLogout = function () {
-      try { sdsUnsubscribePush(); } catch (e) {}
+      try { sdsUnsubscribePush(); setTimeout(sdsRefreshBellState, 1000); } catch (e) {}
       return _logout.apply(this, arguments);
     };
     wrappedLogout.__sdsWrapped = true;
@@ -8608,6 +8783,7 @@ function pfAggFact(year) {
   var a = {};
   selloutCache.forEach(function (x) {
     if (Number(x.year) !== year) return;
+    if (!selloutVisible(x)) return; // ролевой доступ: РП — свои регионы/отделы, КАМ — свой дистрибутор
     if (!msfMatch('pfDist', x.distributor)) return;
     if (!msfMatch('pfRegion', x.region)) return;
     var k = pfKey(x.distributor, x.region);
@@ -8629,8 +8805,8 @@ function pfResetFilters() {
   if (window.renderPlanFact) window.renderPlanFact();
 }
 function fcResetFilters() {
-  msfState.fcDist = new Set(); msfState.fcRegion = new Set(); msfState.fcDept = new Set();
-  renderMsf('fcDist'); renderMsf('fcRegion'); renderMsf('fcDept');
+  msfState.fcDist = new Set(); msfState.fcRegion = new Set(); msfState.fcDept = new Set(); msfState.fcMonth = new Set();
+  renderMsf('fcDist'); renderMsf('fcRegion'); renderMsf('fcDept'); renderMsf('fcMonth');
   if (window.renderForecast) window.renderForecast();
 }
 window.pfResetFilters = pfResetFilters;
@@ -8760,7 +8936,7 @@ window.renderPlanFact = async function () {
     + '<div class="crm-filters" style="margin-bottom:10px;align-items:center;gap:8px;">'
     + '<div class="msf" data-msf="pfDist"></div><div class="msf" data-msf="pfRegion"></div>'
     + '<label style="white-space:nowrap;font-size:13px;">Год: ' + ysel + '</label>'
-    + '<button class="btn btn-outline btn-sm" onclick="pfResetFilters()">✕ Сбросить</button>'
+    + '<button class="btn btn-outline btn-sm" onclick="exportPlanFact()">⬇️ Скачать XLSX</button>' + '<button class="btn btn-outline btn-sm" onclick="pfResetFilters()">✕ Сбросить</button>'
     + '</div>'
     + '<p class="pf-note" style="margin:0 0 8px;">Три строки на пару «дистрибьютор — регион»: ПЛАН (без ручных правок = факт ' + (prevY || '—') + ' г.), ФАКТ (автоматически из Sell out за ' + curY + ' г.), % выполнения.</p>'
     + noRows
@@ -8843,15 +9019,75 @@ window.exportPlanFact = async function () {
   const wb = XLSX.utils.book_new();
   const X = window.__pfExport || {};
   const aoa = [['План-факт по Sell out' + (X.year ? ' — ' + X.year + ' г.' : '')]];
-  sdsTableToAoa(table).forEach(rw => aoa.push(rw));
+  const rows = X.rows || [];
+  if (rows.length) {
+    const pairs = [];
+    const map = {};
+    rows.forEach(rw => {
+      const k = rw.d + '||' + rw.r;
+      if (!map[k]) { map[k] = { d: rw.d, r: rw.r }; pairs.push(map[k]); }
+      const g = map[k];
+      if (!g[rw.line]) g[rw.line] = {};
+      if (g[rw.line][rw.mi] == null) g[rw.line][rw.mi] = rw.v;
+    });
+    const head = ['Дистрибьютор', 'Регион'];
+    for (let m = 1; m <= 12; m++) {
+      head.push(MONTH_NAMES_RU[m - 1] + ' — план');
+      head.push(MONTH_NAMES_RU[m - 1] + ' — факт');
+      head.push(MONTH_NAMES_RU[m - 1] + ', %');
+    }
+    head.push('Год — план', 'Год — факт', 'Год, %');
+    aoa.push(head);
+    const totP = {}, totF = {};
+    pairs.forEach(g => {
+      const row = [g.d, g.r];
+      let sP = 0, sF = 0;
+      const GP = g['План'] || {}, GF = g['Факт'] || {};
+      for (let m = 1; m <= 12; m++) {
+        const p = (GP[m] != null) ? Math.round(GP[m]) : '';
+        const f = (GF[m] != null) ? Math.round(GF[m]) : '';
+        const pc = (p !== '' && f !== '' && p !== 0) ? Math.round(f / p * 100) : '';
+        row.push(p, f, pc);
+        if (p !== '') { totP[m] = (totP[m] || 0) + p; sP += p; }
+        if (f !== '') { totF[m] = (totF[m] || 0) + f; sF += f; }
+      }
+      row.push(sP || '', sF || '', sP ? Math.round(sF / sP * 100) : '');
+      aoa.push(row);
+    });
+    const trow = ['Итого', ''];
+    for (let m = 1; m <= 12; m++) {
+      trow.push(totP[m] != null ? totP[m] : '', totF[m] != null ? totF[m] : '',
+        (totP[m] && totF[m] != null) ? Math.round(totF[m] / totP[m] * 100) : '');
+    }
+    const tP = Object.keys(totP).reduce(function (a, k) { return a + totP[k]; }, 0);
+    const tF = Object.keys(totF).reduce(function (a, k) { return a + totF[k]; }, 0);
+    trow.push(tP || '', tF || '', tP ? Math.round(tF / tP * 100) : '');
+    aoa.push(trow);
+  } else {
+    sdsTableToAoa(table).forEach(rw => aoa.push(rw));
+  }
   const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [{ wch: 20 }, { wch: 26 }].concat(
+    Array(36).fill({ wch: 13 }).concat([{ wch: 14 }, { wch: 14 }, { wch: 10 }]));
   XLSX.utils.book_append_sheet(wb, ws, 'План-факт');
-  XLSX.writeFile(wb, 'План-факт_sellout.xlsx');
+  XLSX.writeFile(wb, 'План-факт_sellout' + (X.year ? '_' + X.year : '') + '.xlsx');
 };
 
 function sdsFcFiltered() {
-  return selloutCache.filter(function (x) { return msfMatch('fcDist', x.distributor) && msfMatch('fcRegion', x.region) && msfMatch('fcDept', x.department); });
+  return selloutCache.filter(function (x) {
+    if (!selloutVisible(x)) return false; // ролевой доступ: РП — свои регионы/отделы, КАМ — свой дистрибутор
+    return msfMatch('fcDist', x.distributor) && msfMatch('fcRegion', x.region) && msfMatch('fcDept', x.department);
+  });
 }
+// Фильтр «Месяц» влияет только на отображение (таблицы и графики), не на расчёт модели
+function fcMonthsSel() {
+  var s = msfState.fcMonth;
+  if (!s || !s.size) return null;
+  var arr = Array.from(s).map(Number).filter(function (m) { return m >= 1 && m <= 12; });
+  arr.sort(function (a, b) { return a - b; });
+  return arr.length ? arr : null;
+}
+function fcMonthList() { return fcMonthsSel() || [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; }
 function sdsFcModel(rows, fy) {
   var raw = [];
   rows.forEach(function (r) {
@@ -8942,25 +9178,93 @@ function sdsFcFallback(rows, fy, refModel, refGrowth) {
   }
   return { mod: out, gr: g };
 }
+
+function sdsFcCardHtmlGoal(title, sp, yearTotal, mk) {
+  var t = (yearTotal != null && isFinite(yearTotal)) ? yearTotal * (1 + mk) : null;
+  var sg = (sp + 1) * (1 + mk) - 1;
+  return '<div style="flex:1;min-width:200px;background:#fff;border:2px dashed #2e7d32;border-radius:12px;padding:14px;text-align:center;">'
+    + '<div style="font-size:12px;color:#667;">🎯 ' + title + ' — цель на ' + SDS_FCY + ' год</div>'
+    + '<div style="font-size:24px;font-weight:700;margin:4px 0;">' + (t != null ? pfFmt(Math.round(t)) : '—') + '</div>'
+    + '<div style="font-size:11px;color:' + (sg > 0.001 ? '#1b7a2e' : (sg < -0.001 ? '#b3261e' : '#889')) + ';">рост: ' + (sg > 0 ? '+' : '') + String((Math.round(sg * 1000) / 10).toFixed(1)).replace('.', ',') + '% к ' + (SDS_FCY - 1) + '</div>'
+    + '</div>';
+}
+function sdsFcCardHtmlGoalTotal(yE, yR, fE, fR, mkE, mkR) {
+  var tE = (yE != null && isFinite(yE)) ? yE * (1 + mkE) : null;
+  var tR = (yR != null && isFinite(yR)) ? yR * (1 + mkR) : null;
+  var t = (tE != null || tR != null) ? (tE || 0) + (tR || 0) : null;
+  var fsum = 0, hasF = false;
+  for (var m = 1; m <= 12; m++) {
+    var v1 = fE && fE[m] ? fE[m] : 0;
+    var v2 = fR && fR[m] ? fR[m] : 0;
+    if (v1 || v2) hasF = true;
+    fsum += v1 + v2;
+  }
+  var sg = (t != null && hasF && fsum > 0) ? t / fsum - 1 : null;
+  return '<div style="flex:1;min-width:200px;background:#fff;border:2px dashed #2e7d32;border-radius:12px;padding:14px;text-align:center;">'
+    + '<div style="font-size:12px;color:#667;">🎯 Всего — цель на ' + (window.SDS_FCY || '') + ' год</div>'
+    + '<div style="font-size:24px;font-weight:700;margin:4px 0;">' + (t != null ? pfFmt(Math.round(t)) : '—') + '</div>'
+    + '<div style="font-size:11px;color:' + (sg != null && sg > 0.001 ? '#1b7a2e' : (sg != null && sg < -0.001 ? '#b3261e' : '#889')) + ';">рост: '
+    + (sg == null ? '—' : ((sg > 0 ? '+' : '') + String((Math.round(sg * 1000) / 10).toFixed(1)).replace('.', ',') + '% к ' + ((window.SDS_FCY || 0) - 1)))
+    + '</div></div>';
+}
+function fcGoalControlHtml() {
+  var g = window.__fcGoal || { etm: 0, rs: 0 };
+  var role = '';
+  try { role = (typeof state !== 'undefined' && state && state.role) || ''; } catch (eR) {}
+  var canE = (role === 'admin' || role === 'kam_etm');
+  var canR = (role === 'admin' || role === 'kam_rs');
+  var sE = String(Math.round((Number(g.etm) || 0) * 10) / 10).replace('.', ',');
+  var sR = String(Math.round((Number(g.rs) || 0) * 10) / 10).replace('.', ',');
+  function field(id, val, can, dist) {
+    if (can) return '<input type="number" step="0.1" id="' + id + '" value="' + val + '" style="width:80px;padding:7px;border:1px solid #cfd8c8;border-radius:8px;">'
+      + '<button type="button" class="btn btn-primary btn-sm" onclick="fcGoalSave(\'' + dist + '\')">Сохранить</button>';
+    return '<input type="number" step="0.1" id="' + id + '" value="' + val + '" disabled style="width:80px;padding:7px;border:1px solid #cfd8c8;border-radius:8px;background:#f1f5f9;color:#889;">';
+  }
+  var note = 'Меняют администратор и КАМ (по своему дистрибутору).';
+  if (role === 'admin') note = 'Вы меняете оба; КАМ — только свой дистрибутор.';
+  else if (role === 'kam_etm') note = 'Вы меняете только ЭТМ; РС меняет KAM РС.';
+  else if (role === 'kam_rs') note = 'Вы меняете только РС; ЭТМ меняет KAM ЭТМ.';
+  return '<div style="min-width:250px;max-width:320px;">'
+    + '<div style="font-size:13px;font-weight:600;margin-bottom:6px;">Рост к прогнозу, %</div>'
+    + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><span style="font-size:12px;color:#667;">ЭТМ:</span>' + field('fcGoalInputE', sE, canE, 'ЭТМ') + '</div>'
+    + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;"><span style="font-size:12px;color:#667;">РС:</span>' + field('fcGoalInputR', sR, canR, 'РС') + '</div>'
+    + '<div style="font-size:11px;color:#667;margin-top:5px;">Цель = база × (1 + рост). Видят все. ' + note + '</div></div>';
+}
+window.fcGoalSave = async function (dist) {
+  var id = dist === 'ЭТМ' ? 'fcGoalInputE' : 'fcGoalInputR';
+  var el = document.getElementById(id);
+  if (!el) return;
+  var mk = Number(String(el.value).replace(',', '.'));
+  if (!isFinite(mk) || mk < -100 || mk > 1000) { uiAlert('Введите рост от −100 до 1000%'); return; }
+  try {
+    var res = await apiPost({ action: 'soGoal.set', token: localStorage.getItem('sds_token'), dist: dist, markup: mk });
+  } catch (e) { uiAlert('Ошибка сохранения'); return; }
+  if (!res || !res.ok) { uiAlert((res && res.error) || 'Не удалось сохранить'); return; }
+  window.__fcGoal = { etm: Number(res.etm) || 0, rs: Number(res.rs) || 0, loaded: true };
+  if (window.renderForecast) window.renderForecast();
+};
 function sdsFcChannel(rows, name) {
   return rows.filter(function (x) { return String(x.distributor || '').trim().toUpperCase() === name; });
 }
-function sdsFcCardHtml(title, sp, yearTotal) {
+function sdsFcCardHtml(title, sp, yearTotal, emblem) {
+  var em = emblem ? '<div style="height:34px;display:flex;align-items:center;justify-content:center;margin-bottom:6px;">' + emblem + '</div>' : '';
   return '<div style="flex:1;min-width:200px;background:#fff;border:1px solid #d8e2d0;border-radius:12px;padding:14px;text-align:center;">'
-    + '<div style="font-size:12px;color:#667;">' + title + ' — план на ' + SDS_FCY + ' год</div>'
+    + em
+    + '<div style="font-size:12px;color:#667;">' + title + ' — базовый прогноз на ' + SDS_FCY + ' год</div>'
     + '<div style="font-size:24px;font-weight:700;margin:4px 0;">' + (yearTotal != null ? pfFmt(yearTotal) : '—') + '</div>'
     + '<div style="font-size:11px;color:' + (sp > 0.001 ? '#1b7a2e' : (sp < -0.001 ? '#b3261e' : '#889')) + ';">рост: ' + (sp > 0 ? '+' : '') + String((Math.round(sp * 1000) / 10).toFixed(1)).replace('.', ',') + '% к ' + (SDS_FCY - 1) + '</div>'
     + '</div>';
 }
-function sdsFcLineChart(mE, mR, mAll, fy) {
+function sdsFcLineChart(mE, mR, mAll, fy, msArg) {
   if (!mAll) return '';
+  var ms = (Array.isArray(msArg) && msArg.length) ? msArg : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
   var max = 0;
-  [mE, mR, mAll].forEach(function (sr) { for (var m = 1; m <= 12; m++) if (sr && sr[m] != null && sr[m] > max) max = sr[m]; });
+  [mE, mR, mAll].forEach(function (sr) { ms.forEach(function (m) { if (sr && sr[m] != null && sr[m] > max) max = sr[m]; }); });
   if (!max) return '';
   var W = 760, H = 250, L = 74, R = 14, T = 14, B = 34;
   var pw = W - L - R, ph = H - T - B;
   var yOf = function (v) { return T + (1 - v / max) * ph; };
-  var xOf = function (i) { return L + (i * pw / 11); };
+  var xOf = function (i) { return ms.length > 1 ? L + (i * pw / (ms.length - 1)) : L + pw / 2; };
   var svg = '<div class="zoomable" style="cursor:zoom-in;"><svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;background:#fbfdf8;border:1px solid #dfe8d8;border-radius:10px;">';
   for (var gi = 0; gi <= 4; gi++) {
     var gv = max * gi / 4, gy = yOf(gv);
@@ -8968,8 +9272,8 @@ function sdsFcLineChart(mE, mR, mAll, fy) {
     var gl = gv >= 1e6 ? (Math.round(gv / 1e5) / 10).toFixed(1).replace('.', ',') + ' млн' : String(Math.round(gv));
     svg += '<text x="' + (L - 6) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#78847a">' + gl + '</text>';
   }
-  for (var mi = 0; mi < 12; mi++) {
-    svg += '<text x="' + xOf(mi).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="11" fill="#78847a">' + SDS_MONTH_RU[mi] + '</text>';
+  for (var li = 0; li < ms.length; li++) {
+    svg += '<text x="' + xOf(li).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="11" fill="#78847a">' + SDS_MONTH_RU[ms[li] - 1] + '</text>';
   }
   var series = [
     { nm: 'Всего', data: mAll, col: '#ef8f2e', dy: -10, fw: 700 },
@@ -8978,7 +9282,7 @@ function sdsFcLineChart(mE, mR, mAll, fy) {
   ];
   series.forEach(function (sr) {
     var pts = [];
-    for (var m = 1; m <= 12; m++) if (sr.data && sr.data[m] != null) pts.push({ x: xOf(m - 1), y: yOf(sr.data[m]), v: sr.data[m], m: m });
+    ms.forEach(function (m) { if (sr.data && sr.data[m] != null) pts.push({ x: xOf(ms.indexOf(m)), y: yOf(sr.data[m]), v: sr.data[m], m: m }); });
     if (pts.length) {
       svg += '<polyline points="' + pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ') + '" fill="none" stroke="' + sr.col + '" stroke-width="2.5" stroke-linejoin="round"/>';
       pts.forEach(function (p) {
@@ -9014,13 +9318,20 @@ function sdsFcLineChart(mE, mR, mAll, fy) {
       top.onscroll = function () { inner.scrollLeft = top.scrollLeft; };
     });
   }
-  window.renderForecast = function () {
+  window.renderForecast = async function () {
   var box = document.getElementById('soTabForecast');
   if (!box) return;
   var maxFactY = selloutCache.reduce(function (mx, x) { var y = Number(x.year) || 0; return y > mx ? y : mx; }, 0);
   if (!maxFactY) { box.innerHTML = '<div class="section-card"><h3 class="section-title">🔮 Прогноз продаж</h3><p class="muted">Нет данных Sell out для прогноза.</p></div>'; return; }
   var fy = maxFactY + 1;
   window.SDS_FCY = fy;
+  if (!window.__fcGoal) {
+    try {
+      var rGoal = await apiPost({ action: 'soGoal.get', token: localStorage.getItem('sds_token') });
+      if (rGoal && rGoal.ok) window.__fcGoal = { etm: Number(rGoal.etm) || 0, rs: Number(rGoal.rs) || 0, loaded: true };
+    } catch (eG) {}
+  }
+  window.__fcGoal = window.__fcGoal || { etm: 0, rs: 0, loaded: true };
   var rows = sdsFcFiltered();
   var rowsE = sdsFcChannel(rows, 'ЭТМ'), rowsR = sdsFcChannel(rows, 'РС');
   var mE = sdsFcModel(rowsE, fy), mR = sdsFcModel(rowsR, fy), mAll = sdsFcModel(rows, fy);
@@ -9086,27 +9397,36 @@ function sdsFcLineChart(mE, mR, mAll, fy) {
     return { key: k, dist: pr.dist, dept: pr.dept, mod: mod, gr: gr, f: sdsFcFactM(pr.rows, maxFactY),
       tot: pr.rows.reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0) };
   }).sort(function (a, b) { return b.tot - a.tot; });
-  var head = '<table class="sds-pf"><thead><tr><th style="text-align:left;">Месяц</th><th>ЭТМ</th><th>РС</th><th>ВСЕГО</th><th>Рост</th></tr></thead><tbody>';
+  var head = '<table class="sds-pf"><thead><tr><th style="text-align:left;">Месяц</th><th>ЭТМ</th><th>РС</th><th>ВСЕГО</th><th>Цель</th><th>Рост</th></tr></thead><tbody>';
+  var ms = fcMonthList();
+  var mkE = ((window.__fcGoal && Number(window.__fcGoal.etm)) || 0) / 100;
+  var mkR = ((window.__fcGoal && Number(window.__fcGoal.rs)) || 0) / 100;
   var bodyF = '';
-  for (var m = 1; m <= 12; m++) {
+  for (var mi0 = 0; mi0 < ms.length; mi0++) {
+    var m = ms[mi0];
     bodyF += '<tr><td class="pf-lab">' + SDS_MONTH_RU[m - 1] + ' ' + fy + '</td>';
     [mE, mR, mAll].forEach(function (mod) {
       var v = mod && mod[m] != null ? mod[m] : null;
       bodyF += v == null ? '<td class="pf-dash">—</td>' : '<td class="pf-num">' + pfFmt(Math.round(v)) + '</td>';
     });
+    var tEm = mE && mE[m] != null ? mE[m] * (1 + mkE) : null;
+    var tRm = mR && mR[m] != null ? mR[m] * (1 + mkR) : null;
+    var tA = (tEm != null || tRm != null) ? (tEm || 0) + (tRm || 0) : null;
+    bodyF += tA == null ? '<td class="pf-dash">—</td>' : '<td class="pf-num" style="font-weight:600;">' + pfFmt(Math.round(tA)) + '</td>';
     bodyF += growthCell(mAll, fAll, m);
     bodyF += '</tr>';
   }
   function brkTable(list, nameFn) {
     var h = '<table class="sds-pf"><thead><tr><th style="text-align:left;">' + nameFn + '</th><th>Рост</th>';
-    for (var i = 0; i < 12; i++) h += '<th>' + SDS_PF_MONTHS[i] + '</th>' + (sdsFcPct ? '<th style="font-size:10px;min-width:58px;">%</th>' : '');
+    for (var i = 0; i < ms.length; i++) h += '<th>' + SDS_PF_MONTHS[ms[i] - 1] + '</th>' + (sdsFcPct ? '<th style="font-size:10px;min-width:58px;">%</th>' : '');
     h += '</tr></thead><tbody>';
     var bd = '';
     list.forEach(function (g) {
       var gt = g.gr != null ? (g.gr > 0 ? '+' : '') + String((Math.round(g.gr * 1000) / 10).toFixed(1)).replace('.', ',') + '%' : '—';
       var gc = g.gr != null ? (g.gr > 0.0001 ? 'color:#1b7a2e;' : (g.gr < -0.0001 ? 'color:#b3261e;' : '')) : '';
       bd += '<tr><td class="pf-lab">' + pfEsc(g.dist + ' — ' + (g.region || g.dept)) + '</td><td class="pf-num" style="font-weight:600;' + gc + '">' + gt + '</td>';
-      for (var m1 = 1; m1 <= 12; m1++) {
+      for (var mi1 = 0; mi1 < ms.length; mi1++) {
+        var m1 = ms[mi1];
         var v1 = g.mod && g.mod[m1] != null ? Math.round(g.mod[m1]) : null;
         bd += v1 == null ? '<td class="pf-dash">—</td>' : '<td class="pf-num">' + pfFmt(v1) + '</td>';
         if (sdsFcPct) {
@@ -9127,7 +9447,8 @@ function sdsFcLineChart(mE, mR, mAll, fy) {
         if (g.f) for (var m2 = 1; m2 <= 12; m2++) { var f2 = g.f[m2] || 0; if (f2 > 0) ff[m2] = (ff[m2] || 0) + f2; }
       });
       bd += '<tr style="background:rgba(27,122,46,0.05);"><td class="pf-lab" style="font-weight:700;">Рост, %</td><td></td>';
-      for (var m3 = 1; m3 <= 12; m3++) {
+      for (var mi3 = 0; mi3 < ms.length; mi3++) {
+        var m3 = ms[mi3];
         var p = fp[m3] || 0, f = ff[m3] || 0;
         if (!p || !f) { bd += '<td class="pf-dash">—</td>' + (sdsFcPct ? '<td class="pf-dash">—</td>' : ''); continue; }
         var gg = p / f - 1;
@@ -9143,7 +9464,8 @@ function sdsFcLineChart(mE, mR, mAll, fy) {
   if (mAll) {
     var mx = 0; for (var c = 1; c <= 12; c++) if (mAll[c]) mx = Math.max(mx, mAll[c]);
     chart = '<div style="margin-top:18px;"><div style="display:flex;gap:6px;align-items:flex-end;height:150px;">';
-    for (var c2 = 1; c2 <= 12; c2++) {
+    for (var ci = 0; ci < ms.length; ci++) {
+      var c2 = ms[ci];
       var v2 = mAll[c2] || 0;
       var h = mx ? Math.round(v2 / mx * 100) : 0;
       var lab = v2 >= 1e6 ? (Math.round(v2 / 1e5) / 10).toFixed(1).replace('.', ',') + ' млн' : pfFmt(Math.round(v2));
@@ -9153,54 +9475,187 @@ function sdsFcLineChart(mE, mR, mAll, fy) {
         + '</div>';
     }
     chart += '</div><div style="display:flex;gap:6px;margin-top:4px;">';
-    for (var c3 = 1; c3 <= 12; c3++) chart += '<div style="flex:1;text-align:center;font-size:11px;color:#667;min-width:0;overflow:hidden;">' + SDS_MONTH_RU[c3 - 1] + '</div>';
+    for (var c3i = 0; c3i < ms.length; c3i++) chart += '<div style="flex:1;text-align:center;font-size:11px;color:#667;min-width:0;overflow:hidden;">' + SDS_MONTH_RU[ms[c3i] - 1] + '</div>';
     chart += '</div>'
     + '<h4 style="margin:22px 0 8px;">Кривые прогноза</h4>'
-    + sdsFcLineChart(mE, mR, mAll, fy)
+    + sdsFcLineChart(mE, mR, mAll, fy, ms)
     + '</div>';
   }
   box.innerHTML = '<div class="section-card" style="margin-top:16px;">'
     + '<h3 class="section-title">🔮 Прогноз продаж</h3>'
     + '<div class="crm-filters" style="margin-bottom:10px;align-items:center;gap:8px;">'
-    + '<div class="msf" data-msf="fcDist"></div><div class="msf" data-msf="fcRegion"></div><div class="msf" data-msf="fcDept"></div>'
+    + '<div class="msf" data-msf="fcDist"></div><div class="msf" data-msf="fcRegion"></div><div class="msf" data-msf="fcDept"></div><div class="msf" data-msf="fcMonth"></div>'
     + '<button type="button" class="btn btn-primary btn-sm" style="font-weight:600;" onclick="sdsFcTogglePct()">' + (sdsFcPct ? '✕ Скрыть % роста' : '⊞ Показать % роста') + '</button>'
-    + '<button class="btn btn-outline btn-sm" onclick="fcResetFilters()">✕ Сбросить</button>'
+    + '<button class="btn btn-outline btn-sm" onclick="exportForecast()">⬇️ Скачать XLSX</button>' + '<button class="btn btn-outline btn-sm" onclick="fcResetFilters()">✕ Сбросить</button>'
     + '</div>'
-    + '<p class="pf-note" style="margin:0 0 8px;">Модель: база — факт последнего отчётного года (' + maxFactY + ' г.); годовой темп роста — средний по годовым переходам за последние 3 года (' + maxFactY + '/' + (maxFactY - 1) + ' и ' + (maxFactY - 1) + '/' + (maxFactY - 2) + '; при меньшей истории — по доступным годам), с гашением ×0,5, предел ±30%; распределение по месяцам — сезонные индексы (среднее каждого месяца за последние 3 года, нормированное на 12). Прогноз на 12 месяцев ' + fy + ' года (год после отчётного ' + maxFactY + ' г.). Темп роста показан по каждому дистрибьютору, региону и отделу. Для пар без факта в отчётном году план рассчитывается по среднему объёму за последние 3 года с темпом роста дистрибьютора и профилем помесячных продаж пары (или дистрибьютора).</p>'
+    + '<p class="pf-note" style="margin:0 0 8px;">Модель: база — факт последнего отчётного года (' + maxFactY + ' г.); годовой темп роста — средний по годовым переходам за последние 3 года (' + maxFactY + '/' + (maxFactY - 1) + ' и ' + (maxFactY - 1) + '/' + (maxFactY - 2) + '; при меньшей истории — по доступным годам), с гашением ×0,5, предел ±30%; распределение по месяцам — сезонные индексы (среднее каждого месяца за последние 3 года, нормированное на 12). Прогноз на 12 месяцев ' + fy + ' года (год после отчётного ' + maxFactY + ' г.). Темп роста показан по каждому дистрибьютору, региону и отделу. Для пар без факта в отчётном году базовый прогноз рассчитывается по среднему объёму за последние 3 года с темпом роста дистрибьютора и профилем помесячных продаж пары (или дистрибьютора). Карточки «базовый прогноз» — реалистичный уровень по фактическим данным Sell out; блок «Цель» = база × (1 + рост к прогнозу), рост задают администратор и КАМ (КАМ — только по своему дистрибутору), видят все. Фильтр «Месяц» влияет только на отображение (таблицы и графики), не на расчёт модели.</p>'
     + '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;">'
-    + sdsFcCardHtml('ЭТМ', gE, yE)
-    + sdsFcCardHtml('РС', gR, yR)
-    + sdsFcCardHtml('Всего', gAll, yAll)
+    + sdsFcCardHtml('ЭТМ', gE, yE, distEmblem('ЭТМ'))
+    + sdsFcCardHtml('Русский Свет', gR, yR, distEmblem('РС'))
+    + sdsFcCardHtml('Всего', gAll, yAll, '')
+    + '</div>'
+    + '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px;padding:12px;border:2px dashed #2e7d32;border-radius:12px;background:rgba(46,125,50,0.04);">'
+    + sdsFcCardHtmlGoal('ЭТМ', gE, yE, mkE)
+    + sdsFcCardHtmlGoal('Русский Свет', gR, yR, mkR)
+    + sdsFcCardHtmlGoalTotal(yE, yR, fE, fR, mkE, mkR)
+    + fcGoalControlHtml()
     + '</div>'
     + '<h4 style="margin:14px 0 6px;">Основная таблица</h4><div class="table-container" id="fcTblMain" style="max-height:50vh;overflow:auto;">' + head + bodyF + '</tbody></table></div>'
-    + '<h4 style="margin:6px 0 6px;">Разбивка по парам «дистрибьютор — регион»</h4><div class="table-scroll-outer"><div class="table-scroll-top" id="fcScrollRegTop"><div></div></div><div class="table-scroll-inner" id="fcTblReg" style="max-height:50vh;overflow:auto;">' + brkTable(glist, 'Дистрибьютор — регион') + '</div></div>'
-    + '<h4 style="margin:16px 0 6px;">Разбивка по парам «дистрибьютор — отдел»</h4><div class="table-scroll-outer"><div class="table-scroll-top" id="fcScrollDeptTop"><div></div></div><div class="table-scroll-inner" id="fcTblDept" style="max-height:50vh;overflow:auto;">' + brkTable(dlist, 'Дистрибьютор — отдел') + '</div></div>'
+    + '<h4 style="margin:6px 0 6px;">Разбивка по парам «дистрибьютор — регион»</h4><div class="table-scroll-outer"><div class="table-scroll-top" id="fcScrollRegTop"><div></div></div><div class="table-scroll-inner" id="fcTblReg" style="max-height:50vh;overflow:auto;">' + brkTable(glist, 'Дистрибьютор — регион', ms) + '</div></div>'
+    + '<h4 style="margin:16px 0 6px;">Разбивка по парам «дистрибьютор — отдел»</h4><div class="table-scroll-outer"><div class="table-scroll-top" id="fcScrollDeptTop"><div></div></div><div class="table-scroll-inner" id="fcTblDept" style="max-height:50vh;overflow:auto;">' + brkTable(dlist, 'Дистрибьютор — отдел', ms) + '</div></div>'
     + chart
     + '<p class="pf-note" style="margin-top:10px;">Прогноз — ориентир: строится по фактическим данным Sell out и обновляется при каждой загрузке.</p>'
     + '</div>';
-  renderMsf('fcDist'); renderMsf('fcRegion'); renderMsf('fcDept');
+  renderMsf('fcDist'); renderMsf('fcRegion'); renderMsf('fcDept'); renderMsf('fcMonth');
   sdsFcSyncScroll();
-  window.__fcExport = { fy: fy, mE: mE, mR: mR, mAll: mAll, glist: glist, dlist: dlist };
+  window.__fcExport = { fy: fy, ms: ms.slice(), mE: mE, mR: mR, mAll: mAll, fE: fE, fR: fR, fAll: fAll, mkE: mkE, mkR: mkR, glist: glist, dlist: dlist, pct: sdsFcPct, factYear: maxFactY, distSel: (function () { try { var s = msfState.fcDist; if (!s || !s.size) return null; var arr = Array.from(s).map(function (d) { return String(d || '').trim(); }).filter(Boolean); return arr.length ? arr : null; } catch (eD) { return null; } })(), hasE: (yE != null), hasR: (yR != null) };
 };
 window.exportForecast = async function () {
-  if (!document.getElementById('fcTblMain')) { uiAlert('Откройте вкладку «Прогноз» — таблица ещё не построена'); return; }
   if (typeof XLSX === 'undefined') { try { await window.ensureXLSX(); } catch (eX) { uiAlert('Библиотека Excel не загрузилась'); return; } }
+  const X = window.__fcExport || {};
+  if (!X.fy || (!X.mAll && !X.glist && !X.dlist)) {
+    const wrap0 = document.getElementById('fcTblMain');
+    if (!wrap0) { uiAlert('Откройте вкладку «Прогноз» — таблица ещё не построена'); return; }
+    const wb0 = XLSX.utils.book_new();
+    const secs0 = [
+      { id: 'fcTblMain', title: 'Прогноз — основная таблица', sheet: 'Прогноз' },
+      { id: 'fcTblReg', title: 'Разбивка по парам «дистрибьютор — регион»', sheet: 'По регионам' },
+      { id: 'fcTblDept', title: 'Разбивка по парам «дистрибьютор — отдел»', sheet: 'По отделам' }
+    ];
+    secs0.forEach(function (sc) {
+      const wrap = document.getElementById(sc.id);
+      if (!wrap || !wrap.querySelector('table')) return;
+      const aoa = [[sc.title]];
+      sdsTableToAoa(wrap.querySelector('table')).forEach(rw => aoa.push(rw));
+      XLSX.utils.book_append_sheet(wb0, XLSX.utils.aoa_to_sheet(aoa), sc.sheet);
+    });
+    if (!wb0.SheetNames.length) { uiAlert('Нет данных для выгрузки'); return; }
+    XLSX.writeFile(wb0, 'Прогноз_sellout.xlsx');
+    return;
+  }
+  const ms = (Array.isArray(X.ms) && X.ms.length) ? X.ms.slice() : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const mkE = Number(X.mkE) || 0, mkR = Number(X.mkR) || 0;
+  const dash = '—';
+  const applyPct = function (ws, cols) {
+    if (!ws['!ref']) return;
+    const range = XLSX.utils.decode_range(ws['!ref']);
+    for (let R = 1; R <= range.e.r; R++) {
+      cols.forEach(function (C) {
+        const cell = ws[XLSX.utils.encode_cell({ r: R, c: C })];
+        if (cell && typeof cell.v === 'number') cell.z = '+0.0%;-0.0%';
+      });
+    }
+  };
   const wb = XLSX.utils.book_new();
-  const secs = [
-    { id: 'fcTblMain', title: 'Прогноз ' + ((window.__fcExport && window.__fcExport.fy) || '') + ' — основная таблица', sheet: 'Прогноз' },
-    { id: 'fcTblReg', title: 'Разбивка по парам «дистрибьютор — регион»', sheet: 'По регионам' },
-    { id: 'fcTblDept', title: 'Разбивка по парам «дистрибьютор — отдел»', sheet: 'По отделам' }
-  ];
-  secs.forEach(function (sc) {
-    const wrap = document.getElementById(sc.id);
-    if (!wrap || !wrap.querySelector('table')) return;
-    const aoa = [[sc.title]];
-    sdsTableToAoa(wrap.querySelector('table')).forEach(rw => aoa.push(rw));
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    XLSX.utils.book_append_sheet(wb, ws, sc.sheet);
+
+  // --- Определение активного дистрибутора: фильтр интерфейса или естественное ограничение данных ---
+  const actDists = (function () {
+    let sel = null;
+    if (Array.isArray(X.distSel) && X.distSel.length) {
+      const arr = X.distSel.map(function (d) { return String(d || '').trim(); }).filter(Boolean);
+      const hE = arr.some(function (d) { return d.indexOf('ЭТМ') !== -1; });
+      const hR = arr.some(function (d) { return d.indexOf('ЭТМ') === -1; });
+      if (hE && !hR) sel = ['ЭТМ']; else if (hR && !hE) sel = ['РС'];
+    }
+    if (!sel && X.hasE === true && X.hasR === false) sel = ['ЭТМ'];
+    if (!sel && X.hasE === false && X.hasR === true) sel = ['РС'];
+    return sel;
+  })();
+  const onlyOne = !!(actDists && actDists.length === 1);
+  const dName = onlyOne ? actDists[0] : '';
+  const dModel = onlyOne ? (dName === 'ЭТМ' ? X.mE : X.mR) : null;
+  const dFact = onlyOne ? (dName === 'ЭТМ' ? X.fE : X.fR) : null;
+  const dMk = onlyOne ? (dName === 'ЭТМ' ? mkE : mkR) : null;
+
+  // --- Лист «Прогноз»: основная таблица ---
+  const a1 = onlyOne
+    ? [['Прогноз ' + X.fy + ' — дистрибутор ' + (dName === 'ЭТМ' ? 'ЭТМ' : 'РС (Русский Свет)') + ' (факт сравнения — ' + (X.factYear || '') + ' г.)'],
+       ['Месяц', dName, 'Цель', 'Рост, %']]
+    : [['Прогноз ' + X.fy + ' — основная таблица (факт сравнения — ' + (X.factYear || '') + ' г.)'],
+       ['Месяц', 'ЭТМ', 'РС', 'ВСЕГО', 'Цель', 'Рост, %']];
+  const sE = { s: 0, has: false }, sR = { s: 0, has: false }, sA = { s: 0, has: false }, sC = { s: 0, has: false }, sF = { s: 0, has: false };
+  ms.forEach(function (m) {
+    if (onlyOne) {
+      const v = dModel && dModel[m] != null ? Math.round(dModel[m]) : null;
+      const t = v != null ? Math.round(v * (1 + dMk)) : null;
+      const f = Number(dFact && dFact[m]) || 0;
+      const g = (v != null && v > 0 && f > 0) ? v / f - 1 : dash;
+      a1.push([SDS_MONTH_RU[m - 1] + ' ' + X.fy, v == null ? dash : v, t == null ? dash : t, g]);
+      if (v != null) { sA.s += v; sA.has = true; }
+      if (t != null) { sC.s += t; sC.has = true; }
+      if (f > 0) { sF.s += f; sF.has = true; }
+    } else {
+      const vE = X.mE && X.mE[m] != null ? Math.round(X.mE[m]) : null;
+      const vR = X.mR && X.mR[m] != null ? Math.round(X.mR[m]) : null;
+      const vA = X.mAll && X.mAll[m] != null ? Math.round(X.mAll[m]) : null;
+      const tE = X.mE && X.mE[m] != null ? X.mE[m] * (1 + mkE) : null;
+      const tR = X.mR && X.mR[m] != null ? X.mR[m] * (1 + mkR) : null;
+      const tA = (tE != null || tR != null) ? Math.round((tE || 0) + (tR || 0)) : null;
+      const fA = Number(X.fAll && X.fAll[m]) || 0;
+      const g = (vA != null && vA > 0 && fA > 0) ? vA / fA - 1 : dash;
+      a1.push([SDS_MONTH_RU[m - 1] + ' ' + X.fy, vE == null ? dash : vE, vR == null ? dash : vR, vA == null ? dash : vA, tA == null ? dash : tA, g]);
+      if (vE != null) { sE.s += vE; sE.has = true; }
+      if (vR != null) { sR.s += vR; sR.has = true; }
+      if (vA != null) { sA.s += vA; sA.has = true; }
+      if (tA != null) { sC.s += tA; sC.has = true; }
+      if (fA > 0) { sF.s += fA; sF.has = true; }
+    }
   });
-  if (!wb.SheetNames.length) { uiAlert('Нет данных для выгрузки'); return; }
-  XLSX.writeFile(wb, 'Прогноз_sellout.xlsx');
+  const gY = (sA.has && sF.has && sA.s > 0 && sF.s > 0) ? sA.s / sF.s - 1 : dash;
+  if (onlyOne) a1.push(['Итого ' + X.fy, sA.has ? sA.s : dash, sC.has ? sC.s : dash, gY]);
+  else a1.push(['Итого ' + X.fy, sE.has ? sE.s : dash, sR.has ? sR.s : dash, sA.has ? sA.s : dash, sC.has ? sC.s : dash, gY]);
+  const ws1 = XLSX.utils.aoa_to_sheet(a1);
+  ws1['!cols'] = onlyOne
+    ? [{ wch: 16 }, { wch: 18 }, { wch: 16 }, { wch: 10 }]
+    : [{ wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 10 }];
+  applyPct(ws1, onlyOne ? [3] : [5]);
+  XLSX.utils.book_append_sheet(wb, ws1, 'Прогноз');
+
+  // --- Листы разбивок: по регионам и по отделам ---
+  const mkBrk = function (list, nameCol, sheetName) {
+    const aoa = [['Разбивка по парам «дистрибьютор — ' + nameCol + '»' + (actDists && actDists.length === 1 ? ' — дистрибутор ' + actDists[0] : '') + ' — прогноз ' + X.fy + ' г. (факт сравнения — ' + (X.factYear || '') + ' г.)']];
+    const head = ['Дистрибьютор — ' + nameCol, 'Рост (год), %'];
+    ms.forEach(function (m) { head.push(SDS_PF_MONTHS[m - 1], SDS_PF_MONTHS[m - 1] + ', %'); });
+    aoa.push(head);
+    const totP = {}, totF = {};
+    (list || []).forEach(function (g) {
+      const row = [String(g.dist || '') + ' — ' + String(g.region || g.dept || ''), (g.gr != null && isFinite(g.gr)) ? g.gr : dash];
+      ms.forEach(function (m) {
+        const v = g.mod && g.mod[m] != null ? Math.round(g.mod[m]) : null;
+        const f = (g.f && Number(g.f[m])) || 0;
+        const gp = (v != null && v > 0 && f > 0) ? v / f - 1 : dash;
+        row.push(v == null ? dash : v, gp);
+        if (v != null) totP[m] = (totP[m] || 0) + v;
+        if (f > 0) totF[m] = (totF[m] || 0) + f;
+      });
+      aoa.push(row);
+    });
+    if (list && list.length) {
+      let tP = 0, tF = 0;
+      ms.forEach(function (m) { tP += totP[m] || 0; tF += totF[m] || 0; });
+      const gYear = (tP > 0 && tF > 0) ? tP / tF - 1 : dash;
+      const rowG = ['Рост, %', gYear];
+      const rowT = ['Прогноз, итого', gYear];
+      ms.forEach(function (m) {
+        const p = totP[m] || 0, f = totF[m] || 0;
+        const gm = (p > 0 && f > 0) ? p / f - 1 : dash;
+        rowG.push(gm, gm);
+        rowT.push(p > 0 ? p : dash, gm);
+      });
+      aoa.push(rowG);
+      aoa.push(rowT);
+    }
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    const pctCols = [1];
+    ms.forEach(function (_, i) { pctCols.push(3 + i * 2); });
+    ws['!cols'] = [{ wch: 34 }, { wch: 13 }].concat(Array(ms.length * 2).fill({ wch: 14 }));
+    applyPct(ws, pctCols);
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  };
+  const distFilter = function (g) { return !actDists || actDists.indexOf(String(g.dist || '').trim()) !== -1; };
+  mkBrk((X.glist || []).filter(distFilter), 'регион', 'По регионам');
+  mkBrk((X.dlist || []).filter(distFilter), 'отдел', 'По отделам');
+  XLSX.writeFile(wb, 'Прогноз_sellout' + (X.fy ? '_' + X.fy : '') + (actDists && actDists.length === 1 ? '_' + actDists[0] : '') + '.xlsx');
 };
 
 })();
