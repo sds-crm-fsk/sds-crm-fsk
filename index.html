@@ -73,6 +73,9 @@ body{
 .btn-success{background:var(--success-bg);color:var(--success);border:1px solid #a7f3d0;}
 .btn-success:hover:not(:disabled){background:#d1fae5;}
 .btn-sm{padding:6px 12px;font-size:12px;border-radius:6px;}
+.dash-page-input{width:56px;text-align:center;font-size:13px;font-weight:600;color:var(--primary);border:1px solid var(--border);border-radius:6px;padding:4px 6px;background:#fff;}
+.dash-page-input::-webkit-outer-spin-button,.dash-page-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.dash-page-input[type=number]{-moz-appearance:textfield;appearance:textfield;}
 .btn-chart{background:#f8fafc;border:1px solid var(--border);color:var(--primary);width:100%;padding:14px;
   font-size:14px;border-radius:var(--radius-sm);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;}
 .btn-chart:hover{background:#f1f5f9;border-color:#cbd5e1;}
@@ -194,6 +197,7 @@ tfoot td{background:#f8fafc;font-weight:700;border-bottom:none;}
 .legend-item{display:flex;align-items:center;gap:6px;}
 .dot{width:10px;height:10px;border-radius:3px;display:inline-block;}
 .table-scroll-outer{position:relative;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card-bg);}
+.fc-mo-short{display:none;}
 .table-scroll-top{position:sticky;top:0;overflow-x:auto;overflow-y:hidden;height:18px;background:#f8fafc;border-bottom:1px solid var(--border);z-index:2;}
 .table-scroll-top>div{height:1px;}
 .table-scroll-inner{overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;}
@@ -409,6 +413,23 @@ tfoot td{background:#f8fafc;font-weight:700;border-bottom:none;}
 .pie-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:13px;}
 .pie-legend-item{display:flex;align-items:center;gap:6px;}
 .pie-legend-item .dot{width:12px;height:12px;border-radius:50%;}
+.pie-legend-item.clickable{cursor:pointer;border-radius:6px;padding:2px 6px;margin:0 -6px;transition:background .15s;}
+.pie-legend-item.clickable:hover{background:rgba(0,0,0,.07);}
+path.pie-slice{cursor:pointer;transition:opacity .15s;}
+path.pie-slice:hover{opacity:.82;}
+.dash-hint{font-size:11px;font-weight:400;color:var(--text-muted);margin-left:auto;white-space:nowrap;}
+.dash-bar-row{border-radius:8px;transition:background .15s;}
+.dash-bar-row.hoverable:hover{background:rgba(0,112,192,.06);}
+.dash-bar-row.clickable{cursor:pointer;}
+.dash-hover-tip{position:fixed;z-index:520;background:var(--card-bg);border:1px solid var(--border);border-radius:10px;
+  box-shadow:0 12px 30px rgba(0,0,0,.18);padding:10px 12px;font-size:12px;color:var(--text-main);
+  pointer-events:none;max-width:340px;max-height:60vh;overflow:hidden;}
+.dash-hover-tip .dht-title{font-weight:800;font-size:12px;margin-bottom:6px;}
+.dash-hover-tip .dht-row{display:flex;justify-content:space-between;gap:10px;padding:2px 0;border-bottom:1px dashed var(--border);}
+.dash-hover-tip .dht-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dash-hover-tip .dht-amt{color:var(--primary);font-weight:700;white-space:nowrap;}
+.dash-hover-tip .dht-more{margin-top:6px;color:var(--text-muted);font-style:italic;}
+.dash-hover-tip .dht-empty{color:var(--text-muted);padding:4px 0;}
 
 /* ================= МОБИЛЬНЫЕ КАРТОЧКИ ================= */
 .mobile-card-container{display:none;flex-direction:column;gap:12px;}
@@ -471,8 +492,8 @@ body.theme-violet{
   --border:#e4defc; --text-main:#221a45; --text-muted:#6a618f;
 }
 body.theme-lilac{
-  --bg-body:#fbf4ff; --card-bg:#ffffff; --primary:#a855f7; --primary-hover:#8b33e0;
-  --border:#f0dffb; --text-main:#31203d; --text-muted:#7c6b8b;
+  --bg-body:#f5f3f8; --card-bg:#ffffff; --primary:#7d5f9e; --primary-hover:#6a4d8a;
+  --border:#e5e0ee; --text-main:#2e2638; --text-muted:#6e6480;
 }
 body.theme-daisy .app-header{background:linear-gradient(135deg,#fff8e8,#fffdf7);}
 body.theme-daisy .selection-title::after{content:" 🌼";}
@@ -485,7 +506,7 @@ body.theme-daisy{
 body.theme-daisy #authScreen{background:#f7f2e3;}
 
 body.theme-violet .app-header{background:linear-gradient(135deg,#f3efff,#ffffff);}
-body.theme-lilac .app-header{background:linear-gradient(135deg,#faf0ff,#ffffff);}
+body.theme-lilac .app-header{background:linear-gradient(135deg,#f6f4f9,#ffffff);}
 .theme-select{padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;
   font-family:inherit;background:var(--card-bg);color:var(--text-main);cursor:pointer;max-width:150px;}
 
@@ -644,17 +665,17 @@ body.theme-violet .crm-table-row.selected{background-color:#3c2a8c !important;}
 
 /* ==== СИРЕНЕВАЯ: светлая, карточки в тон фона — механика «Ромашек» ==== */
 body.theme-lilac{
-  --bg-body:#fbf4ff; --card-bg:#fffdfc; --card-head:#f8eefe; --tr-hover:#f9f1fd;
-  --input-bg:#ffffff; --input-border:#efd9fa;
-  --text-main:#3b1f52; --text-muted:#8a6f9e; --border:#f0ddf8;
+  --bg-body:#f5f3f8; --card-bg:#ffffff; --card-head:#f0edf6; --tr-hover:#f3f0f8;
+  --input-bg:#ffffff; --input-border:#d9d2e6;
+  --text-main:#2e2638; --text-muted:#6e6480; --border:#e5e0ee;
   --success-bg:#eef9ef; --error-bg:#fdecea; --warning-bg:#fff7e6;
 }
-body.theme-lilac .app-header{background:linear-gradient(135deg,#faf0ff,#fffdfc);}
+body.theme-lilac .app-header{background:linear-gradient(135deg,#f6f4f9,#fffdfc);}
 body.theme-lilac .table-scroll-top{background:var(--card-head) !important;}
-body.theme-lilac .btn-chart{background:var(--card-head);border-color:var(--input-border);color:#9333ea;}
+body.theme-lilac .btn-chart{background:var(--card-head);border-color:var(--input-border);color:#6a4d8a;}
 body.theme-lilac tbody tr{background:var(--card-bg);}
 body.theme-lilac tbody tr:hover{background:var(--tr-hover);}
-body.theme-lilac .modal-overlay{background:rgba(59,31,82,.35);}
+body.theme-lilac .modal-overlay{background:rgba(46,38,56,.35);}
 
 /* ==== ХАКИ: зеленая, тёплый серо-оливковый, карточки в тон фона ==== */
 body.theme-haki{
@@ -747,7 +768,12 @@ body.theme-haki{
   .modal-footer{padding:12px 16px;position:sticky;bottom:0;background:var(--card-bg);z-index:5;border-top:1px solid var(--border);}
   .modal-footer .btn{flex:1;}
   .mobile-card-container{display:flex !important;}
-  .table-scroll-outer{display:none !important;}
+  #crmView .table-scroll-outer{display:none !important;}
+  #soTabPlanfact .table-scroll-outer::after,#soTabForecast .table-scroll-outer::after{content:'↔ листайте таблицу в сторону';display:block;text-align:center;font-size:10px;color:#7a8a6f;padding:5px 0 7px;}
+  .fc-bar-lab{font-size:9px !important;}
+  .fc-lab-suf{display:none;}
+  .fc-mo-full{display:none;}
+  .fc-mo-short{display:inline;}
   .scroll-nav{display:none !important;}
   .selection-bar{left:8px;right:8px;bottom:8px;transform:none;flex-wrap:wrap;gap:6px;}
   .selection-bar .btn{flex:1 1 45%;font-size:12px;}
@@ -769,19 +795,24 @@ body.theme-haki{
   .photo-viewer .nav-btn{width:40px;height:40px;font-size:18px;}
   .photo-viewer .download-btn{font-size:11px;padding:8px 12px;}
   .rp-kpis{grid-template-columns:1fr;}
-  /* --- мобильные кнопки: крупнее и заметнее --- */
+  /* --- мобильные кнопки: компактные --- */
   .btn{-webkit-tap-highlight-color:rgba(0,112,192,.22);}
   .btn:active,.half-tab:active,.msf-btn:active{transform:scale(.97);filter:brightness(.93);}
   .btn-outline,.btn-ghost{border:1.5px solid var(--primary);color:var(--primary);background:var(--card-bg);font-weight:700;}
-  #selloutView .btn,#selloutView .msf-panel .btn{min-height:46px;padding:12px 18px;font-size:15px;border-radius:10px;}
-  #selloutView .half-tabs{gap:6px;padding:6px;}
-  #selloutView .half-tab{min-height:46px;padding:12px 12px;font-size:14px;border:1.5px solid transparent;}
+  .app-header .btn{min-height:34px;padding:6px 12px;font-size:12px;border-radius:8px;}
+  .app-header .theme-select{font-size:12px;padding:5px 8px;}
+  #selloutView .btn,#selloutView .msf-panel .btn{min-height:38px;padding:8px 14px;font-size:13px;border-radius:8px;}
+  #selloutView .half-tabs{gap:5px;padding:4px;}
+  #selloutView .half-tab{min-height:38px;padding:8px 10px;font-size:12.5px;border:1.5px solid transparent;}
   #selloutView .half-tab.active{border-color:var(--primary);color:var(--primary);}
-  #selloutView .msf-btn{min-height:48px;font-size:16px;border:1.5px solid var(--border);}
+  #selloutView .msf-btn{min-height:40px;font-size:14px;border:1.5px solid var(--border);}
   #selloutView .msf-btn.active{border-color:var(--primary);border-width:2px;background:#f0f7ff;}
-  #selloutView .msf-opt{min-height:44px;padding:10px 10px;font-size:15px;}
+  #selloutView .msf-opt{min-height:38px;padding:8px 10px;font-size:13.5px;}
   #selloutView .msf-opt:active{background:#f0f7ff;}
-  #selloutView .so-bf-item{min-height:44px;font-size:14px;}
+  #selloutView .so-bf-item{min-height:38px;font-size:13px;}
+  #selloutView .app-header .btn{min-height:32px;padding:5px 10px;font-size:12px;}
+  #selloutView .app-header .sds-bell{min-height:30px;padding:6px 9px !important;font-size:13px;}
+  #selloutView .install-btn{min-height:30px;padding:5px 10px;font-size:12px;}
 }
 @media (max-width:420px){
   .kpi-grid{grid-template-columns:1fr;}
@@ -1181,10 +1212,10 @@ body.theme-haki{
     </div>
     <div id="dashboardContent">
       <div class="dash-grid">
-        <div class="dash-card"><h3>🎯 Воронка продаж (ABC)</h3><div id="dashAbcChart"></div></div>
-        <div class="dash-card"><h3>🏢 По дистрибьюторам</h3><div id="dashDistChart"></div></div>
-        <div class="dash-card"><h3>🌍 По регионам</h3><div id="dashRegionChart"></div></div>
-        <div class="dash-card"><h3>📋 По статусам клиентов</h3><div id="dashStatusChart"></div></div>
+        <div class="dash-card"><h3>🎯 Воронка продаж (ABC)<span class="dash-hint">👆 клик — список</span></h3><div id="dashAbcChart"></div></div>
+        <div class="dash-card"><h3>🏢 По дистрибьюторам<span class="dash-hint">👆 наведите — список</span></h3><div id="dashDistChart"></div></div>
+        <div class="dash-card"><h3>🌍 По регионам<span class="dash-hint">👆 наведите — список</span></h3><div id="dashRegionChart"></div></div>
+        <div class="dash-card"><h3>📋 По статусам клиентов<span class="dash-hint">👆 клик — список</span></h3><div id="dashStatusChart"></div></div>
       </div>
       <div class="section-card">
         <h3 class="section-title">🏆 Топ-10 клиентов по потенциалу</h3>
@@ -1494,6 +1525,7 @@ body.theme-haki{
         <li><b>Android:</b> Chrome → ⋮ → «Установить приложение».</li>
         <li><b>iPhone:</b> Safari → «Поделиться» → «На экран "Домой"».</li>
         <li><b>Регистрация:</b> вкладка «Регистрация» → Имя, Фамилия, email, пароль, код из письма. Затем ждите подтверждения администратора.</li>
+        <li><b>Интро-ролик:</b> при входе показывается короткий ролик. Звук включается сразу или по кнопке «🔊 Включить звук» — это решает браузер; любой тап по экрану включает звук, повторный — пропускает ролик. Ролик показывается один раз за сессию.</li>
       </ul>
     </div>
     <div class="section-card">
@@ -1534,6 +1566,7 @@ body.theme-haki{
         <li><b>Результат:</b> исполнитель вписывает текст через кнопку «📝 Результат».</li>
         <li><b>Обсуждение:</b> кнопка «💬 Обсуждение» — комментарии с ответами и email-уведомлениями.</li>
         <li><b>Переназначение автора:</b> только админ, кнопка «🔄 Автор».</li>
+        <li><b>Уведомление о дедлайне:</b> по задачам с дедлайном приходит пуш и письмо; по висящим просрочкам — повтор раз в сутки, пока задача не закрыта.</li>
       </ul>
     </div>
     <div class="section-card">
@@ -1549,24 +1582,44 @@ body.theme-haki{
     <div class="section-card">
       <h3 class="section-title">6. Продажи Sell out</h3>
       <ul class="actions-list">
-        <li>Импорт файла продаж по регионам и отделам по месяцам.</li>
+        <li><b>Вкладки:</b> Сводка, Детализация, Матрица по месяцам, Конструктор, План-факт, Прогноз — переключаются кнопками под заголовком раздела.</li>
+        <li><b>Сводка:</b> импорт файла продаж по регионам и отделам по месяцам; две карточки ЭТМ и РС с суммой продаж и разбивкой по регионам.</li>
+        <li><b>Детализация:</b> полная таблица строк с мультиселект-фильтрами (дистрибутор, регион, отдел, год, месяц) и поиском.</li>
         <li><b>Матрица по месяцам:</b> переключатель отображения строк/колонок — смотрите данные в удобном разрезе.</li>
-        <li><b>Конструктор отчётов:</b> собирайте собственные срезы по регионам, отделам и месяцам без правки шаблонов.</li>
+        <li><b>Конструктор отчётов:</b> срезы по регионам, отделам, дистрибьюторам, годам и месяцам; настройки отчёта можно сохранить и повторно открыть.</li>
+        <li><b>План-факт:</b> три строки на каждую пару «дистрибутор — регион»: ПЛАН (по умолчанию — факт прошлого года, можно править вручную), ФАКТ (автоматически из Sell out текущего года) и % выполнения. Фильтры по дистрибьютору, региону и году; кнопка «Скачать XLSX» выгружает отчёт с учётом выбранных фильтров.</li>
+        <li><b>Прогноз:</b> строится по фактическим данным Sell out на текущий календарный год. Автоматический прогноз пересчитывается при каждой загрузке, если за год ещё нет зафиксированного снимка; зафиксированный снимок не меняется при новых импортах, а после наступления нового года прогноз строится автоматически. Зафиксировать прогноз могут администратор (ЭТМ и РС) и КАМ (свой дистрибутор); РП — просмотр. Кнопка «Пересчитать» строит и фиксирует прогноз на выбранный год (например, следующий), база — последний полный год факта. Кнопка «Правка цифр» открывает таблицу 12 месяцев по дистрибуторам: поля заполнены текущими значениями (снимка или расчёта), их можно вручную изменить и зафиксировать; пустое поле оставляет значение как есть, разбивки по регионам и отделам пересчитываются пропорционально правкам. Кривые «Всего / ЭТМ / РС», таблица месяцев, разбивки по парам «дистрибутор — регион» и «дистрибутор — отдел», экспорт XLSX. Переключатель «⚡ Авто / 🔒 годы» открывает сохранённые снимки прошлых лет.</li>
+        <li><b>На телефоне:</b> широкие таблицы листаются свайпом в сторону — под ними подсказка «↔ листайте таблицу в сторону».</li>
         <li>КАМ ЭТМ видит только ЭТМ, КАМ РС — только РС, админ — всё.</li>
-        <li>Две карточки: ЭТМ и РС, с суммой продаж и разбивкой по регионам.</li>
       </ul>
     </div>
     <div class="section-card">
       <h3 class="section-title">7. Дашборд и аналитика</h3>
       <ul class="actions-list">
         <li><b>Сводка:</b> ключевые показатели по журналам, задачам и продажам на одном экране.</li>
-        <li><b>Воронка ABC:</b> как клиенты распределены по классам A/B/C на каждом этапе.</li>
-        <li><b>Разрезы:</b> по дистрибьюторам, по регионам, по статусам клиентов.</li>
+        <li><b>Фильтр периода:</b> «За всё время / месяц / квартал / год» в шапке дашборда — все диаграммы и списки пересчитываются под выбранный период.</li>
+        <li><b>Воронка ABC — кликабельна:</b> нажмите на сегмент кольца или на подпись «A (крупные) / B (средние) / C (мелкие)» — откроется список клиентов этой категории.</li>
+        <li><b>Статусы клиентов — кликабельны:</b> так же по сегменту или подписи статуса открывается список клиентов этого статуса.</li>
+        <li><b>Дистрибьюторы и регионы:</b> наведите курсор на строку — появится всплывающий список клиентов (до 20, отсортированы по потенциалу); клик открывает полную таблицу. На телефоне наведения нет — клик сразу открывает список.</li>
+        <li><b>Список клиентов:</b> таблица (Контрагент, Регион, Дистрибьютор, Статус, ABC, Потенциал) с сортировкой по потенциалу и пагинацией по 20 записей. Кнопки «← Назад / Вперёд →» и поле «Страница N из M»: введите номер страницы и нажмите Enter — быстрый переход при большом числе записей.</li>
         <li><b>«Топ-10 клиентов по потенциалу»:</b> сразу видно, где сосредоточены деньги.</li>
+      </ul>
+      <div class="note-box">
+        <b>Как считается ABC (правило Парето).</b> Класс присваивается не по сумме клиента, а по его месту в рейтинге накопленной доли: клиенты сортируются по потенциалу от большего к меньшему, и классы распределяются так — <b>A</b> даёт первые 80% суммарного потенциала, <b>B</b> — от 80% до 95%, <b>C</b> — всё остальное. Поэтому клиенты с одинаковой суммой могут получить разные классы: граница класса проходит внутри группы равных по сумме, и часть из них формально «успевает» до линии, а часть — нет. Это нормальное поведение классического ABC-анализа, а не ошибка.
+      </div>
+    </div>
+    <div class="section-card">
+      <h3 class="section-title">8. Уведомления</h3>
+      <ul class="actions-list">
+        <li><b>Два переключателя в шапке:</b> 🔔 колокольчик — пуш-уведомления на устройстве, ✉️ конверт — дублирование писем пушами.</li>
+        <li><b>Колокольчик:</b> зелёный — пуши включены, жёлтый — выключены. При первом включении браузер запросит разрешение на уведомления — ответьте «Разрешить».</li>
+        <li><b>Конверт:</b> включите, чтобы каждое письмо-уведомление дублировалось пушем; состояние сохраняется на сервере для вашего аккаунта.</li>
+        <li><b>Задачи:</b> пуши приходят о дедлайне задачи и повторяются раз в сутки по висящим просрочкам.</li>
+        <li>Надёжнее всего пуши работают в установленном приложении (PWA); письма приходят всегда.</li>
       </ul>
     </div>
     <div class="section-card">
-      <h3 class="section-title">8. Офлайн-режим и синхронизация</h3>
+      <h3 class="section-title">9. Офлайн-режим и синхронизация</h3>
       <ul class="actions-list">
         <li>Данные журнала и задач кэшируются локально (localStorage + IndexedDB) — можно просматривать без интернета.</li>
         <li>Изменения, сделанные офлайн, попадают в <b>очередь синхронизации</b> (значок «📴 Офлайн · N в очереди» в шапке журнала).</li>
@@ -1577,7 +1630,7 @@ body.theme-haki{
       </ul>
     </div>
     <div class="section-card">
-      <h3 class="section-title">9. Обновления приложения</h3>
+      <h3 class="section-title">10. Обновления приложения</h3>
       <ul class="actions-list">
         <li>Приложение работает как PWA: после установки открывается без браузерной строки, как обычное приложение.</li>
         <li>Когда выходит новая версия, в шапке появляется банер «Новая версия приложения» с кнопкой <b>«Обновить»</b> — нажмите, чтобы переключиться на свежую сборку.</li>
@@ -1585,7 +1638,7 @@ body.theme-haki{
       </ul>
     </div>
     <div class="section-card">
-      <h3 class="section-title">10. Безопасность данных</h3>
+      <h3 class="section-title">11. Безопасность данных</h3>
       <ul class="actions-list">
         <li><b>Двойная фильтрация:</b> данные по ролям и регионам отсекаются и на сервере, и на устройстве — чужие записи не приходят из сети вообще.</li>
         <li><b>Защита входа:</b> после 5 неверных паролей подряд вход блокируется на 15 минут.</li>
@@ -1595,19 +1648,28 @@ body.theme-haki{
       </ul>
     </div>
     <div class="section-card">
-      <h3 class="section-title">11. Темы оформления</h3>
+      <h3 class="section-title">12. Темы оформления</h3>
       <ul class="actions-list">
         <li>Выпадающий список в шапке (рядом с кнопкой тёмной темы): Светлая, Тёмная, 🌼 Ромашки, 🟣 Фиолетовая, 💜 Сиреневая.</li>
         <li>Выбор сохраняется в браузере и применяется при следующем входе.</li>
       </ul>
     </div>
     <div class="section-card">
-      <h3 class="section-title">12. Полезные мелочи</h3>
+      <h3 class="section-title">13. Полезные мелочи</h3>
       <ul class="actions-list">
         <li><b>🎤 Голосовой ввод:</b> значок микрофона в полях журнала — диктуйте вместо печати.</li>
         <li><b>Канбан-доска:</b> клиенты по статусам карточками — перетаскивайте между колонками, чтобы менять этап.</li>
         <li><b>Дублирование:</b> запись ЭТМ можно скопировать в РС (и наоборот) — не заполняйте одно и то же дважды.</li>
         <li><b>Подсказки статусов:</b> строка просроченного дедлайна подсвечивается красным в таблице автоматически.</li>
+      </ul>
+    </div>
+    <div class="section-card">
+      <h3 class="section-title">14. Проекты и Сотрудники</h3>
+      <ul class="actions-list">
+        <li><b>Учёт проектов:</b> карточки проектов — номер, наименование, направление, статус, заказы и суммы по филиалам, сотрудник, дедлайн.</li>
+        <li>Мультиселект-фильтры по всем колонкам, поиск, постраничный просмотр длинного списка, выгрузка в Excel.</li>
+        <li>Импорт из Excel: кнопка «📥 Импорт» принимает файл со структурой текущей таблицы (ключевая колонка — «Наименование проекта»). Админ может очистить базу проектов.</li>
+        <li><b>Сотрудники:</b> база контактов всех участников системы — имя, должность, email; используется для назначения задач и рассылок.</li>
       </ul>
     </div>
   </div>
@@ -1943,6 +2005,24 @@ body.theme-haki{
       </div>
     </div>
     <div class="modal-footer"><button class="btn btn-outline" onclick="closeClientHistory()">Закрыть</button></div>
+  </div>
+</div>
+
+<!-- КЛИЕНТЫ ПО КАТЕГОРИИ/СТАТУСУ (дашборд) -->
+<div id="dashClientsModal" class="modal-overlay hidden">
+  <div class="modal-card" style="max-width:1000px;">
+    <div class="modal-header">
+      <h3 id="dashClientsTitle">Клиенты</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeDashClients()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="dashClientsInfo" style="margin-bottom:12px;color:var(--text-muted);font-size:13px;"></div>
+      <div class="table-container">
+        <table style="min-width:680px;"><thead><tr><th style="text-align:left;">Контрагент</th><th>Регион</th><th>Дистрибьютор</th><th>Статус</th><th>ABC</th><th>Потенциал</th></tr></thead><tbody id="dashClientsBody"></tbody></table>
+      </div>
+      <div id="dashClientsPager" style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeDashClients()">Закрыть</button></div>
   </div>
 </div>
 
@@ -2442,7 +2522,7 @@ window.showIntroOnce = function () {
 const API_URL = 'https://script.google.com/macros/s/AKfycbyXJtbZTrE5Z1eO63vdXJBpujPNbsNHAw_-ow6VOTn3i_ZsUrXjuNeGW3JEK5KaFEPm/exec';
 const EMAIL_RECIPIENT = '79188954824@yandex.ru';
 const MAX_FILE_SIZE_KB = 2048;
-const APP_VERSION = 'v34';
+const APP_VERSION = 'v54';
 const AUTOREFRESH_MS = 30000;
 
 // Политика паролей — зеркальна серверной validatePassword (минимум 8 символов + цифра)
@@ -2503,6 +2583,10 @@ let crmCache = [];
 let tasksCache = [];
 let rpCardsCache = [];
 let selloutCache = [];
+let dashClientsData = [];
+let dashClientRows = [];
+let dashClientPage = 1;
+const DASH_CLIENTS_PER_PAGE = 20;
 let projectsCache = [];
 let currentProjectId = null;
 let currentPhotos = [];
@@ -5170,29 +5254,37 @@ async function loadDashboard() {
   } catch (e) { status.className = 'status-badge offline'; status.textContent = '❌ ' + e.message; }
 }
 function renderDashboard(data) {
+  dashClientsData = data || [];
   const abcCount = { A:0, B:0, C:0, '—':0 };
   data.forEach(r => { abcCount[r.abc || '—'] = (abcCount[r.abc || '—'] || 0) + 1; });
+  const abcPick = { 'A (крупные)': r => r.abc === 'A', 'B (средние)': r => r.abc === 'B', 'C (мелкие)': r => r.abc === 'C', 'Без ABC': r => !r.abc };
   renderPieChart('dashAbcChart', [
     { label:'A (крупные)', value: abcCount.A, color:'#10b981' },
     { label:'B (средние)', value: abcCount.B, color:'#f59e0b' },
     { label:'C (мелкие)', value: abcCount.C, color:'#ef4444' },
     { label:'Без ABC', value: abcCount['—'], color:'#94a3b8' }
-  ]);
+  ], item => openDashClients(item.label, abcPick[item.label] || (() => false)));
   const distCount = { 'ЭТМ':0, 'РС':0 };
   data.forEach(r => { distCount[r.distributor] = (distCount[r.distributor] || 0) + 1; });
   renderBarChartSimple('dashDistChart', [
     { label:'ЭТМ', value: distCount['ЭТМ'] || 0, color:'#0055a5' },
     { label:'РС', value: distCount['РС'] || 0, color:'#E31837' }
-  ]);
+  ], {
+    onHover: item => (dashClientsData || []).filter(r => (r.distributor || 'Не указан') === item.label),
+    onPick: label => openDashClients('Дистрибьютор: ' + label, r => (r.distributor || 'Не указан') === label)
+  });
   const regionCount = {};
   data.forEach(r => { const reg = r.region || 'Не указан'; regionCount[reg] = (regionCount[reg] || 0) + 1; });
   const regionSorted = Object.entries(regionCount).sort((a, b) => b[1] - a[1]).slice(0, 10);
   const regionColors = ['#0070C0','#10b981','#f59e0b','#ef4444','#6366f1','#8b5cf6','#ec4899','#14b8a6','#f97316','#64748b'];
-  renderBarChartSimple('dashRegionChart', regionSorted.map(([label, value], i) => ({ label, value, color: regionColors[i % regionColors.length] })));
+  renderBarChartSimple('dashRegionChart', regionSorted.map(([label, value], i) => ({ label, value, color: regionColors[i % regionColors.length] })), {
+    onHover: item => (dashClientsData || []).filter(r => (r.region || 'Не указан') === item.label),
+    onPick: label => openDashClients('Регион: ' + label, r => (r.region || 'Не указан') === label)
+  });
   const statusCount = {};
   data.forEach(r => { const s = r.clientStatus || 'Не указан'; statusCount[s] = (statusCount[s] || 0) + 1; });
   const palette = { 'Новый':'#1d4ed8', 'В работе':'#0369a1', 'Переговоры':'#92400e', 'Клиент':'#166534', 'Отказ':'#991b1b', 'Неактивен':'#475569' };
-  renderPieChart('dashStatusChart', Object.entries(statusCount).map(([label, value]) => ({ label, value, color: palette[label] || '#6366f1' })));
+  renderPieChart('dashStatusChart', Object.entries(statusCount).map(([label, value]) => ({ label, value, color: palette[label] || '#6366f1' })), item => openDashClients(item.label, r => (r.clientStatus || 'Не указан') === item.label));
 
   const top = [...data].sort((a, b) => (b.amount || 0) - (a.amount || 0)).slice(0, 10);
   document.getElementById('dashTopClientsBody').innerHTML = top.map(r => `
@@ -5210,7 +5302,55 @@ function renderDashboard(data) {
         ${state.role === 'kam_rs' ? '' : `<div class="item"><span class="label">ЭТМ</span><span class="value" style="color:var(--etm-color);">${distCount['ЭТМ'] || 0}</span></div>`}
     ${state.role === 'kam_etm' ? '' : `<div class="item"><span class="label">РС</span><span class="value" style="color:var(--rs-color);">${distCount['РС'] || 0}</span></div>`}`;
 }
-function renderPieChart(containerId, items) {
+function openDashClients(title, predicate) {
+  dashClientRows = (dashClientsData || []).filter(predicate).sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0));
+  dashClientPage = 1;
+  document.getElementById('dashClientsTitle').textContent = title + ' — клиентов: ' + dashClientRows.length;
+  renderDashClientsPage();
+  document.getElementById('dashClientsModal').classList.remove('hidden');
+}
+function renderDashClientsPage() {
+  const pages = Math.max(1, Math.ceil(dashClientRows.length / DASH_CLIENTS_PER_PAGE));
+  window.dashClientsPagerPages = pages;
+  if (dashClientPage > pages) dashClientPage = pages;
+  if (dashClientPage < 1) dashClientPage = 1;
+  const start = (dashClientPage - 1) * DASH_CLIENTS_PER_PAGE;
+  const slice = dashClientRows.slice(start, start + DASH_CLIENTS_PER_PAGE);
+  document.getElementById('dashClientsInfo').textContent = dashClientRows.length
+    ? ('Показаны ' + (start + 1) + '–' + Math.min(start + DASH_CLIENTS_PER_PAGE, dashClientRows.length) + ' из ' + dashClientRows.length + ' · отсортированы по потенциалу')
+    : 'Клиентов в этой категории нет';
+  document.getElementById('dashClientsBody').innerHTML = slice.map(r => {
+    const abcColor = r.abc === 'A' ? '#10b981' : r.abc === 'B' ? '#f59e0b' : r.abc === 'C' ? '#ef4444' : 'inherit';
+    return `<tr>
+      <td style="text-align:left;font-weight:600;">${escapeHtml(r.client || '—')}</td>
+      <td style="text-align:left;">${escapeHtml(r.region || '—')}</td>
+      <td>${escapeHtml(r.distributor || '—')}</td>
+      <td>${escapeHtml(r.clientStatus || '—')}</td>
+      <td style="font-weight:700;color:${abcColor};">${escapeHtml(r.abc || '—')}</td>
+      <td class="num" style="font-weight:600;color:var(--primary);">${Number(r.amount) ? formatRub(r.amount) : '—'}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">Нет данных</td></tr>';
+  document.getElementById('dashClientsPager').innerHTML = pages > 1
+    ? `<button class="btn btn-outline btn-sm" onclick="dashClientsPageNav(-1)"${dashClientPage <= 1 ? ' disabled' : ''}>← Назад</button>
+       <span style="font-size:13px;color:var(--text-muted);display:inline-flex;align-items:center;gap:6px;">Страница
+       <input id="dashClientsPageInput" class="dash-page-input" type="number" min="1" max="${pages}" value="${dashClientPage}"
+         onkeydown="if(event.key==='Enter'){event.preventDefault();dashClientsPageGo(this.value);}"
+         onchange="dashClientsPageGo(this.value);" inputmode="numeric"> из ${pages}</span>
+       <button class="btn btn-outline btn-sm" onclick="dashClientsPageNav(1)"${dashClientPage >= pages ? ' disabled' : ''}>Вперёд →</button>`
+    : '';
+}
+function dashClientsPageNav(delta) { dashClientPage += delta; renderDashClientsPage(); }
+function dashClientsPageGo(v) {
+  let p = parseInt(v, 10);
+  if (!isFinite(p)) p = 1;
+  p = Math.min(Math.max(p, 1), Math.max(1, window.dashClientsPagerPages || 1));
+  dashClientPage = p;
+  renderDashClientsPage();
+  const inp = document.getElementById('dashClientsPageInput');
+  if (inp) inp.focus(), inp.select();
+}
+function closeDashClients() { document.getElementById('dashClientsModal').classList.add('hidden'); }
+function renderPieChart(containerId, items, onPick) {
   const container = document.getElementById(containerId);
   if (!container) return;
   const total = items.reduce((s, i) => s + i.value, 0);
@@ -5232,17 +5372,89 @@ function renderPieChart(containerId, items) {
   svg += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="20" font-weight="800" fill="#1e293b">${total}</text>`;
   svg += `<text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10" fill="#64748b">всего</text></svg>`;
   const legend = items.filter(i => i.value > 0).map(i => `<div class="pie-legend-item"><span class="dot" style="background:${i.color};"></span><span>${escapeHtml(i.label)}: <b>${i.value}</b></span></div>`).join('');
-  container.innerHTML = svg + `<div class="pie-legend">${legend}</div>`;
+  const hintHtml = onPick ? `<div style="text-align:center;margin-top:8px;font-size:12px;color:var(--text-muted);">👆 Нажмите на сегмент или подпись — откроется список клиентов</div>` : '';
+  container.innerHTML = svg + `<div class="pie-legend">${legend}</div>` + hintHtml;
+  if (onPick) {
+    const visible = items.filter(i => i.value > 0);
+    container.querySelectorAll('path').forEach((p, i) => {
+      p.classList.add('pie-slice');
+      p.addEventListener('click', () => onPick(visible[i]));
+    });
+    container.querySelectorAll('.pie-legend-item').forEach((el, i) => {
+      el.classList.add('clickable');
+      el.addEventListener('click', () => onPick(visible[i]));
+    });
+  }
 }
-function renderBarChartSimple(containerId, items) {
+function renderBarChartSimple(containerId, items, opts) {
   const container = document.getElementById(containerId);
   if (!container) return;
   if (!items || items.length === 0) { container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);">Нет данных</div>'; return; }
   const max = Math.max(...items.map(i => i.value)) || 1;
-  container.innerHTML = items.map(item => {
+  container.innerHTML = items.map((item, idx) => {
     const pct = (item.value / max) * 100;
-    return `<div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px;"><span>${escapeHtml(item.label)}</span><span style="color:${item.color};">${item.value}</span></div><div style="height:10px;background:#e2e8f0;border-radius:5px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:${item.color};border-radius:5px;transition:width .6s;"></div></div></div>`;
+    const cls = ['dash-bar-row'];
+    if (opts && opts.onHover) cls.push('hoverable');
+    if (opts && opts.onPick) cls.push('clickable');
+    return `<div class="${cls.join(' ')}" data-idx="${idx}" style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px;"><span>${escapeHtml(item.label)}</span><span style="color:${item.color};">${item.value}</span></div><div style="height:10px;background:#e2e8f0;border-radius:5px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:${item.color};border-radius:5px;transition:width .6s;"></div></div></div>`;
   }).join('');
+  if (opts && opts.onHover) {
+    container.querySelectorAll('.dash-bar-row.hoverable').forEach(row => {
+      row.addEventListener('mouseenter', e => showDashHoverList(e, items[Number(row.dataset.idx)], opts.onHover));
+      row.addEventListener('mousemove', e => positionDashHoverTip(e));
+      row.addEventListener('mouseleave', scheduleDashHoverHide);
+    });
+  }
+  if (opts && opts.onPick) {
+    container.querySelectorAll('.dash-bar-row.clickable').forEach(row => {
+      row.addEventListener('click', () => { hideDashHoverNow(); opts.onPick(items[Number(row.dataset.idx)].label); });
+    });
+  }
+}
+let dashHoverHideTimer = null;
+function ensureDashHoverTip() {
+  let el = document.getElementById('dashHoverTip');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'dashHoverTip';
+    el.className = 'dash-hover-tip hidden';
+    document.body.appendChild(el);
+  }
+  return el;
+}
+function showDashHoverList(evt, item, provider) {
+  clearTimeout(dashHoverHideTimer);
+  const tip = ensureDashHoverTip();
+  const rows = (provider(item) || []).sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0));
+  const shown = rows.slice(0, 20);
+  tip.innerHTML = `<div class="dht-title">${escapeHtml(item.label)} — клиентов: ${rows.length}</div>`
+    + (rows.length
+      ? shown.map(r => `<div class="dht-row"><span>${escapeHtml(r.client || '—')}</span><span class="dht-amt">${Number(r.amount) ? formatRub(r.amount) : '—'}</span></div>`).join('')
+        + (rows.length > shown.length ? `<div class="dht-more">…и ещё ${rows.length - shown.length} · клик — полный список</div>` : `<div class="dht-more">клик — полный список</div>`)
+      : '<div class="dht-empty">Нет клиентов</div>');
+  tip.classList.remove('hidden');
+  positionDashHoverTip(evt);
+}
+function positionDashHoverTip(evt) {
+  const tip = ensureDashHoverTip();
+  const pad = 12;
+  let x = (evt && typeof evt.clientX === 'number' ? evt.clientX : window.innerWidth / 2) + pad;
+  let y = (evt && typeof evt.clientY === 'number' ? evt.clientY : window.innerHeight / 2) + pad;
+  const rect = tip.getBoundingClientRect();
+  if (x + rect.width + pad > window.innerWidth) x = window.innerWidth - rect.width - pad;
+  if (y + rect.height + pad > window.innerHeight) y = (evt && typeof evt.clientY === 'number' ? evt.clientY : y) - rect.height - pad;
+  if (x < pad) x = pad;
+  if (y < pad) y = pad;
+  tip.style.left = Math.max(pad, x) + 'px';
+  tip.style.top = Math.max(pad, y) + 'px';
+}
+function scheduleDashHoverHide() {
+  clearTimeout(dashHoverHideTimer);
+  dashHoverHideTimer = setTimeout(() => ensureDashHoverTip().classList.add('hidden'), 250);
+}
+function hideDashHoverNow() {
+  clearTimeout(dashHoverHideTimer);
+  ensureDashHoverTip().classList.add('hidden');
 }
 
 /* ================= КАРТОЧКИ РП ================= */
@@ -9092,7 +9304,7 @@ function sdsFcModel(rows, fy) {
   var raw = [];
   rows.forEach(function (r) {
     var y = Number(r.year), m = Number(r.month), v = Number(r.amount);
-    if (y > 0 && m >= 1 && m <= 12 && v > 0) raw.push({ y: y, m: m, v: v });
+    if (y > 0 && y <= fy - 1 && m >= 1 && m <= 12 && v > 0) raw.push({ y: y, m: m, v: v });
   });
   if (!raw.length) return null;
   var byYM = {};
@@ -9100,7 +9312,7 @@ function sdsFcModel(rows, fy) {
   var series = Object.keys(byYM).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return { y: Math.floor(k / 100), m: k % 100, v: byYM[k] }; });
   if (series.length < 6) return null;
   // База — факт последнего отчётного года (fy-1); темп роста — средний по годовым переходам за последние 3 года (fy-1/fy-2, fy-2/fy-3), с гашением x0.5, пределы +/-30%
-  var rep = fy - 1, R = 0;
+  var rep = sdsFcRepY(rows, fy), R = 0;
   var yTot = {};
   series.forEach(function (p) { R += (p.y === rep ? p.v : 0); if (p.y >= rep - 2 && p.y <= rep) yTot[p.y] = (yTot[p.y] || 0) + p.v; });
   if (R <= 0) return null;
@@ -9130,10 +9342,10 @@ function sdsFcGrowth(rows, fy) {
   var raw = [];
   rows.forEach(function (r) {
     var y = Number(r.year), m = Number(r.month), v = Number(r.amount);
-    if (y > 0 && m >= 1 && m <= 12 && v > 0) raw.push({ y: y, m: m, v: v });
+    if (y > 0 && y <= fy - 1 && m >= 1 && m <= 12 && v > 0) raw.push({ y: y, m: m, v: v });
   });
   if (!raw.length) return 0;
-  var rep = fy - 1, yTot = {};
+  var rep = sdsFcRepY(rows, fy), yTot = {};
   raw.forEach(function (p) { if (p.y >= rep - 2 && p.y <= rep) yTot[p.y] = (yTot[p.y] || 0) + p.v; });
   if (!(yTot[rep] > 0)) return 0;
   var gs = [];
@@ -9144,7 +9356,7 @@ function sdsFcGrowth(rows, fy) {
 /* Фолбэк для пар без факта в отчётном году: база — средний годовой объём пары за последние 3 года,
    темп — темп дистрибьютора, профиль месяцев — самой пары, иначе сезонный профиль дистрибьютора, иначе равномерный */
 function sdsFcPairBase(rows, fy) {
-  var rep = fy - 1, yTot = {};
+  var rep = sdsFcRepY(rows, fy), yTot = {};
   rows.forEach(function (r) {
     var y = Number(r.year), m = Number(r.month), v = Number(r.amount);
     if (y > 0 && m >= 1 && m <= 12 && v > 0 && y >= rep - 2 && y <= rep) yTot[y] = (yTot[y] || 0) + v;
@@ -9154,7 +9366,7 @@ function sdsFcPairBase(rows, fy) {
   return ys.reduce(function (s, y) { return s + yTot[y]; }, 0) / ys.length;
 }
 function sdsFcPairProfile(rows, fy) {
-  var rep = fy - 1, byM = {}, tot = 0;
+  var rep = sdsFcRepY(rows, fy), byM = {}, tot = 0;
   rows.forEach(function (r) {
     var y = Number(r.year), m = Number(r.month), v = Number(r.amount);
     if (y > 0 && m >= 1 && m <= 12 && v > 0 && y >= rep - 2 && y <= rep) { byM[m] = (byM[m] || 0) + v; tot += v; }
@@ -9243,6 +9455,216 @@ window.fcGoalSave = async function (dist) {
   window.__fcGoal = { etm: Number(res.etm) || 0, rs: Number(res.rs) || 0, loaded: true };
   if (window.renderForecast) window.renderForecast();
 };
+  // ===== Фиксация прогноза: снимки (fc.get / fc.save) =====
+  window.fcSetView = function (val) {
+    if (val === 'auto') window.__fcView = null;
+    else window.__fcView = { mode: 'snap', year: Number(val) };
+    if (window.renderForecast) window.renderForecast();
+  };
+  window.fcFixCurrent = async function () {
+    var role = '';
+    try { role = (typeof state !== 'undefined' && state && state.role) || ''; } catch (eR) {}
+    if (role !== 'admin' && role !== 'kam_etm' && role !== 'kam_rs') { uiAlert('Фиксация доступна администратору и КАМ'); return; }
+    var live = window.__fcLive;
+    if (!live) { uiAlert('Прогноз ещё не построен — откройте вкладку «Прогноз»'); return; }
+    var fyV = Number(live.fy) || (new Date()).getFullYear();
+    // Фиксация всегда по полному объёму, доступному по роли (без фильтров интерфейса)
+    var baseRows = (selloutCache || []).filter(function (x) { return selloutVisible(x); });
+    var liveFull = null;
+    try { liveFull = sdsFcComputeAll(baseRows, fyV); } catch (eL) { liveFull = null; }
+    if (!liveFull) { uiAlert('Не удалось пересчитать прогноз для фиксации'); return; }
+    var dists = role === 'admin' ? ['ЭТМ', 'РС'] : [role === 'kam_etm' ? 'ЭТМ' : 'РС'];
+    var items = window.__fcSnapBuild(fyV, liveFull, dists);
+    if (!items.length) { uiAlert('Нет данных для фиксации — модель не построена по доступным данным'); return; }
+    var fixed = items.map(function (it) { return it.dist; });
+    var ok = await uiConfirm('Зафиксировать прогноз на ' + fyV + ' год (' + fixed.join(' и ') + ')? После фиксации прогноз за этот год перестанет меняться при новых загрузках данных.', 'Фиксация прогноза');
+    if (!ok) return;
+    try {
+      var res = await apiPost({ action: 'fc.save', token: localStorage.getItem('sds_token'), items: items });
+    } catch (eS) { uiAlert('Ошибка сохранения снимка'); return; }
+    if (!res || !res.ok) { uiAlert((res && res.error) || 'Не удалось зафиксировать прогноз'); return; }
+    try {
+      var rFc = await apiPost({ action: 'fc.get', token: localStorage.getItem('sds_token') });
+      window.__fcSnaps = (rFc && rFc.ok && Array.isArray(rFc.snaps)) ? rFc.snaps : window.__fcSnaps || [];
+    } catch (eG) {}
+    window.__fcView = null;
+    if (window.renderForecast) window.renderForecast();
+  };
+  window.fcRecalcYear = async function () {
+    var role = '';
+    try { role = (typeof state !== 'undefined' && state && state.role) || ''; } catch (eR2) {}
+    if (role !== 'admin' && role !== 'kam_etm' && role !== 'kam_rs') { uiAlert('Пересчёт доступен администратору и КАМ'); return; }
+    var defY = (new Date()).getFullYear() + 1;
+    var inp = await uiPrompt('Введите год для пересчёта и фиксации прогноза (например, ' + defY + '):', String(defY), 'Пересчёт прогноза');
+    if (inp == null) return;
+    var y = parseInt(String(inp).trim(), 10);
+    if (!(y >= 2020 && y <= 2100)) { uiAlert('Введите корректный год, например ' + defY); return; }
+    var baseRows2 = (selloutCache || []).filter(function (x) { return selloutVisible(x); });
+    var calc2 = null;
+    try { calc2 = sdsFcComputeAll(baseRows2, y); } catch (eC) { calc2 = null; }
+    if (!calc2) { uiAlert('Не удалось пересчитать прогноз'); return; }
+    var dists2 = role === 'admin' ? ['ЭТМ', 'РС'] : [role === 'kam_etm' ? 'ЭТМ' : 'РС'];
+    var items2 = window.__fcSnapBuild(y, calc2, dists2);
+    if (!items2.length) { uiAlert('Недостаточно данных для прогноза на ' + y + ' год'); return; }
+    var fixed2 = items2.map(function (it) { return it.dist; });
+    var ok2 = await uiConfirm('Построить и зафиксировать прогноз на ' + y + ' год (' + fixed2.join(' и ') + ')? База — последний полный год факта.', 'Пересчёт прогноза');
+    if (!ok2) return;
+    try {
+      var res2 = await apiPost({ action: 'fc.save', token: localStorage.getItem('sds_token'), items: items2 });
+    } catch (eS2) { uiAlert('Ошибка сохранения снимка'); return; }
+    if (!res2 || !res2.ok) { uiAlert((res2 && res2.error) || 'Не удалось зафиксировать прогноз'); return; }
+    try {
+      var rFc2 = await apiPost({ action: 'fc.get', token: localStorage.getItem('sds_token') });
+      window.__fcSnaps = (rFc2 && rFc2.ok && Array.isArray(rFc2.snaps)) ? rFc2.snaps : window.__fcSnaps || [];
+    } catch (eG2) {}
+    window.__fcView = null;
+    if (window.renderForecast) window.renderForecast();
+  };
+  // ===== Правка цифр прогноза вручную (с фиксацией снимка) =====
+  window.fcEditSnapshot = async function (yearArg) {
+    var role = '';
+    try { role = (typeof state !== 'undefined' && state && state.role) || ''; } catch (eR) {}
+    if (role !== 'admin' && role !== 'kam_etm' && role !== 'kam_rs') { uiAlert('Правка цифр доступна администратору и КАМ'); return; }
+    var fyV = parseInt(String(yearArg || window.SDS_FCY || (new Date()).getFullYear()), 10);
+    if (!(fyV >= 2020 && fyV <= 2100)) { uiAlert('Некорректный год'); return; }
+    var dists = role === 'admin' ? ['ЭТМ', 'РС'] : [role === 'kam_etm' ? 'ЭТМ' : 'РС'];
+    var baseRows = (selloutCache || []).filter(function (x) { return selloutVisible(x); });
+    var liveFull = null;
+    try { liveFull = sdsFcComputeAll(baseRows, fyV); } catch (eL) { liveFull = null; }
+    var snaps = (window.__fcSnaps || []).filter(function (sn) { return Number(sn.year) === fyV; });
+    var bases = {}, have = false;
+    dists.forEach(function (d) {
+      var sn = snaps.filter(function (s) { return s.dist === d; })[0];
+      if (sn && sn.data) { bases[d] = JSON.parse(JSON.stringify(sn.data)); have = true; return; }
+      if (liveFull) {
+        var it = window.__fcSnapBuild(fyV, liveFull, [d]);
+        if (it.length && it[0].data) { bases[d] = JSON.parse(it[0].data); have = true; }
+      }
+    });
+    if (!have) { uiAlert('Нет данных для правки на ' + fyV + ' год — постройте прогноз кнопкой «Пересчитать»'); return; }
+    var months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    var ov = document.createElement('div');
+    ov.id = 'fcEditOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,30,45,.55);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;';
+    var rowsHtml = '';
+    for (var m = 1; m <= 12; m++) {
+      rowsHtml += '<tr><td style="text-align:left;padding:6px 8px;white-space:nowrap;">' + months[m - 1] + '</td>';
+      dists.forEach(function (d) {
+        var base = bases[d], v = (base && base.m && base.m[m] != null) ? base.m[m] : null;
+        rowsHtml += '<td style="padding:4px 6px;"><input class="fcEdIn" data-dist="' + d + '" data-m="' + m + '" inputmode="decimal" style="width:110px;padding:6px 8px;border:1px solid #cfd8c8;border-radius:6px;font-size:13px;text-align:right;" value="' + (v == null ? '' : String(Math.round(v))) + '" placeholder="—"></td>';
+      });
+      rowsHtml += '</tr>';
+    }
+    ov.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.3);">'
+      + '<div style="font-size:16px;font-weight:700;margin-bottom:6px;">Правка цифр прогноза на ' + fyV + ' год</div>'
+      + '<div style="font-size:12px;color:#667;margin-bottom:12px;">Введите свои значения по месяцам. Пустое поле — оставить как есть. После сохранения прогноз будет зафиксирован с этими цифрами (автором правки станете вы); разбивки по регионам и отделам пересчитаются пропорционально. Итог пересчитывается автоматически.</div>'
+      + '<table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th style="text-align:left;padding:6px 8px;">Месяц</th>'
+      + dists.map(function (d) { return '<th style="padding:6px 8px;">' + d + '</th>'; }).join('')
+      + '</tr></thead><tbody>' + rowsHtml + '</tbody></table>'
+      + '<div id="fcEdTotals" style="font-size:12px;color:#667;margin-top:8px;"></div>'
+      + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">'
+      + '<button class="btn btn-outline btn-sm" id="fcEdCancel">Отмена</button>'
+      + '<button class="btn btn-primary btn-sm" id="fcEdSave">💾 Сохранить и зафиксировать</button></div></div>';
+    document.body.appendChild(ov);
+    var upd = function () {
+      var t = '';
+      dists.forEach(function (d) {
+        var s = 0, has = false;
+        Array.prototype.forEach.call(ov.querySelectorAll('input.fcEdIn[data-dist="' + d + '"]'), function (inp) {
+          var num = parseFloat(String(inp.value).replace(',', '.'));
+          if (isFinite(num) && num >= 0) { s += num; has = true; }
+        });
+        t += '<span style="margin-right:14px;">Итого ' + d + ': <b>' + (has ? Math.round(s).toLocaleString('ru-RU') : '—') + '</b></span>';
+      });
+      document.getElementById('fcEdTotals').innerHTML = t;
+    };
+    upd();
+    Array.prototype.forEach.call(ov.querySelectorAll('input.fcEdIn'), function (inp) { inp.addEventListener('input', upd); });
+    var closeModal = function () { ov.remove(); };
+    document.getElementById('fcEdCancel').onclick = closeModal;
+    ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+    document.getElementById('fcEdSave').onclick = async function () {
+      var items = [];
+      dists.forEach(function (d) {
+        var snap = bases[d] || { fy: fyV, m: {}, f: {}, g: null, pairsReg: [], pairsDep: [] };
+        var changed = false;
+        Array.prototype.forEach.call(ov.querySelectorAll('input.fcEdIn[data-dist="' + d + '"]'), function (inp) {
+          var mm = Number(inp.getAttribute('data-m'));
+          var raw = String(inp.value).trim();
+          if (!raw) return;
+          var num = parseFloat(raw.replace(',', '.'));
+          if (!isFinite(num) || num < 0) return;
+          num = Math.round(num);
+          var oldV = snap.m && snap.m[mm] != null ? snap.m[mm] : null;
+          if (oldV != null && Math.abs(num - oldV) < 0.5) return;
+          snap.m = snap.m || {};
+          snap.m[mm] = num;
+          var ratio = (oldV != null && oldV > 0) ? num / oldV : null;
+          var scalePairs = function (list) {
+            if (ratio != null) {
+              (list || []).forEach(function (p) {
+                if (p.mod && p.mod[mm] != null) p.mod[mm] = Math.round(p.mod[mm] * ratio);
+              });
+            } else {
+              (list || []).forEach(function (p) {
+                var tot = 0;
+                for (var q = 1; q <= 12; q++) tot += (p.mod && p.mod[q] ? p.mod[q] : 0);
+                p._tot = tot;
+              });
+              var sumTot = 0;
+              (list || []).forEach(function (p) { sumTot += (p._tot || 0); });
+              (list || []).forEach(function (p) {
+                if (!p.mod) p.mod = {};
+                var share = sumTot > 0 ? (p._tot || 0) / sumTot : 1 / Math.max(1, (list || []).length);
+                p.mod[mm] = Math.round(num * share);
+                delete p._tot;
+              });
+            }
+          };
+          scalePairs(snap.pairsReg);
+          scalePairs(snap.pairsDep);
+          changed = true;
+        });
+        if (!changed) return;
+        var sm = 0, sf = 0;
+        for (var q = 1; q <= 12; q++) { sm += snap.m && snap.m[q] ? snap.m[q] : 0; sf += snap.f && snap.f[q] ? snap.f[q] : 0; }
+        snap.g = (sf > 0) ? (sm / sf - 1) : snap.g;
+        snap.fy = fyV;
+        items.push({ year: fyV, dist: d, data: JSON.stringify(snap) });
+      });
+      if (!items.length) { uiAlert('Изменений нет — снимок сохранён не будет'); return; }
+      var ok = await uiConfirm('Зафиксировать прогноз на ' + fyV + ' год с внесёнными правками (' + items.map(function (i2) { return i2.dist; }).join(' и ') + ')?', 'Правка прогноза');
+      if (!ok) return;
+      closeModal();
+      try {
+        var res = await apiPost({ action: 'fc.save', token: localStorage.getItem('sds_token'), items: items });
+      } catch (eS) { uiAlert('Ошибка сохранения снимка'); return; }
+      if (!res || !res.ok) { uiAlert((res && res.error) || 'Не удалось зафиксировать правку'); return; }
+      try {
+        var rFc = await apiPost({ action: 'fc.get', token: localStorage.getItem('sds_token') });
+        window.__fcSnaps = (rFc && rFc.ok && Array.isArray(rFc.snaps)) ? rFc.snaps : window.__fcSnaps || [];
+      } catch (eG) {}
+      window.__fcView = null;
+      if (window.renderForecast) window.renderForecast();
+    };
+  };
+  window.__fcSnapBuild = function (fyV, calc, dists) {
+    var items = [];
+    dists.forEach(function (d) {
+      var m = d === 'ЭТМ' ? calc.mE : calc.mR;
+      if (!m) return;
+      var f = d === 'ЭТМ' ? calc.fE : calc.fR;
+      var pairsReg = (calc.glist || []).filter(function (p) { return p.dist === d; }).map(function (p) {
+        return { dist: p.dist, region: p.region, mod: sdsFcRound12(p.mod), f: sdsFcRound12(p.f), gr: (p.gr == null ? null : Math.round(p.gr * 1000) / 1000) };
+      });
+      var pairsDep = (calc.dlist || []).filter(function (p) { return p.dist === d; }).map(function (p) {
+        return { dist: p.dist, dept: p.dept, mod: sdsFcRound12(p.mod), f: sdsFcRound12(p.f), gr: (p.gr == null ? null : Math.round(p.gr * 1000) / 1000) };
+      });
+      var snap = { fy: fyV, factYear: calc.factY, m: sdsFcRound12(m), f: sdsFcRound12(f), g: (d === 'ЭТМ' ? calc.gE : calc.gR), pairsReg: pairsReg, pairsDep: pairsDep };
+      items.push({ year: fyV, dist: d, data: JSON.stringify(snap) });
+    });
+    return items;
+  };
 function sdsFcChannel(rows, name) {
   return rows.filter(function (x) { return String(x.distributor || '').trim().toUpperCase() === name; });
 }
@@ -9318,12 +9740,94 @@ function sdsFcLineChart(mE, mR, mAll, fy, msArg) {
       top.onscroll = function () { inner.scrollLeft = top.scrollLeft; };
     });
   }
+  // Год-репер модели: последний полный год факта до прогнозного (fy-1), иначе последний доступный
+  function sdsFcRepY(rows, fy) {
+    var mx = 0;
+    (rows || []).forEach(function (r) {
+      var y = Number(r.year) || 0;
+      if (y > 0 && y < fy && y > mx) mx = y;
+    });
+    return mx || (fy - 1);
+  }
+  // Полный расчёт прогноза по набору строк Sell out (используется и для фиксации снимка)
+  function sdsFcComputeAll(rows, fy) {
+    var rowsE = sdsFcChannel(rows, 'ЭТМ'), rowsR = sdsFcChannel(rows, 'РС');
+    var mE = sdsFcModel(rowsE, fy), mR = sdsFcModel(rowsR, fy), mAll = sdsFcModel(rows, fy);
+    var gE = sdsFcGrowth(rowsE, fy), gR = sdsFcGrowth(rowsR, fy), gAll = sdsFcGrowth(rows, fy);
+    var factY = Math.min(sdsFcRepY(rows, fy), fy - 1);
+    function sdsFcFactM(list, yr) {
+      var f = {};
+      (list || []).forEach(function (x) {
+        var y = Number(x.year), m = Number(x.month), v = Number(x.amount);
+        if (y === yr && m >= 1 && m <= 12 && v > 0) f[m] = (f[m] || 0) + v;
+      });
+      return f;
+    }
+    var fE = sdsFcFactM(rowsE, factY), fR = sdsFcFactM(rowsR, factY), fAll = sdsFcFactM(rows, factY);
+    function yrSum(mod) {
+      if (!mod) return null;
+      var s = 0, has = false;
+      for (var m = 1; m <= 12; m++) if (mod[m] != null) { s += mod[m]; has = true; }
+      return has ? s : null;
+    }
+    var yE = yrSum(mE), yR = yrSum(mR), yAll = yrSum(mAll);
+    var gmap = {};
+    rows.forEach(function (x) {
+      var k = pfKey(x.distributor, x.region);
+      if (k === '|') return;
+      if (!gmap[k]) gmap[k] = { dist: String(x.distributor || '').trim(), region: String(x.region || '').trim(), rows: [] };
+      gmap[k].rows.push(x);
+    });
+    var glist = Object.keys(gmap).map(function (k) {
+      var pr = gmap[k];
+      var mod = sdsFcModel(pr.rows, fy), gr = sdsFcGrowth(pr.rows, fy);
+      if (!mod) {
+        var du = String(pr.dist).trim().toUpperCase();
+        var ref = du === 'ЭТМ' ? { mod: mE, gr: gE } : (du === 'РС' ? { mod: mR, gr: gR } : { mod: mAll, gr: gAll });
+        var fb = sdsFcFallback(pr.rows, fy, ref.mod, ref.gr);
+        if (fb.mod) { mod = fb.mod; gr = fb.gr; }
+      }
+      return { key: k, dist: pr.dist, region: pr.region, mod: mod, gr: gr, f: sdsFcFactM(pr.rows, factY),
+        tot: pr.rows.reduce(function (s2, x) { return s2 + (Number(x.amount) || 0); }, 0) };
+    }).sort(function (a, b) { return b.tot - a.tot; });
+    var dmap = {};
+    rows.forEach(function (x) {
+      var k = pfKey(x.distributor, x.department);
+      if (k === '|') return;
+      if (!dmap[k]) dmap[k] = { dist: String(x.distributor || '').trim(), dept: String(x.department || '').trim(), rows: [] };
+      dmap[k].rows.push(x);
+    });
+    var dlist = Object.keys(dmap).map(function (k) {
+      var pr = dmap[k];
+      var mod = sdsFcModel(pr.rows, fy), gr = sdsFcGrowth(pr.rows, fy);
+      if (!mod) {
+        var du2 = String(pr.dist).trim().toUpperCase();
+        var ref2 = du2 === 'ЭТМ' ? { mod: mE, gr: gE } : (du2 === 'РС' ? { mod: mR, gr: gR } : { mod: mAll, gr: gAll });
+        var fb2 = sdsFcFallback(pr.rows, fy, ref2.mod, ref2.gr);
+        if (fb2.mod) { mod = fb2.mod; gr = fb2.gr; }
+      }
+      return { key: k, dist: pr.dist, dept: pr.dept, mod: mod, gr: gr, f: sdsFcFactM(pr.rows, factY),
+        tot: pr.rows.reduce(function (s3, x) { return s3 + (Number(x.amount) || 0); }, 0) };
+    }).sort(function (a, b) { return b.tot - a.tot; });
+    return { fy: fy, factY: factY, rows: rows, rowsE: rowsE, rowsR: rowsR,
+      mE: mE, mR: mR, mAll: mAll, gE: gE, gR: gR, gAll: gAll,
+      fE: fE, fR: fR, fAll: fAll, yE: yE, yR: yR, yAll: yAll, glist: glist, dlist: dlist };
+  }
+  function sdsFcRound12(obj) {
+    var o = {};
+    for (var m = 1; m <= 12; m++) {
+      var v = obj && obj[m] != null ? Number(obj[m]) : null;
+      if (v != null && isFinite(v)) o[m] = Math.round(v);
+    }
+    return o;
+  }
   window.renderForecast = async function () {
   var box = document.getElementById('soTabForecast');
   if (!box) return;
   var maxFactY = selloutCache.reduce(function (mx, x) { var y = Number(x.year) || 0; return y > mx ? y : mx; }, 0);
   if (!maxFactY) { box.innerHTML = '<div class="section-card"><h3 class="section-title">🔮 Прогноз продаж</h3><p class="muted">Нет данных Sell out для прогноза.</p></div>'; return; }
-  var fy = maxFactY + 1;
+  var nowY = (new Date()).getFullYear();
+  var fy = nowY;
   window.SDS_FCY = fy;
   if (!window.__fcGoal) {
     try {
@@ -9332,19 +9836,21 @@ function sdsFcLineChart(mE, mR, mAll, fy, msArg) {
     } catch (eG) {}
   }
   window.__fcGoal = window.__fcGoal || { etm: 0, rs: 0, loaded: true };
-  var rows = sdsFcFiltered();
-  var rowsE = sdsFcChannel(rows, 'ЭТМ'), rowsR = sdsFcChannel(rows, 'РС');
-  var mE = sdsFcModel(rowsE, fy), mR = sdsFcModel(rowsR, fy), mAll = sdsFcModel(rows, fy);
-  var gE = sdsFcGrowth(rowsE, fy), gR = sdsFcGrowth(rowsR, fy), gAll = sdsFcGrowth(rows, fy);
-  function sdsFcFactM(list, yr) {
-    var f = {};
-    (list || []).forEach(function (x) {
-      var y = Number(x.year), m = Number(x.month), v = Number(x.amount);
-      if (y === yr && m >= 1 && m <= 12 && v > 0) f[m] = (f[m] || 0) + v;
-    });
-    return f;
+  if (!window.__fcSnapsLoaded) {
+    window.__fcSnapsLoaded = true;
+    try {
+      var rFc = await apiPost({ action: 'fc.get', token: localStorage.getItem('sds_token') });
+      window.__fcSnaps = (rFc && rFc.ok && Array.isArray(rFc.snaps)) ? rFc.snaps : [];
+    } catch (eFc) { window.__fcSnaps = []; }
   }
-  var fE = sdsFcFactM(rowsE, maxFactY), fR = sdsFcFactM(rowsR, maxFactY), fAll = sdsFcFactM(rows, maxFactY);
+  var rows = sdsFcFiltered();
+  var calc = sdsFcComputeAll(rows, fy);
+  window.__fcLive = calc;
+  var rowsE = calc.rowsE, rowsR = calc.rowsR;
+  var mE = calc.mE, mR = calc.mR, mAll = calc.mAll;
+  var gE = calc.gE, gR = calc.gR, gAll = calc.gAll;
+  var fE = calc.fE, fR = calc.fR, fAll = calc.fAll;
+  var factY = calc.factY;
   function growthCell(mod, fmap, m) {
     var p = mod && mod[m] != null ? mod[m] : 0, f = fmap && fmap[m] ? fmap[m] : 0;
     if (!p || !f) return '<td class="pf-dash">—</td>';
@@ -9358,49 +9864,109 @@ function sdsFcLineChart(mE, mR, mAll, fy, msArg) {
     for (var m = 1; m <= 12; m++) if (mod[m] != null) { s += mod[m]; has = true; }
     return has ? s : null;
   }
-  var yE = yrSum(mE), yR = yrSum(mR), yAll = yrSum(mAll);
-  var gmap = {};
-  rows.forEach(function (x) {
-    var k = pfKey(x.distributor, x.region);
-    if (k === '|') return;
-    if (!gmap[k]) gmap[k] = { dist: String(x.distributor || '').trim(), region: String(x.region || '').trim(), rows: [] };
-    gmap[k].rows.push(x);
+  var yE = calc.yE, yR = calc.yR, yAll = calc.yAll;
+  var glist = calc.glist, dlist = calc.dlist;
+  // === Режимы: автоматический прогноз или зафиксированный снимок ===
+  var fcRole = '';
+  try { fcRole = (typeof state !== 'undefined' && state && state.role) || ''; } catch (eRol) {}
+  var fcCanFix = (fcRole === 'admin' || fcRole === 'kam_etm' || fcRole === 'kam_rs');
+  var fcMyDist = fcRole === 'kam_etm' ? 'ЭТМ' : (fcRole === 'kam_rs' ? 'РС' : '');
+  var fcAccSnaps = (window.__fcSnaps || []).filter(function (sn) {
+    if (!sn || !sn.data) return false;
+    if (fcMyDist && sn.dist !== fcMyDist) return false;
+    return true;
   });
-  var glist = Object.keys(gmap).map(function (k) {
-    var pr = gmap[k];
-    var mod = sdsFcModel(pr.rows, fy), gr = sdsFcGrowth(pr.rows, fy);
-    if (!mod) {
-      var du = String(pr.dist).trim().toUpperCase();
-      var ref = du === 'ЭТМ' ? { mod: mE, gr: gE } : (du === 'РС' ? { mod: mR, gr: gR } : { mod: mAll, gr: gAll });
-      var fb = sdsFcFallback(pr.rows, fy, ref.mod, ref.gr);
-      if (fb.mod) { mod = fb.mod; gr = fb.gr; }
+  var fcView = window.__fcView || { mode: 'auto' };
+  var fcFrozen = false, fcShowYear = fy, _snapMeta = '';
+  if (fcView.mode === 'snap' && fcView.year) {
+    fcShowYear = Number(fcView.year);
+    fcFrozen = fcAccSnaps.some(function (sn) { return Number(sn.year) === fcShowYear; });
+  } else {
+    fcFrozen = fcAccSnaps.some(function (sn) { return Number(sn.year) === Number(fy); });
+  }
+  if (fcFrozen) {
+    var fcSn = fcAccSnaps.filter(function (sn) { return Number(sn.year) === Number(fcShowYear); });
+    var _mE = null, _mR = null, _fE = null, _fR = null, _gE = null, _gR = null, _gl = [], _dl = [];
+    var _hasE = false, _hasR = false;
+    fcSn.forEach(function (sn) {
+      var d = sn.data || {};
+      if (sn.dist === 'ЭТМ') { _mE = d.m || null; _fE = d.f || null; _gE = (d.g == null ? null : d.g); _gl = _gl.concat(d.pairsReg || []); _dl = _dl.concat(d.pairsDep || []); _hasE = true; }
+      else { _mR = d.m || null; _fR = d.f || null; _gR = (d.g == null ? null : d.g); _gl = _gl.concat(d.pairsReg || []); _dl = _dl.concat(d.pairsDep || []); _hasR = true; }
+      if (sn.by) _snapMeta = sn.by + (sn.at ? ' · ' + String(sn.at).slice(0, 10) : '');
+    });
+    // маскировка по ролевому доступу (не админ): убираем недоступные пары
+    if (fcRole !== 'admin') {
+      _gl = _gl.filter(function (p) { return accessOkSellout({ distributor: p.dist, region: p.region, department: '' }); });
+      _dl = _dl.filter(function (p) { return accessOkSellout({ distributor: p.dist, region: '', department: p.dept }); });
     }
-    return { key: k, dist: pr.dist, region: pr.region, mod: mod, gr: gr, f: sdsFcFactM(pr.rows, maxFactY),
-      tot: pr.rows.reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0) };
-  }).sort(function (a, b) { return b.tot - a.tot; });
-  var dmap = {};
-  rows.forEach(function (x) {
-    var k = pfKey(x.distributor, x.department);
-    if (k === '|') return;
-    if (!dmap[k]) dmap[k] = { dist: String(x.distributor || '').trim(), dept: String(x.department || '').trim(), rows: [] };
-    dmap[k].rows.push(x);
-  });
-  var dlist = Object.keys(dmap).map(function (k) {
-    var pr = dmap[k];
-    var mod = sdsFcModel(pr.rows, fy), gr = sdsFcGrowth(pr.rows, fy);
-    if (!mod) {
-      var du = String(pr.dist).trim().toUpperCase();
-      var ref = du === 'ЭТМ' ? { mod: mE, gr: gE } : (du === 'РС' ? { mod: mR, gr: gR } : { mod: mAll, gr: gAll });
-      var fb = sdsFcFallback(pr.rows, fy, ref.mod, ref.gr);
-      if (fb.mod) { mod = fb.mod; gr = fb.gr; }
+    // для не-админа пересчитываем суммы по доступным парам
+    if (fcRole !== 'admin') {
+      var fcSumM = function (pairs, dist) {
+        var mm = {}, ff = {};
+        pairs.forEach(function (p) {
+          if (dist && p.dist !== dist) return;
+          for (var m = 1; m <= 12; m++) {
+            var v = p.mod && p.mod[m] != null ? p.mod[m] : 0;
+            if (v > 0) mm[m] = (mm[m] || 0) + v;
+            var fv = p.f && p.f[m] ? p.f[m] : 0;
+            if (fv > 0) ff[m] = (ff[m] || 0) + fv;
+          }
+        });
+        return { m: (Object.keys(mm).length ? mm : null), f: (Object.keys(ff).length ? ff : null) };
+      };
+      var rE = fcSumM(_gl, 'ЭТМ'), rR = fcSumM(_gl, 'РС');
+      if (fcRole === 'kam_etm') { _mE = rE.m; _fE = rE.f; _mR = null; _fR = null; }
+      else if (fcRole === 'kam_rs') { _mR = rR.m; _fR = rR.f; _mE = null; _fE = null; }
+      else { _mE = rE.m; _fE = rE.f; _mR = rR.m; _fR = rR.f; }
     }
-    return { key: k, dist: pr.dist, dept: pr.dept, mod: mod, gr: gr, f: sdsFcFactM(pr.rows, maxFactY),
-      tot: pr.rows.reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0) };
-  }).sort(function (a, b) { return b.tot - a.tot; });
+    mE = _mE; mR = _mR; fE = _fE; fR = _fR; gE = _gE; gR = _gR;
+    var _sumPair = function (a, b) {
+      var out = {}, has = false;
+      for (var m = 1; m <= 12; m++) {
+        var va = a && a[m] != null ? a[m] : null, vb = b && b[m] != null ? b[m] : null;
+        if (va == null && vb == null) continue;
+        out[m] = (va || 0) + (vb || 0); has = true;
+      }
+      return has ? out : null;
+    };
+    mAll = _sumPair(mE, mR); fAll = _sumPair(fE, fR);
+    gAll = null;
+    if (mAll && fAll) { var sm = 0, sf = 0; for (var mS = 1; mS <= 12; mS++) { sm += mAll[mS] || 0; sf += fAll[mS] || 0; } if (sf > 0) gAll = sm / sf - 1; }
+    yE = yrSum(mE); yR = yrSum(mR); yAll = yrSum(mAll);
+    glist = _gl; dlist = _dl;
+    fy = fcShowYear;
+    window.SDS_FCY = fy;
+    factY = (fcSn.length && fcSn[0].data && fcSn[0].data.factYear) ? Number(fcSn[0].data.factYear) : factY;
+  }
+  var fcMiss = [];
+  if (fcFrozen) {
+    if ((!fcMyDist || fcMyDist === 'ЭТМ') && !mE) fcMiss.push('ЭТМ');
+    if ((!fcMyDist || fcMyDist === 'РС') && !mR) fcMiss.push('РС');
+  }
   var head = '<table class="sds-pf"><thead><tr><th style="text-align:left;">Месяц</th><th>ЭТМ</th><th>РС</th><th>ВСЕГО</th><th>Цель</th><th>Рост</th></tr></thead><tbody>';
   var ms = fcMonthList();
   var mkE = ((window.__fcGoal && Number(window.__fcGoal.etm)) || 0) / 100;
   var mkR = ((window.__fcGoal && Number(window.__fcGoal.rs)) || 0) / 100;
+  var statusHtml = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border-radius:10px;' + (fcFrozen ? 'background:rgba(47,111,183,0.08);border:1px solid #b9cfe8;' : 'background:rgba(46,125,50,0.08);border:1px solid #bcd9ba;') + '">'
+    + '<span style="font-size:13px;font-weight:700;">' + (fcFrozen ? '🔒 Зафиксирован прогноз на ' + fcShowYear + ' год' : '⚡ Автоматический прогноз на ' + fy + ' год') + '</span>'
+    + (fcFrozen && _snapMeta ? '<span style="font-size:12px;color:#556;">зафиксировал: ' + pfEsc(_snapMeta) + '</span>' : '')
+    + (fcFrozen && fcMiss.length ? '<span style="font-size:12px;color:#b3261e;">не зафиксирован: ' + pfEsc(fcMiss.join(', ')) + '</span>' : '')
+    + '<span style="flex:1;"></span>';
+  var fcYears = [];
+  (window.__fcSnaps || []).forEach(function (sn) {
+    if (!sn || !sn.data) return;
+    if (fcMyDist && sn.dist !== fcMyDist) return;
+    var yv = Number(sn.year) || 0;
+    if (yv > 0 && fcYears.indexOf(yv) === -1) fcYears.push(yv);
+  });
+  if (fcYears.length) {
+    fcYears.sort(function (a, b) { return a - b; });
+    var opts = '<option value="auto"' + (!fcFrozen ? ' selected' : '') + '>⚡ Авто (' + fy + ')</option>';
+    fcYears.forEach(function (yv2) { opts += '<option value="' + yv2 + '"' + (fcFrozen && Number(fcShowYear) === yv2 ? ' selected' : '') + '>🔒 ' + yv2 + '</option>'; });
+    statusHtml += '<select id="fcViewSel" onchange="fcSetView(this.value)" style="padding:7px 8px;border:1px solid #cfd8c8;border-radius:8px;font-size:13px;">' + opts + '</select>';
+  }
+  if (fcCanFix) statusHtml += '<button class="btn btn-primary btn-sm" onclick="fcFixCurrent()">📌 Зафиксировать</button><button class="btn btn-outline btn-sm" onclick="fcRecalcYear()">🔄 Пересчитать</button><button class="btn btn-outline btn-sm" onclick="fcEditSnapshot(' + fy + ')">✏️ Правка цифр</button>';
+  statusHtml += '</div>';
   var bodyF = '';
   for (var mi0 = 0; mi0 < ms.length; mi0++) {
     var m = ms[mi0];
@@ -9417,6 +9983,7 @@ function sdsFcLineChart(mE, mR, mAll, fy, msArg) {
     bodyF += '</tr>';
   }
   function brkTable(list, nameFn) {
+    if (!list || !list.length) return '<div style="text-align:center;padding:16px;color:#667;font-size:13px;">Нет данных для разбивки — проверьте фильтры или загрузите Sell out</div>';
     var h = '<table class="sds-pf"><thead><tr><th style="text-align:left;">' + nameFn + '</th><th>Рост</th>';
     for (var i = 0; i < ms.length; i++) h += '<th>' + SDS_PF_MONTHS[ms[i] - 1] + '</th>' + (sdsFcPct ? '<th style="font-size:10px;min-width:58px;">%</th>' : '');
     h += '</tr></thead><tbody>';
@@ -9468,14 +10035,16 @@ function sdsFcLineChart(mE, mR, mAll, fy, msArg) {
       var c2 = ms[ci];
       var v2 = mAll[c2] || 0;
       var h = mx ? Math.round(v2 / mx * 100) : 0;
-      var lab = v2 >= 1e6 ? (Math.round(v2 / 1e5) / 10).toFixed(1).replace('.', ',') + ' млн' : pfFmt(Math.round(v2));
+      var lab = v2 >= 1e6 ? (Math.round(v2 / 1e5) / 10).toFixed(1).replace('.', ',') : pfFmt(Math.round(v2));
+      var labSuf = v2 >= 1e6 ? ' млн' : '';
       chart += '<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0;">'
-        + '<span style="font-size:11px;font-weight:600;color:#2e4d2e;white-space:nowrap;">' + lab + '</span>'
+        + '<span class="fc-bar-lab" style="font-size:11px;font-weight:600;color:#2e4d2e;white-space:nowrap;">' + lab + (labSuf ? '<span class="fc-lab-suf">' + labSuf + '</span>' : '') + '</span>'
         + '<div style="width:100%;background:linear-gradient(180deg,#2e7d32,#66a05a);border-radius:6px 6px 0 0;height:' + Math.max(4, h) + '%;" title="' + SDS_MONTH_RU[c2 - 1] + ': ' + pfFmt(Math.round(v2)) + '"></div>'
         + '</div>';
     }
     chart += '</div><div style="display:flex;gap:6px;margin-top:4px;">';
-    for (var c3i = 0; c3i < ms.length; c3i++) chart += '<div style="flex:1;text-align:center;font-size:11px;color:#667;min-width:0;overflow:hidden;">' + SDS_MONTH_RU[ms[c3i] - 1] + '</div>';
+    for (var c3i = 0; c3i < ms.length; c3i++) chart += '<div style="flex:1;text-align:center;font-size:11px;color:#667;min-width:0;overflow:hidden;">'
+      + '<span class="fc-mo-full">' + SDS_MONTH_RU[ms[c3i] - 1] + '</span><span class="fc-mo-short">' + String(SDS_MONTH_RU[ms[c3i] - 1] || '').slice(0, 3) + '</span></div>';
     chart += '</div>'
     + '<h4 style="margin:22px 0 8px;">Кривые прогноза</h4>'
     + sdsFcLineChart(mE, mR, mAll, fy, ms)
@@ -9488,7 +10057,8 @@ function sdsFcLineChart(mE, mR, mAll, fy, msArg) {
     + '<button type="button" class="btn btn-primary btn-sm" style="font-weight:600;" onclick="sdsFcTogglePct()">' + (sdsFcPct ? '✕ Скрыть % роста' : '⊞ Показать % роста') + '</button>'
     + '<button class="btn btn-outline btn-sm" onclick="exportForecast()">⬇️ Скачать XLSX</button>' + '<button class="btn btn-outline btn-sm" onclick="fcResetFilters()">✕ Сбросить</button>'
     + '</div>'
-    + '<p class="pf-note" style="margin:0 0 8px;">Модель: база — факт последнего отчётного года (' + maxFactY + ' г.); годовой темп роста — средний по годовым переходам за последние 3 года (' + maxFactY + '/' + (maxFactY - 1) + ' и ' + (maxFactY - 1) + '/' + (maxFactY - 2) + '; при меньшей истории — по доступным годам), с гашением ×0,5, предел ±30%; распределение по месяцам — сезонные индексы (среднее каждого месяца за последние 3 года, нормированное на 12). Прогноз на 12 месяцев ' + fy + ' года (год после отчётного ' + maxFactY + ' г.). Темп роста показан по каждому дистрибьютору, региону и отделу. Для пар без факта в отчётном году базовый прогноз рассчитывается по среднему объёму за последние 3 года с темпом роста дистрибьютора и профилем помесячных продаж пары (или дистрибьютора). Карточки «базовый прогноз» — реалистичный уровень по фактическим данным Sell out; блок «Цель» = база × (1 + рост к прогнозу), рост задают администратор и КАМ (КАМ — только по своему дистрибутору), видят все. Фильтр «Месяц» влияет только на отображение (таблицы и графики), не на расчёт модели.</p>'
+    + statusHtml
+    + '<p class="pf-note" style="margin:0 0 8px;">Модель: база — факт последнего полного отчётного года (' + factY + ' г.); годовой темп роста — средний по годовым переходам за последние 3 года (' + factY + '/' + (factY - 1) + ' и ' + (factY - 1) + '/' + (factY - 2) + '; при меньшей истории — по доступным годам), с гашением ×0,5, предел ±30%; распределение по месяцам — сезонные индексы (среднее каждого месяца за последние 3 года, нормированное на 12). Прогноз строится на 12 месяцев ' + fy + ' года — текущего календарного года; данные будущих лет не влияют на расчёт. Автоматический прогноз пересчитывается при каждой загрузке данных, если за год ещё нет зафиксированного снимка; зафиксированный снимок не меняется при новых импортах, а после наступления нового года прогноз строится автоматически. Зафиксировать прогноз могут администратор (ЭТМ и РС) и КАМ (свой дистрибутор); РП — просмотр. Кнопка «Пересчитать» строит и фиксирует прогноз на выбранный год (база — последний полный год факта). Кнопка «Правка цифр» позволяет администратору и КАМ вручную задать цифры по месяцам и зафиксировать их. Для пар без факта в отчётном году базовый прогноз рассчитывается по среднему объёму за последние 3 года с темпом роста дистрибутора и профилем помесячных продаж пары (или дистрибутора). Карточки «базовый прогноз» — реалистичный уровень по фактическим данным Sell out; блок «Цель» = база × (1 + рост к прогнозу), рост задают администратор и КАМ (КАМ — только по своему дистрибутору), видят все. Фильтр «Месяц» влияет только на отображение (таблицы и графики), не на расчёт модели.</p>'
     + '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;">'
     + sdsFcCardHtml('ЭТМ', gE, yE, distEmblem('ЭТМ'))
     + sdsFcCardHtml('Русский Свет', gR, yR, distEmblem('РС'))
@@ -9504,11 +10074,11 @@ function sdsFcLineChart(mE, mR, mAll, fy, msArg) {
     + '<h4 style="margin:6px 0 6px;">Разбивка по парам «дистрибьютор — регион»</h4><div class="table-scroll-outer"><div class="table-scroll-top" id="fcScrollRegTop"><div></div></div><div class="table-scroll-inner" id="fcTblReg" style="max-height:50vh;overflow:auto;">' + brkTable(glist, 'Дистрибьютор — регион', ms) + '</div></div>'
     + '<h4 style="margin:16px 0 6px;">Разбивка по парам «дистрибьютор — отдел»</h4><div class="table-scroll-outer"><div class="table-scroll-top" id="fcScrollDeptTop"><div></div></div><div class="table-scroll-inner" id="fcTblDept" style="max-height:50vh;overflow:auto;">' + brkTable(dlist, 'Дистрибьютор — отдел', ms) + '</div></div>'
     + chart
-    + '<p class="pf-note" style="margin-top:10px;">Прогноз — ориентир: строится по фактическим данным Sell out и обновляется при каждой загрузке.</p>'
+    + '<p class="pf-note" style="margin-top:10px;">Прогноз — ориентир: строится по фактическим данным Sell out. Автоматический прогноз пересчитывается при каждой загрузке, если за год нет зафиксированного снимка; зафиксированный снимок остаётся неизменным.</p>'
     + '</div>';
   renderMsf('fcDist'); renderMsf('fcRegion'); renderMsf('fcDept'); renderMsf('fcMonth');
   sdsFcSyncScroll();
-  window.__fcExport = { fy: fy, ms: ms.slice(), mE: mE, mR: mR, mAll: mAll, fE: fE, fR: fR, fAll: fAll, mkE: mkE, mkR: mkR, glist: glist, dlist: dlist, pct: sdsFcPct, factYear: maxFactY, distSel: (function () { try { var s = msfState.fcDist; if (!s || !s.size) return null; var arr = Array.from(s).map(function (d) { return String(d || '').trim(); }).filter(Boolean); return arr.length ? arr : null; } catch (eD) { return null; } })(), hasE: (yE != null), hasR: (yR != null) };
+  window.__fcExport = { fy: fy, ms: ms.slice(), mE: mE, mR: mR, mAll: mAll, fE: fE, fR: fR, fAll: fAll, mkE: mkE, mkR: mkR, glist: glist, dlist: dlist, pct: sdsFcPct, factYear: factY, distSel: (function () { try { var s = msfState.fcDist; if (!s || !s.size) return null; var arr = Array.from(s).map(function (d) { return String(d || '').trim(); }).filter(Boolean); return arr.length ? arr : null; } catch (eD) { return null; } })(), hasE: (yE != null), hasR: (yR != null) };
 };
 window.exportForecast = async function () {
   if (typeof XLSX === 'undefined') { try { await window.ensureXLSX(); } catch (eX) { uiAlert('Библиотека Excel не загрузилась'); return; } }
