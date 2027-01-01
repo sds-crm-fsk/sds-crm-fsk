@@ -1588,7 +1588,7 @@ body.theme-haki{
         <li><b>Матрица по месяцам:</b> переключатель отображения строк/колонок — смотрите данные в удобном разрезе.</li>
         <li><b>Конструктор отчётов:</b> срезы по регионам, отделам, дистрибьюторам, годам и месяцам; настройки отчёта можно сохранить и повторно открыть.</li>
         <li><b>План-факт:</b> три строки на каждую пару «дистрибутор — регион»: ПЛАН (по умолчанию — факт прошлого года, можно править вручную), ФАКТ (автоматически из Sell out текущего года) и % выполнения. Фильтры по дистрибьютору, региону и году; кнопка «Скачать XLSX» выгружает отчёт с учётом выбранных фильтров.</li>
-        <li><b>Прогноз:</b> строится по фактическим данным Sell out на текущий календарный год. Автоматический прогноз пересчитывается при каждой загрузке, если за год ещё нет зафиксированного снимка; зафиксированный снимок не меняется при новых импортах, а после наступления нового года прогноз строится автоматически. Зафиксировать прогноз могут администратор (ЭТМ и РС) и КАМ (свой дистрибутор); РП — просмотр. Кнопка «Пересчитать» строит и фиксирует прогноз на выбранный год (например, следующий), база — последний полный год факта. Кнопка «Правка цифр» открывает таблицу 12 месяцев по дистрибуторам: поля заполнены текущими значениями (снимка или расчёта), их можно вручную изменить и зафиксировать; пустое поле оставляет значение как есть, разбивки по регионам и отделам пересчитываются пропорционально правкам. Кривые «Всего / ЭТМ / РС», таблица месяцев, разбивки по парам «дистрибутор — регион» и «дистрибутор — отдел», экспорт XLSX. Переключатель «⚡ Авто / 🔒 годы» открывает сохранённые снимки прошлых лет.</li>
+        <li><b>Прогноз:</b> строится по фактическим данным Sell out на текущий календарный год. Автоматический прогноз пересчитывается при каждой загрузке, если за год ещё нет зафиксированного снимка; зафиксированный снимок не меняется при новых импортах, а после наступления нового года прогноз строится автоматически. Зафиксировать прогноз могут администратор (ЭТМ и РС) и КАМ (свой дистрибутор); РП — просмотр. Кнопка «Пересчитать» строит и фиксирует прогноз на выбранный год (например, следующий), база — последний полный год факта. Кнопка «Правка цифр» открывает таблицу 12 месяцев по дистрибуторам: поля заполнены текущими значениями (снимка или расчёта), их можно вручную изменить и зафиксировать; пустое поле оставляет значение как есть, разбивки по регионам и отделам пересчитываются пропорционально правкам. Кнопка «Отменить фиксацию» (только администратор, видна при просмотре зафиксированного года) удаляет снимок — вкладка возвращается к автоматическому расчёту. Кривые «Всего / ЭТМ / РС», таблица месяцев, разбивки по парам «дистрибутор — регион» и «дистрибутор — отдел», экспорт XLSX. Переключатель «⚡ Авто / 🔒 годы» открывает сохранённые снимки прошлых лет.</li>
         <li><b>На телефоне:</b> широкие таблицы листаются свайпом в сторону — под ними подсказка «↔ листайте таблицу в сторону».</li>
         <li>КАМ ЭТМ видит только ЭТМ, КАМ РС — только РС, админ — всё.</li>
       </ul>
@@ -2522,7 +2522,7 @@ window.showIntroOnce = function () {
 const API_URL = 'https://script.google.com/macros/s/AKfycbyXJtbZTrE5Z1eO63vdXJBpujPNbsNHAw_-ow6VOTn3i_ZsUrXjuNeGW3JEK5KaFEPm/exec';
 const EMAIL_RECIPIENT = '79188954824@yandex.ru';
 const MAX_FILE_SIZE_KB = 2048;
-const APP_VERSION = 'v54';
+const APP_VERSION = 'v59';
 const AUTOREFRESH_MS = 30000;
 
 // Политика паролей — зеркальна серверной validatePassword (минимум 8 символов + цифра)
@@ -9457,7 +9457,7 @@ window.fcGoalSave = async function (dist) {
 };
   // ===== Фиксация прогноза: снимки (fc.get / fc.save) =====
   window.fcSetView = function (val) {
-    if (val === 'auto') window.__fcView = null;
+    if (val === 'auto') window.__fcView = { mode: 'auto' };
     else window.__fcView = { mode: 'snap', year: Number(val) };
     if (window.renderForecast) window.renderForecast();
   };
@@ -9487,7 +9487,27 @@ window.fcGoalSave = async function (dist) {
       var rFc = await apiPost({ action: 'fc.get', token: localStorage.getItem('sds_token') });
       window.__fcSnaps = (rFc && rFc.ok && Array.isArray(rFc.snaps)) ? rFc.snaps : window.__fcSnaps || [];
     } catch (eG) {}
-    window.__fcView = null;
+    window.__fcView = { mode: 'snap', year: fyV };
+    if (window.renderForecast) window.renderForecast();
+  };
+  // ===== Отмена фиксации прогноза (только администратор) =====
+  window.fcUnfix = async function (yearArg) {
+    var role = '';
+    try { role = (typeof state !== 'undefined' && state && state.role) || ''; } catch (eR) {}
+    if (role !== 'admin') { uiAlert('Отменить фиксацию может только администратор'); return; }
+    var y = parseInt(String(yearArg), 10);
+    if (!(y >= 2020 && y <= 2100)) { uiAlert('Некорректный год'); return; }
+    var okC = await uiConfirm('Отменить фиксацию прогноза на ' + y + ' год (ЭТМ и РС)? Снимок будет удалён, вкладка вернётся к автоматическому расчёту.', 'Отмена фиксации');
+    if (!okC) return;
+    var res;
+    try { res = await apiPost({ action: 'fc.del', token: localStorage.getItem('sds_token'), year: y }); }
+    catch (eD) { uiAlert('Ошибка удаления снимка'); return; }
+    if (!res || !res.ok) { uiAlert((res && res.error) || 'Не удалось отменить фиксацию'); return; }
+    try {
+      var rFc = await apiPost({ action: 'fc.get', token: localStorage.getItem('sds_token') });
+      window.__fcSnaps = (rFc && rFc.ok && Array.isArray(rFc.snaps)) ? rFc.snaps : window.__fcSnaps || [];
+    } catch (eG) {}
+    window.__fcView = { mode: 'auto' };
     if (window.renderForecast) window.renderForecast();
   };
   window.fcRecalcYear = async function () {
@@ -9517,7 +9537,7 @@ window.fcGoalSave = async function (dist) {
       var rFc2 = await apiPost({ action: 'fc.get', token: localStorage.getItem('sds_token') });
       window.__fcSnaps = (rFc2 && rFc2.ok && Array.isArray(rFc2.snaps)) ? rFc2.snaps : window.__fcSnaps || [];
     } catch (eG2) {}
-    window.__fcView = null;
+    window.__fcView = { mode: 'snap', year: y };
     if (window.renderForecast) window.renderForecast();
   };
   // ===== Правка цифр прогноза вручную (с фиксацией снимка) =====
@@ -9586,7 +9606,7 @@ window.fcGoalSave = async function (dist) {
     document.getElementById('fcEdSave').onclick = async function () {
       var items = [];
       dists.forEach(function (d) {
-        var snap = bases[d] || { fy: fyV, m: {}, f: {}, g: null, pairsReg: [], pairsDep: [] };
+        var snap = bases[d] || { fy: fyV, factYear: (liveFull && liveFull.factY) || null, m: {}, f: {}, g: null };
         var changed = false;
         Array.prototype.forEach.call(ov.querySelectorAll('input.fcEdIn[data-dist="' + d + '"]'), function (inp) {
           var mm = Number(inp.getAttribute('data-m'));
@@ -9599,30 +9619,6 @@ window.fcGoalSave = async function (dist) {
           if (oldV != null && Math.abs(num - oldV) < 0.5) return;
           snap.m = snap.m || {};
           snap.m[mm] = num;
-          var ratio = (oldV != null && oldV > 0) ? num / oldV : null;
-          var scalePairs = function (list) {
-            if (ratio != null) {
-              (list || []).forEach(function (p) {
-                if (p.mod && p.mod[mm] != null) p.mod[mm] = Math.round(p.mod[mm] * ratio);
-              });
-            } else {
-              (list || []).forEach(function (p) {
-                var tot = 0;
-                for (var q = 1; q <= 12; q++) tot += (p.mod && p.mod[q] ? p.mod[q] : 0);
-                p._tot = tot;
-              });
-              var sumTot = 0;
-              (list || []).forEach(function (p) { sumTot += (p._tot || 0); });
-              (list || []).forEach(function (p) {
-                if (!p.mod) p.mod = {};
-                var share = sumTot > 0 ? (p._tot || 0) / sumTot : 1 / Math.max(1, (list || []).length);
-                p.mod[mm] = Math.round(num * share);
-                delete p._tot;
-              });
-            }
-          };
-          scalePairs(snap.pairsReg);
-          scalePairs(snap.pairsDep);
           changed = true;
         });
         if (!changed) return;
@@ -9630,7 +9626,9 @@ window.fcGoalSave = async function (dist) {
         for (var q = 1; q <= 12; q++) { sm += snap.m && snap.m[q] ? snap.m[q] : 0; sf += snap.f && snap.f[q] ? snap.f[q] : 0; }
         snap.g = (sf > 0) ? (sm / sf - 1) : snap.g;
         snap.fy = fyV;
-        items.push({ year: fyV, dist: d, data: JSON.stringify(snap) });
+        if (!snap.factYear && liveFull) snap.factYear = liveFull.factY;
+        // компактный снимок: разбивки не храним — пересчитываются пропорционально при показе
+        items.push({ year: fyV, dist: d, data: JSON.stringify({ fy: snap.fy, factYear: snap.factYear, m: sdsFcRound12(snap.m), f: sdsFcRound12(snap.f), g: snap.g }) });
       });
       if (!items.length) { uiAlert('Изменений нет — снимок сохранён не будет'); return; }
       var ok = await uiConfirm('Зафиксировать прогноз на ' + fyV + ' год с внесёнными правками (' + items.map(function (i2) { return i2.dist; }).join(' и ') + ')?', 'Правка прогноза');
@@ -9644,7 +9642,7 @@ window.fcGoalSave = async function (dist) {
         var rFc = await apiPost({ action: 'fc.get', token: localStorage.getItem('sds_token') });
         window.__fcSnaps = (rFc && rFc.ok && Array.isArray(rFc.snaps)) ? rFc.snaps : window.__fcSnaps || [];
       } catch (eG) {}
-      window.__fcView = null;
+      window.__fcView = { mode: 'snap', year: fyV };
       if (window.renderForecast) window.renderForecast();
     };
   };
@@ -9654,17 +9652,52 @@ window.fcGoalSave = async function (dist) {
       var m = d === 'ЭТМ' ? calc.mE : calc.mR;
       if (!m) return;
       var f = d === 'ЭТМ' ? calc.fE : calc.fR;
-      var pairsReg = (calc.glist || []).filter(function (p) { return p.dist === d; }).map(function (p) {
-        return { dist: p.dist, region: p.region, mod: sdsFcRound12(p.mod), f: sdsFcRound12(p.f), gr: (p.gr == null ? null : Math.round(p.gr * 1000) / 1000) };
-      });
-      var pairsDep = (calc.dlist || []).filter(function (p) { return p.dist === d; }).map(function (p) {
-        return { dist: p.dist, dept: p.dept, mod: sdsFcRound12(p.mod), f: sdsFcRound12(p.f), gr: (p.gr == null ? null : Math.round(p.gr * 1000) / 1000) };
-      });
-      var snap = { fy: fyV, factYear: calc.factY, m: sdsFcRound12(m), f: sdsFcRound12(f), g: (d === 'ЭТМ' ? calc.gE : calc.gR), pairsReg: pairsReg, pairsDep: pairsDep };
+      // Компактный снимок: только итоги по месяцам (размер не зависит от числа пар).
+      // Разбивки по регионам/отделам при показе пересчитываются пропорционально из текущих данных.
+      var snap = { fy: fyV, factYear: calc.factY, m: sdsFcRound12(m), f: sdsFcRound12(f), g: (d === 'ЭТМ' ? calc.gE : calc.gR) };
       items.push({ year: fyV, dist: d, data: JSON.stringify(snap) });
     });
     return items;
   };
+function sdsFcSnapPairsScaled(calcX, dist, key, snapM, snapF) {
+  var out = [];
+  if (!calcX) return out;
+  var list = (key === 'region' ? (calcX.glist || []) : (calcX.dlist || [])).filter(function (p) { return p.dist === dist; });
+  if (!list.length) return out;
+  var liveM = {}, liveF = {}, annTot = 0;
+  list.forEach(function (p) {
+    var ptot = 0;
+    for (var q = 1; q <= 12; q++) {
+      var v = p.mod && p.mod[q] ? Number(p.mod[q]) : 0;
+      liveM[q] = (liveM[q] || 0) + v;
+      ptot += v;
+      var fv = p.f && p.f[q] ? Number(p.f[q]) : 0;
+      liveF[q] = (liveF[q] || 0) + fv;
+    }
+    p._tot = ptot; annTot += ptot;
+  });
+  list.forEach(function (p) {
+    var share = annTot > 0 ? (p._tot || 0) / annTot : 1 / list.length;
+    var pm = {}, pf = {}, hasM = false, hasF = false;
+    for (var m = 1; m <= 12; m++) {
+      var sm = snapM && snapM[m] != null ? Number(snapM[m]) : null;
+      if (sm != null) {
+        var lv = liveM[m] || 0;
+        pm[m] = lv > 0 ? Math.round(sm * ((p.mod && p.mod[m] ? Number(p.mod[m]) : 0) / lv)) : Math.round(sm * share);
+        hasM = true;
+      }
+      var sfv = snapF && snapF[m] != null ? Number(snapF[m]) : null;
+      if (sfv != null) {
+        var lf = liveF[m] || 0;
+        pf[m] = lf > 0 ? Math.round(sfv * ((p.f && p.f[m] ? Number(p.f[m]) : 0) / lf)) : Math.round(sfv * share);
+        hasF = true;
+      }
+    }
+    delete p._tot;
+    out.push({ dist: p.dist, region: p.region, dept: p.dept, mod: (hasM ? pm : null), f: (hasF ? pf : null), gr: (p.gr == null ? null : Math.round(p.gr * 1000) / 1000) });
+  });
+  return out;
+}
 function sdsFcChannel(rows, name) {
   return rows.filter(function (x) { return String(x.distributor || '').trim().toUpperCase() === name; });
 }
@@ -9876,24 +9909,25 @@ function sdsFcLineChart(mE, mR, mAll, fy, msArg) {
     if (fcMyDist && sn.dist !== fcMyDist) return false;
     return true;
   });
-  var fcView = window.__fcView || { mode: 'auto' };
-  var fcFrozen = false, fcShowYear = fy, _snapMeta = '';
+  var fcView = window.__fcView || (fcAccSnaps.some(function (sn) { return Number(sn.year) === Number(fy); }) ? { mode: 'snap', year: Number(fy) } : { mode: 'auto' });
+  var fcFrozen = false, fcShowYear = fy;
   if (fcView.mode === 'snap' && fcView.year) {
     fcShowYear = Number(fcView.year);
     fcFrozen = fcAccSnaps.some(function (sn) { return Number(sn.year) === fcShowYear; });
   } else {
-    fcFrozen = fcAccSnaps.some(function (sn) { return Number(sn.year) === Number(fy); });
+    fcFrozen = false;
   }
   if (fcFrozen) {
     var fcSn = fcAccSnaps.filter(function (sn) { return Number(sn.year) === Number(fcShowYear); });
     var _mE = null, _mR = null, _fE = null, _fR = null, _gE = null, _gR = null, _gl = [], _dl = [];
+    var _calcSnap = null;
+    try { _calcSnap = sdsFcComputeAll((selloutCache || []).filter(function (x) { return selloutVisible(x); }), fcShowYear); } catch (eCS) { _calcSnap = null; }
     var _hasE = false, _hasR = false;
     fcSn.forEach(function (sn) {
       var d = sn.data || {};
-      if (sn.dist === 'ЭТМ') { _mE = d.m || null; _fE = d.f || null; _gE = (d.g == null ? null : d.g); _gl = _gl.concat(d.pairsReg || []); _dl = _dl.concat(d.pairsDep || []); _hasE = true; }
-      else { _mR = d.m || null; _fR = d.f || null; _gR = (d.g == null ? null : d.g); _gl = _gl.concat(d.pairsReg || []); _dl = _dl.concat(d.pairsDep || []); _hasR = true; }
-      if (sn.by) _snapMeta = sn.by + (sn.at ? ' · ' + String(sn.at).slice(0, 10) : '');
-    });
+      if (sn.dist === 'ЭТМ') { _mE = d.m || null; _fE = d.f || null; _gE = (d.g == null ? null : d.g); _gl = _gl.concat(d.pairsReg || sdsFcSnapPairsScaled(_calcSnap, 'ЭТМ', 'region', d.m, d.f)); _dl = _dl.concat(d.pairsDep || sdsFcSnapPairsScaled(_calcSnap, 'ЭТМ', 'dept', d.m, d.f)); _hasE = true; }
+      else { _mR = d.m || null; _fR = d.f || null; _gR = (d.g == null ? null : d.g); _gl = _gl.concat(d.pairsReg || sdsFcSnapPairsScaled(_calcSnap, 'РС', 'region', d.m, d.f)); _dl = _dl.concat(d.pairsDep || sdsFcSnapPairsScaled(_calcSnap, 'РС', 'dept', d.m, d.f)); _hasR = true; }
+      });
     // маскировка по ролевому доступу (не админ): убираем недоступные пары
     if (fcRole !== 'admin') {
       _gl = _gl.filter(function (p) { return accessOkSellout({ distributor: p.dist, region: p.region, department: '' }); });
@@ -9915,9 +9949,9 @@ function sdsFcLineChart(mE, mR, mAll, fy, msArg) {
         return { m: (Object.keys(mm).length ? mm : null), f: (Object.keys(ff).length ? ff : null) };
       };
       var rE = fcSumM(_gl, 'ЭТМ'), rR = fcSumM(_gl, 'РС');
-      if (fcRole === 'kam_etm') { _mE = rE.m; _fE = rE.f; _mR = null; _fR = null; }
-      else if (fcRole === 'kam_rs') { _mR = rR.m; _fR = rR.f; _mE = null; _fE = null; }
-      else { _mE = rE.m; _fE = rE.f; _mR = rR.m; _fR = rR.f; }
+      if (fcRole === 'kam_etm') { if (rE.m) { _mE = rE.m; _fE = rE.f; } _mR = null; _fR = null; }
+      else if (fcRole === 'kam_rs') { if (rR.m) { _mR = rR.m; _fR = rR.f; } _mE = null; _fE = null; }
+      else { if (rE.m) { _mE = rE.m; _fE = rE.f; } if (rR.m) { _mR = rR.m; _fR = rR.f; } }
     }
     mE = _mE; mR = _mR; fE = _fE; fR = _fR; gE = _gE; gR = _gR;
     var _sumPair = function (a, b) {
@@ -9949,7 +9983,6 @@ function sdsFcLineChart(mE, mR, mAll, fy, msArg) {
   var mkR = ((window.__fcGoal && Number(window.__fcGoal.rs)) || 0) / 100;
   var statusHtml = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border-radius:10px;' + (fcFrozen ? 'background:rgba(47,111,183,0.08);border:1px solid #b9cfe8;' : 'background:rgba(46,125,50,0.08);border:1px solid #bcd9ba;') + '">'
     + '<span style="font-size:13px;font-weight:700;">' + (fcFrozen ? '🔒 Зафиксирован прогноз на ' + fcShowYear + ' год' : '⚡ Автоматический прогноз на ' + fy + ' год') + '</span>'
-    + (fcFrozen && _snapMeta ? '<span style="font-size:12px;color:#556;">зафиксировал: ' + pfEsc(_snapMeta) + '</span>' : '')
     + (fcFrozen && fcMiss.length ? '<span style="font-size:12px;color:#b3261e;">не зафиксирован: ' + pfEsc(fcMiss.join(', ')) + '</span>' : '')
     + '<span style="flex:1;"></span>';
   var fcYears = [];
@@ -9966,6 +9999,7 @@ function sdsFcLineChart(mE, mR, mAll, fy, msArg) {
     statusHtml += '<select id="fcViewSel" onchange="fcSetView(this.value)" style="padding:7px 8px;border:1px solid #cfd8c8;border-radius:8px;font-size:13px;">' + opts + '</select>';
   }
   if (fcCanFix) statusHtml += '<button class="btn btn-primary btn-sm" onclick="fcFixCurrent()">📌 Зафиксировать</button><button class="btn btn-outline btn-sm" onclick="fcRecalcYear()">🔄 Пересчитать</button><button class="btn btn-outline btn-sm" onclick="fcEditSnapshot(' + fy + ')">✏️ Правка цифр</button>';
+  if (fcCanFix && fcRole === 'admin' && fcFrozen) statusHtml += '<button class="btn btn-outline btn-sm" onclick="fcUnfix(' + fcShowYear + ')">🗑 Отменить фиксацию</button>';
   statusHtml += '</div>';
   var bodyF = '';
   for (var mi0 = 0; mi0 < ms.length; mi0++) {
@@ -10058,7 +10092,7 @@ function sdsFcLineChart(mE, mR, mAll, fy, msArg) {
     + '<button class="btn btn-outline btn-sm" onclick="exportForecast()">⬇️ Скачать XLSX</button>' + '<button class="btn btn-outline btn-sm" onclick="fcResetFilters()">✕ Сбросить</button>'
     + '</div>'
     + statusHtml
-    + '<p class="pf-note" style="margin:0 0 8px;">Модель: база — факт последнего полного отчётного года (' + factY + ' г.); годовой темп роста — средний по годовым переходам за последние 3 года (' + factY + '/' + (factY - 1) + ' и ' + (factY - 1) + '/' + (factY - 2) + '; при меньшей истории — по доступным годам), с гашением ×0,5, предел ±30%; распределение по месяцам — сезонные индексы (среднее каждого месяца за последние 3 года, нормированное на 12). Прогноз строится на 12 месяцев ' + fy + ' года — текущего календарного года; данные будущих лет не влияют на расчёт. Автоматический прогноз пересчитывается при каждой загрузке данных, если за год ещё нет зафиксированного снимка; зафиксированный снимок не меняется при новых импортах, а после наступления нового года прогноз строится автоматически. Зафиксировать прогноз могут администратор (ЭТМ и РС) и КАМ (свой дистрибутор); РП — просмотр. Кнопка «Пересчитать» строит и фиксирует прогноз на выбранный год (база — последний полный год факта). Кнопка «Правка цифр» позволяет администратору и КАМ вручную задать цифры по месяцам и зафиксировать их. Для пар без факта в отчётном году базовый прогноз рассчитывается по среднему объёму за последние 3 года с темпом роста дистрибутора и профилем помесячных продаж пары (или дистрибутора). Карточки «базовый прогноз» — реалистичный уровень по фактическим данным Sell out; блок «Цель» = база × (1 + рост к прогнозу), рост задают администратор и КАМ (КАМ — только по своему дистрибутору), видят все. Фильтр «Месяц» влияет только на отображение (таблицы и графики), не на расчёт модели.</p>'
+    + '<details class="pf-note" style="margin:0 0 8px;border:1px solid var(--border);border-radius:8px;background:#f8fafc;padding:0;"><summary style="cursor:pointer;padding:8px 12px;font-size:13px;font-weight:600;color:var(--primary);user-select:none;list-style:none;">ℹ️ Описание модели прогноза <span style="color:var(--text-muted);font-weight:400;">(нажмите, чтобы раскрыть)</span></summary><p class="pf-note" style="margin:0;padding:0 12px 10px;">Модель: база — факт последнего полного отчётного года (' + factY + ' г.); годовой темп роста — средний по годовым переходам за последние 3 года (' + factY + '/' + (factY - 1) + ' и ' + (factY - 1) + '/' + (factY - 2) + '; при меньшей истории — по доступным годам), с гашением ×0,5, предел ±30%; распределение по месяцам — сезонные индексы (среднее каждого месяца за последние 3 года, нормированное на 12). Прогноз строится на 12 месяцев ' + fy + ' года — текущего календарного года; данные будущих лет не влияют на расчёт. Автоматический прогноз пересчитывается при каждой загрузке данных, если за год ещё нет зафиксированного снимка; зафиксированный снимок не меняется при новых импортах, а после наступления нового года прогноз строится автоматически. Зафиксировать прогноз могут администратор (ЭТМ и РС) и КАМ (свой дистрибутор); РП — просмотр. Кнопка «Пересчитать» строит и фиксирует прогноз на выбранный год (база — последний полный год факта). Кнопка «Правка цифр» позволяет администратору и КАМ вручную задать цифры по месяцам и зафиксировать их. Для пар без факта в отчётном году базовый прогноз рассчитывается по среднему объёму за последние 3 года с темпом роста дистрибутора и профилем помесячных продаж пары (или дистрибутора). Карточки «базовый прогноз» — реалистичный уровень по фактическим данным Sell out; блок «Цель» = база × (1 + рост к прогнозу), рост задают администратор и КАМ (КАМ — только по своему дистрибутору), видят все. Фильтр «Месяц» влияет только на отображение (таблицы и графики), не на расчёт модели.</p></details>'
     + '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;">'
     + sdsFcCardHtml('ЭТМ', gE, yE, distEmblem('ЭТМ'))
     + sdsFcCardHtml('Русский Свет', gR, yR, distEmblem('РС'))
