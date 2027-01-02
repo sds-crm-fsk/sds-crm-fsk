@@ -1,0 +1,151 @@
+/* ================= АДАПТИВ ================= */
+@media (max-width:1199px){.table-scroll-inner table{min-width:1500px;}}
+@media (max-width:900px){
+  .sds-logo{height:40px;max-width:116px;} .lc-logo{height:36px;max-width:104px;}
+  .dash-grid{grid-template-columns:1fr;}
+  .card-grid{grid-template-columns:1fr;}
+  .sellout-grid{grid-template-columns:1fr;}
+}
+@media (max-width:767px){
+  #mobileCardContainer.kanban-mode{display:none !important;}
+  #crmView.kanban-mode .crm-totals,
+  #crmView.kanban-mode .crm-empty{display:none !important;}
+  body{font-size:14px;}
+  .app-header{padding:10px 12px;gap:6px 8px;}
+  .sds-logo{height:30px;max-width:90px;} .lc-logo{height:26px;max-width:78px;margin-left:4px;}
+  .header-user .email{display:none;}
+  .header-user .role-badge{font-size:10px;padding:2px 8px;}
+  .header-user .btn-logout{font-size:11px;padding:5px 8px;}
+  .theme-toggle-btn{font-size:11px !important;padding:5px 8px !important;}
+  .theme-select{font-size:11px;padding:5px 8px;max-width:100px;}
+  #projectsView,#crmView,#adminView,#tasksView,#helpView,#dashboardView,#contactsView,#rpCardsView,#selloutView{padding:12px 12px 90px;}
+  .plan-nav{margin-bottom:12px;gap:8px;}
+  .dashboard-header{flex-direction:column;align-items:flex-start;gap:8px;}
+  .dashboard-title h2{font-size:20px;}
+  .dashboard-title p{font-size:13px;}
+  .kpi-grid{grid-template-columns:1fr 1fr;gap:10px;}
+  .kpi-card{padding:14px;} .kpi-value{font-size:20px;} .kpi-label{font-size:11px;} .kpi-hint{font-size:11px;}
+  .section-card{padding:14px;border-radius:12px;}
+  .section-title{font-size:15px;margin-bottom:10px;}
+  .plans-grid{grid-template-columns:1fr;gap:12px;}
+  .selection-title{font-size:22px;}
+  .selection-subtitle{font-size:14px;margin-bottom:20px;}
+  .plan-card{padding:16px;}
+  .plan-logo-container{height:60px;margin-bottom:12px;}
+  .half-tabs{width:100%;}
+  .half-tab{flex:1;padding:8px 10px;font-size:12px;}
+  .form-row-2{grid-template-columns:1fr !important;}
+  .form-group input,.form-group select,.form-group textarea{font-size:16px;}
+  .crm-filters{flex-direction:column;align-items:stretch;padding:10px;gap:8px;}
+  .crm-filters input:not([type="checkbox"]),.crm-filters select{font-size:16px;width:100%;}
+  .msf-opt input{width:16px !important;height:16px !important;flex:0 0 auto !important;}
+  .so-bf-item input{width:16px !important;height:16px !important;flex:0 0 auto !important;}
+  .msf{min-width:100%;} .msf-panel{min-width:100%;}
+  .crm-toolbar-bottom{flex-direction:column;}
+  .crm-toolbar-bottom .btn{width:100%;}
+  .tasks-toolbar{flex-direction:column;align-items:stretch;}
+  .tasks-toolbar>*{width:100%;}
+  .modal-overlay{padding:0;}
+  .modal-card{max-width:100% !important;width:100%;height:100dvh;max-height:100dvh;border-radius:0;margin:0;}
+  .modal-header{padding:14px 16px;position:sticky;top:0;background:var(--card-bg);z-index:5;}
+  .modal-body{padding:14px 16px;}
+  .modal-footer{padding:12px 16px;position:sticky;bottom:0;background:var(--card-bg);z-index:5;border-top:1px solid var(--border);}
+  .modal-footer .btn{flex:1;}
+  .mobile-card-container{display:flex !important;}
+  #crmView .table-scroll-outer{display:none !important;}
+  #soTabPlanfact .table-scroll-outer::after,#soTabForecast .table-scroll-outer::after{content:'↔ листайте таблицу в сторону';display:block;text-align:center;font-size:10px;color:#7a8a6f;padding:5px 0 7px;}
+  .fc-bar-lab{font-size:9px !important;}
+  .fc-lab-suf{display:none;}
+  .fc-mo-full{display:none;}
+  .fc-mo-short{display:inline;}
+  .scroll-nav{display:none !important;}
+  .selection-bar{left:8px;right:8px;bottom:8px;transform:none;flex-wrap:wrap;gap:6px;}
+  .selection-bar .btn{flex:1 1 45%;font-size:12px;}
+  .dash-grid{grid-template-columns:1fr;gap:12px;}
+  .dash-card{padding:14px;}
+  .pie-legend{font-size:12px;}
+  .table-container{font-size:12px;}
+  .admin-table th,.admin-table td{padding:8px 6px;font-size:11px;}
+  .admin-table .row-actions{flex-direction:column;}
+  .admin-table .row-actions .btn{width:100%;font-size:11px;}
+  .kanban-wrapper{gap:8px;padding-bottom:12px;}
+  .kanban-col{min-width:250px;max-width:250px;}
+  .kanban-col-body{max-height:60vh;}
+  .sync-panel{bottom:70px;right:8px;left:8px;width:auto;}
+  .contact-row{grid-template-columns:1fr;}
+  .contact-actions{justify-content:flex-start;flex-wrap:wrap;}
+  .kpi-row,.client-row{grid-template-columns:1fr;}
+  .month-row,.month-head{grid-template-columns:1fr 1fr;}
+  .photo-viewer .nav-btn{width:40px;height:40px;font-size:18px;}
+  .photo-viewer .download-btn{font-size:11px;padding:8px 12px;}
+  .rp-kpis{grid-template-columns:1fr;}
+  /* --- мобильные кнопки: компактные --- */
+  .btn{-webkit-tap-highlight-color:rgba(0,112,192,.22);}
+  .btn:active,.half-tab:active,.msf-btn:active{transform:scale(.97);filter:brightness(.93);}
+  .btn-outline,.btn-ghost{border:1.5px solid var(--primary);color:var(--primary);background:var(--card-bg);font-weight:700;}
+  .app-header .btn{min-height:34px;padding:6px 12px;font-size:12px;border-radius:8px;}
+  .app-header .theme-select{font-size:12px;padding:5px 8px;}
+  #selloutView .btn,#selloutView .msf-panel .btn{min-height:38px;padding:8px 14px;font-size:13px;border-radius:8px;}
+  #selloutView .half-tabs{gap:5px;padding:4px;}
+  #selloutView .half-tab{min-height:38px;padding:8px 10px;font-size:12.5px;border:1.5px solid transparent;}
+  #selloutView .half-tab.active{border-color:var(--primary);color:var(--primary);}
+  #selloutView .msf-btn{min-height:40px;font-size:14px;border:1.5px solid var(--border);}
+  #selloutView .msf-btn.active{border-color:var(--primary);border-width:2px;background:#f0f7ff;}
+  #selloutView .msf-opt{min-height:38px;padding:8px 10px;font-size:13.5px;}
+  #selloutView .msf-opt:active{background:#f0f7ff;}
+  #selloutView .so-bf-item{min-height:38px;font-size:13px;}
+  #selloutView .app-header .btn{min-height:32px;padding:5px 10px;font-size:12px;}
+  #selloutView .app-header .sds-bell{min-height:30px;padding:6px 9px !important;font-size:13px;}
+  #selloutView .install-btn{min-height:30px;padding:5px 10px;font-size:12px;}
+}
+@media (max-width:420px){
+  .kpi-grid{grid-template-columns:1fr;}
+  .plan-logo-container{height:50px;}
+  .header-user .role-badge{display:none;}
+}
+@supports (padding:max(0px)){
+  .app-header{padding-top:max(10px,env(safe-area-inset-top));}
+  #projectsView,#crmView,#adminView,#tasksView,#helpView,#dashboardView,#contactsView,#rpCardsView,#selloutView{
+    padding-bottom:max(90px,env(safe-area-inset-bottom));}
+}
+@media print{
+  .app-header,.crm-filters,.crm-toolbar-bottom,.plan-nav,.selection-bar,.btn{display:none !important;}
+  body{background:#fff;}
+}
+
+/* ================= УВЕЛИЧЕНИЕ ГРАФИКА ПО КЛИКУ ================= */
+.chart-wrapper.zoomable{cursor:zoom-in;position:relative;transition:border-color .2s,box-shadow .2s;}
+.chart-wrapper.zoomable:hover{border-color:var(--primary);box-shadow:0 2px 12px rgba(0,112,192,.15);}
+.chart-wrapper.zoomable:hover::after{content:'🔍 Нажмите, чтобы увеличить';position:absolute;top:8px;right:12px;
+  font-size:11px;font-weight:600;color:var(--primary);background:#f0f7ff;border:1px solid #cfe0f3;
+  border-radius:12px;padding:2px 10px;pointer-events:none;opacity:.92;}
+.chart-zoom-overlay{position:fixed;inset:0;background:rgba(15,23,42,.78);z-index:2500;display:none;
+  align-items:center;justify-content:center;padding:24px;}
+.chart-zoom-overlay.open{display:flex;}
+.chart-zoom-box{background:var(--card-bg);border-radius:16px;width:100%;max-width:min(1400px,96vw);
+  box-shadow:0 25px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;max-height:92vh;overflow:hidden;}
+.chart-zoom-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);}
+.chart-zoom-title{font-weight:700;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.chart-zoom-body{padding:16px;overflow:auto;flex:1;-webkit-overflow-scrolling:touch;}
+.chart-zoom-body svg{width:100%;height:auto;max-height:72vh;display:block;}
+
+/* ================= ЭМБЛЕМА ДИСТРИБЬЮТОРА В ШАПКЕ ================= */
+.header-emblem{height:44px;display:inline-flex;align-items:center;justify-content:center;flex:none;}
+.header-emblem.etm{background:#0033A0;color:#fff;border-radius:8px;padding:0 22px;font-family:Arial,sans-serif;font-weight:800;font-size:20px;letter-spacing:.5px;}
+.header-emblem.rs{width:120px;}
+/* ================= БАННЕР ОБНОВЛЕНИЯ PWA ================= */
+#pwaUpdateBanner{position:fixed;top:0;left:0;right:0;z-index:10001;background:var(--primary);color:#fff;
+  padding:10px 16px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:14px;font-weight:600;
+  box-shadow:0 2px 8px rgba(0,0,0,.2);}
+#pwaUpdateBanner .btn{background:#fff;color:var(--primary);padding:6px 16px;}
+
+/* ================= МОДАЛЬНЫЕ ДИАЛОГИ ================= */
+#uiModalOverlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:10002;display:none;
+  align-items:center;justify-content:center;padding:16px;}
+#uiModalBox{background:var(--card-bg);border-radius:var(--radius);max-width:420px;width:100%;padding:22px;box-shadow:var(--shadow-lg);}
+#uiModalTitle{font-size:17px;font-weight:700;margin-bottom:10px;color:var(--text-main);}
+#uiModalMsg{font-size:14px;color:var(--text-main);line-height:1.5;white-space:pre-wrap;overflow-wrap:break-word;}
+#uiModalInput{width:100%;margin-top:12px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);
+  font-size:14px;font-family:inherit;box-sizing:border-box;}
+#uiModalInput:focus{outline:none;border-color:var(--primary);}
+#uiModalBtns{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}

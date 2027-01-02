@@ -1,4 +1,4 @@
-const VERSION = 'v111'; // <-- МЕНЯЙТЕ ПРИ КАЖДОМ ОБНОВЛЕНИИ HTML!
+const VERSION = 'v112'; // <-- МЕНЯЙТЕ ПРИ КАЖДОМ ОБНОВЛЕНИИ HTML!
 const CACHE_NAME = `sds-crm-${VERSION}`;
 
 const APP_STATIC_RESOURCES = [
@@ -7,7 +7,31 @@ const APP_STATIC_RESOURCES = [
   './xlsx.full.min.js',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './css/01-base.css',
+  './css/02-crm.css',
+  './css/03-views.css',
+  './css/04-themes.css',
+  './css/05-responsive.css',
+  './js/01-core.js',
+  './js/02-offline.js',
+  './js/03-auth.js',
+  './js/04-widgets.js',
+  './js/05-contacts.js',
+  './js/06-journal.js',
+  './js/07-tasks.js',
+  './js/08-dashboard.js',
+  './js/09-rp-cards.js',
+  './js/10-sellout.js',
+  './js/11-admin.js',
+  './js/12-export-import.js',
+  './js/13-charts.js',
+  './js/14-ui-extras.js',
+  './js/15-init.js',
+  './js/16-projects.js',
+  './js/17-olap.js',
+  './js/18-push.js',
+  './js/19-planfact-forecast.js'
 ];
 
 self.addEventListener('install', (event) => {
